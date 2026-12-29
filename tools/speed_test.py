@@ -19,7 +19,8 @@ import play  # noqa: E402
 import testmap  # noqa: E402
 
 STOCK = 'zm_zod'     # The Giant is not installed on this laptop
-STOCK_READY = 130   # seconds after the start
+STOCK_MOD = 'fd_relay'  # any installed mod (this one is bo3-zerk-foam-mod): without one the game stops at its menu
+STOCK_READY = 170   # seconds from the start of the loading, past the opening film, to the first zombies
 EVERY, COUNTER = .8, (1180, 45, 1291, 105)   # seconds between pictures; where the counter is in one
 
 
@@ -53,10 +54,10 @@ def run(stock, seconds):
     began, taken, done = time.time(), [], set()
     play.small_window('1280x720', '-1600,120', 1000)
     if stock:
-        subprocess.Popen([play.STEAM, '-applaunch', play.APP, '+set', 'developer', '1', '+set', 'logfile', '2', '+devmap', STOCK])
+        subprocess.Popen([play.STEAM, '-applaunch', play.APP, '+set', 'fs_game', STOCK_MOD, '+set', 'developer', '1', '+set', 'logfile', '2', '+devmap', STOCK])
     else:
         play.launch(1)
-    log, seen = '', False
+    log, seen, loaded = '', False, 0
     try:
         while time.time()-began < seconds:
             time.sleep(.3)
@@ -71,12 +72,12 @@ def run(stock, seconds):
             if 'Com_ERROR' in log or (not stock and play.script_errors(log)):
                 print('STOPPED AT AN ERROR', (play.script_errors(log) or [''])[0])
                 break
-            if 'Common Initialization Complete' in log and 'TEST ready' not in log and not taken:
+            if 'Common Initialization Complete' in log and 'TEST ready' not in log and not taken and (loaded or not stock):
                 play.click()
-            if stock:  # no log without a mod, so by the clock: loading, the black screen and the first zombies
-                if seen and time.time()-began < STOCK_READY:
-                    play.click()
-                elif seen:
+            if stock:
+                if STOCK in log:
+                    loaded = loaded or time.time()
+                if loaded and time.time()-loaded > STOCK_READY:
                     shots(STOCK, 15, taken)
                     break
                 continue

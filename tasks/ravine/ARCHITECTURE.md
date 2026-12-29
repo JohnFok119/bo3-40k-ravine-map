@@ -175,6 +175,7 @@ Build commands. Program names and most flags checked in `modlauncher.exe`; full 
 
 ## Limits
 - Speed: at the worst spot, at least 90% of the frame rate The Giant gets on this laptop with 24 zombies.
+  - Measured on 2026-12-29 with 24 zombies, 1280x720, no frame cap (`tools/speed_test.py`): landing 146 to 190, cliff 167 to 208, arena with blood lights 159 to 176. The Giant is not installed here; Shadows of Evil showed 64 to 76 during its opening, so only a rough comparison.
 - One game and one Mod Tools folder on this PC, shared with bo3-zerk-foam-mod. One project uses them at a time, and builds take a fleet lease.
 - The foam mod must be off when this map is tested.
 - No film footage, film audio or Games Workshop logos in the repo or the map.

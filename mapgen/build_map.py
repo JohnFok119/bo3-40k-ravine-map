@@ -365,14 +365,19 @@ def build():
     # Light and visibility volumes, as in the Mod Tools' template.
     # The sky's light reaches the ravine and down the drop. The dark arena and the rooms behind it have their own.
     ground, door = -L.WALL-8, L.ARENA_X[1]
-    for light, a, b in (('default_day', (*low[:2], ground), high), ('default_day', (door, *low[1:]), (*high[:2], ground)),
-                        (f'{L.NAME}_deep', low, (door, high[1], ground))):
+    # Whoever looks from one into the other sees both in the light of where they stand. So the dark one starts at the last ledge of
+    # the drop: from there the sun was seen on the arena's floor.
+    foot, lintel = L.drop.WEST+30, L.DEEP+300
+    for light, a, b in (('default_day', (*low[:2], ground), high), ('default_day', (door, low[1], lintel), (*high[:2], ground)),
+                        ('default_day', (foot, *low[1:]), (*high[:2], lintel)), (f'{L.NAME}_deep', low, (door, high[1], ground)),
+                        (f'{L.NAME}_deep', (door, *low[1:]), (foot, high[1], lintel))):
         out.entity({'classname': 'volume_sun', 'ssi': light, 'grid_density': 32, 'shadowBiasScale': 1, 'shadowSplitDistance': 2000,
                     'ssi1': light, 'streamLighting': 1}, [box(a, b)], 'sun_volume')
     # The eye must not get used to the dark rooms, or black turns grey. The light areas above cannot promise that (seen in the
     # game: it depended on where the player came from), these can.
     split = L.HALL_X[1]
-    for ev, a, b in ((L.DEEP_LIGHT['ev'], (split, *low[1:]), (door, high[1], ground)), (L.HALL_EV, low, (split, high[1], ground))):
+    for ev, a, b in ((L.DEEP_LIGHT['ev'], (split, *low[1:]), (door, high[1], ground)), (L.HALL_EV, low, (split, high[1], ground)),
+                     (L.LEDGE_EV, (door, *low[1:]), (foot, high[1], lintel))):
         out.entity({'classname': 'volume_exposure', 'ev': ev, 'evmin': ev, 'evmax': ev, 'evcmp': 0, 'secondsLerpToDarker': 1,
                     'secondsLerpToLighter': 1, 'AUTO_PRIORITY': 1, 'BANK_1': 1, 'priority': 1, 'spawnflags': 2049},
                    [box(a, b)], 'exposure_volume')

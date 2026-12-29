@@ -13,6 +13,7 @@
 
 #using scripts\zm\_zm_zonemgr;
 
+#using scripts\zm\ravine\arena;
 #using scripts\zm\ravine\rounds;
 
 #namespace ravine_dev;
@@ -149,6 +150,10 @@ function walk()
 	stuck = 0;
 	self thread leave_alone();
 	ravine_rounds::open_up_to( "boss" ); // the walk goes everywhere
+	foreach ( gate in GetEntArray( "library_gate", "targetname" ) )
+	{
+		gate thread ravine_arena::open_gate();
+	}
 	IPrintLnBold( "TEST walk" );
 	moving = ( 0, 0, 0 );
 	while ( Length( ( moving[0], moving[1], 0 ) ) < 50 ) // sideways only: the start keys make the player hop
@@ -185,7 +190,7 @@ function walk()
 				best = left;
 				progress = GetTime();
 			}
-			else if ( GetTime() - progress > 3000 )
+			else if ( GetTime() - progress > 25000 ) // the boss door takes its time
 			{
 				stuck++;
 				IPrintLnBold( "TEST stuck before point " + i + " at " + self.origin );
