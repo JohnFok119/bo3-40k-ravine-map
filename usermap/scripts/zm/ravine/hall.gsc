@@ -37,12 +37,20 @@ function main()
 	circle = struct::get( "ready_circle", "targetname" );
 	wait_for_everybody_in( circle );
 	level flag::set( "boss_started" );
-	move_door( 1 );
-	while ( !everybody_through() )
+	while ( true )
 	{
-		wait 0.25;
+		move_door( 1 );
+		while ( !everybody_through() )
+		{
+			wait 0.25;
+		}
+		move_door( -1 );
+		if ( everybody_through() )
+		{
+			break;
+		}
+		// Somebody ran back while it closed. Locked out up there they could never finish the game, so it opens again.
 	}
-	move_door( -1 );
 	level flag::set( "boss_door_locked" );
 }
 

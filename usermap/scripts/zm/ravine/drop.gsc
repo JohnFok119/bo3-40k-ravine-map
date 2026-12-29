@@ -15,6 +15,8 @@
 
 #using scripts\zm\_zm;
 
+#using scripts\zm\ravine\apart;
+
 // The same numbers as mapgen/parts.py: the drop starts here and is the only thing east of it.
 #define DROP_WEST		6400
 #define LEDGE_REACH		40 // a player this close to a ledge's height stands on it
@@ -233,8 +235,7 @@ function downed_in_drop()
 	if ( self IsOnGround() || self.origin[ 2 ] < bottom.origin[ 2 ] - LEDGE_REACH )
 	{
 		self.ravine_ledge = last;
-		self SetVelocity( ( 0, 0, 0 ) );
-		self SetOrigin( bottom.origin + ( 0, 0, 8 ) );
+		self ravine_apart::set_down( bottom.origin );
 	}
 }
 
@@ -289,7 +290,7 @@ function fell()
 	self SetVelocity( ( 0, 0, 0 ) );
 	if ( self.ravine_ledge == level.ravine_ledges.size - 1 ) // stepped off the last ledge, the drop is behind them
 	{
-		self SetOrigin( level.ravine_ledges[ self.ravine_ledge ].origin + ( 0, 0, 8 ) );
+		self ravine_apart::set_down( level.ravine_ledges[ self.ravine_ledge ].origin );
 		return;
 	}
 	self.ravine_ledge = 0;

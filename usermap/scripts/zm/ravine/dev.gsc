@@ -148,6 +148,7 @@ function walk()
 	self endon( "disconnect" );
 	path = in_order( "ravine_walk" );
 	stuck = 0;
+	circle = struct::get( "ready_circle", "targetname" );
 	self thread leave_alone();
 	ravine_rounds::open_up_to( "boss" ); // the walk goes everywhere
 	foreach ( gate in GetEntArray( "library_gate", "targetname" ) )
@@ -174,6 +175,14 @@ function walk()
 		progress = GetTime();
 		while ( true )
 		{
+			if ( IsDefined( circle ) && Distance2D( self.origin, circle.origin ) < 40 )
+			{
+				circle = undefined;
+				self SetMoveSpeedScale( 0 );
+				wait 10; // the boss door: 5 s in the circle, 4 s to slide open
+				self SetMoveSpeedScale( 1 );
+				progress = GetTime();
+			}
 			to = path[ i ].origin - self.origin;
 			left = Length( ( to[0], to[1], 0 ) );
 			if ( left < 60 ) // a soul box may stand on the spot itself
@@ -190,7 +199,7 @@ function walk()
 				best = left;
 				progress = GetTime();
 			}
-			else if ( GetTime() - progress > 25000 ) // the boss door takes its time
+			else if ( GetTime() - progress > 3000 )
 			{
 				stuck++;
 				IPrintLnBold( "TEST stuck before point " + i + " at " + self.origin );

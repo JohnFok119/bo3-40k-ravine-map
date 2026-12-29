@@ -137,6 +137,17 @@ function teleporter( bot )
 	self fall_test::place( second.origin + ( 0, 0, 8 ), 0 );
 	wait 2.8;
 	fall_test::result( "pad_takes_you_back", Distance( self.origin, first.origin ) < 80, fall_test::spot_of( self ) );
+	self fall_test::place( first.origin + ( 0, 150, 8 ), 0 );
+	wait 0.5;
+	// Both at once. The stock game downs players whose middles are within 18 units.
+	bot FreezeControls( true );
+	self fall_test::place( first.origin + ( 0, 20, 8 ), 0 );
+	bot fall_test::place( first.origin + ( 0, -20, 8 ), 0 );
+	wait 2.8;
+	apart = Distance2D( self.origin, bot.origin );
+	fall_test::result( "pad_takes_two_side_by_side", apart > 30 && Distance( self.origin, second.origin ) < 80 && Distance( bot.origin, second.origin ) < 80,
+		"apart " + Int( apart ) );
+	bot FreezeControls( false );
 }
 
 function watch_hall()
@@ -297,6 +308,11 @@ function boss_door( bot )
 	self fall_test::place( ( -500, 0, -2092 ), 180 );
 	wait 6;
 	fall_test::result( "door_stays_open_for_the_other", !level flag::get( "boss_door_locked" ), "" );
+	bot fall_test::place( ( -500, 80, -2092 ), 180 );
+	wait 1.5; // the door is closing: back up into the hall
+	bot fall_test::place( ( 900, 0, HALL_FLOOR + 8 ), 180 );
+	wait 9;
+	fall_test::result( "door_opens_again_for_one_who_ran_back", !level flag::get( "boss_door_locked" ), "" );
 	bot fall_test::place( ( -500, 80, -2092 ), 180 );
 	wait 6;
 	fall_test::result( "door_locks_behind_both", level flag::get( "boss_door_locked" ), "" );

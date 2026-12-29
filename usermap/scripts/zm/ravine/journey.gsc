@@ -1,6 +1,6 @@
 // What ties the areas together: where dead players come back, the teleporter, and when no zombies come.
 // Respawns: beside the living player who has got furthest, so nobody comes back behind a step that only goes one way.
-// Teleporter: two pads, one by the landing zone and one in the dark arena, for one player at a time once the arena is cleared.
+// Teleporter: two pads, one by the landing zone and one in the dark arena, once the arena is cleared. Each player goes by standing on it.
 #using scripts\codescripts\struct;
 #using scripts\shared\flag_shared;
 #using scripts\shared\laststand_shared;
@@ -9,12 +9,13 @@
 
 #using scripts\zm\_zm_zonemgr;
 
+#using scripts\zm\ravine\apart;
+
 // Numbers to change after playing.
 #define PAD_SECONDS			2 // standing this long on a pad takes you to the other one
 #define PAD_REACH			60
 #define SOUND_TELEPORT		"zmb_powerup_grabbed" // PLACEHOLDER, chosen with the sound (ravine-C10)
 #define FX_PAD				"ravine/box_full"
-#define RESPAWN_APART		44
 
 #precache( "fx", FX_PAD );
 
@@ -80,9 +81,7 @@ function respawn_spot( player )
 	place = level.ravine_places[ furthest ];
 	// The drop's own place is its top floor, so a player who comes back there does the wall-run like everybody else.
 	spot = SpawnStruct();
-	side = ( player GetEntityNumber() % 4 ) - 1.5;
-	right = AnglesToRight( place.angles );
-	spot.origin = place.origin + right * side * RESPAWN_APART;
+	spot.origin = player ravine_apart::corner( place.origin );
 	spot.angles = place.angles;
 	return spot;
 }
@@ -143,8 +142,7 @@ function teleporter()
 function send_to( pad )
 {
 	PlaySoundAtPosition( SOUND_TELEPORT, self.origin );
-	self SetVelocity( ( 0, 0, 0 ) );
-	self SetOrigin( pad.origin + ( 0, 0, 8 ) );
+	self ravine_apart::set_down( pad.origin );
 	self SetPlayerAngles( pad.angles );
 	PlaySoundAtPosition( SOUND_TELEPORT, pad.origin );
 }

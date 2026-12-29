@@ -35,6 +35,7 @@
 #using scripts\zm\zm_usermap;
 #using scripts\zm\zm_giant_cleanup_mgr; // takes zombies left far behind and puts them back into the round
 
+#using scripts\zm\ravine\apart;
 #using scripts\zm\ravine\arena;
 #using scripts\zm\ravine\dev;
 #using scripts\zm\ravine\drop;
@@ -55,6 +56,7 @@ function main()
 	// Zombies below this height count as fallen out of the world and are killed. The stock -1000 is above our arena.
 	level.zombie_vars[ "below_world_check" ] = -3000;
 
+	ravine_apart::main();
 	ravine_spawns::main();
 	level thread ravine_drop::main();
 	level thread ravine_arena::main();

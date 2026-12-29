@@ -201,7 +201,15 @@ class Walking(unittest.TestCase):
             self.assertEqual(here, {area})
 
     def test_players_start_and_land_in_the_open(self):
-        for x, y, z, *_ in [*L.START, *L.JUMPS.values()]:
+        # Players sent to one place stand in the corners round its middle, see apart.gsc.
+        script = (Path(B.__file__).parents[1]/'usermap/scripts/zm/ravine/apart.gsc').read_text(encoding='utf-8')
+        off = int(re.search(r'#define APART\s+(\d+)', script)[1])
+        self.assertGreater(2*off, 2*HALF)
+        x0, x1, z = L.LEDGES[-1]
+        pads = [b.at for b in L.BLOCKS if b.name.startswith('Teleporter')]
+        self.assertEqual(len(pads), 2)
+        spots = [*L.JUMPS.values(), *pads, ((x0+x1)/2, L.drop.MIDDLE, z)]
+        for x, y, z, *_ in [*L.START, *((x+i*off, y+j*off, z) for x, y, z, *_ in spots for i in (-1, 1) for j in (-1, 1))]:
             for dx in (-HALF, 0, HALF):
                 for dy in (-HALF, 0, HALF):
                     here = columns(x+dx, y+dy)
