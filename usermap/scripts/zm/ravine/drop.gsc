@@ -1,11 +1,15 @@
 // The drop: wall-running works here and nowhere else, falls do not hurt, and the ledges count in order.
 // Every run starts on the north wall and ends on the south one. The south strip hangs over the start of the next run, so without
 // a rule players could do a whole run on it and never cross (tried in the game): it lets go of anyone who has not been north.
+// Falls: a lone player is back at the top with 1 health. With two or more you are downed near the edge of the drop, crawl over it
+// and are set on the last ledge, still downed. Whoever is downed anywhere below the top floor goes there, so nobody is stranded.
+// The arena entrance (mapgen/drop_things.py) opens once every living player is on the last ledge and stays open.
+// No zombies spawn while all living players are in the drop; those left behind are taken by the stock zm_giant_cleanup_mgr.
 // The ledges are structs written by mapgen/build_map.py. The arena waits for the level flag "descent_done", owned here.
-// Not built yet (ravine-C3): with two or more players a fall downs you, crawling over the edge, the arena entrance.
 #using scripts\codescripts\struct;
 #using scripts\shared\callbacks_shared;
 #using scripts\shared\flag_shared;
+#using scripts\shared\laststand_shared;
 
 #insert scripts\shared\shared.gsh;
 
@@ -14,6 +18,10 @@
 // The same numbers as mapgen/parts.py: the drop starts here and is the only thing east of it.
 #define DROP_WEST		6400
 #define LEDGE_REACH		40 // a player this close to a ledge's height stands on it
+// How far from the edge a player downed by a fall lies. Further is a longer crawl out of the bleed-out time.
+#define EDGE_BACK		75
+#define GATE_SINK		300 // the arena entrance slides this far into the floor, its whole height
+#define GATE_TIME		2
 
 #namespace ravine_drop;
 
@@ -31,6 +39,14 @@ function main()
 	}
 	zm::register_player_damage_callback( &no_fall_damage );
 	callback::on_spawned( &on_spawned );
+
+	gates = GetEntArray( "arena_entrance", "targetname" );
+	foreach ( gate in gates )
+	{
+		gate DisconnectPaths();
+	}
+	level thread open_entrance( gates );
+	level thread pause_spawns();
 
 	level endon( "end_game" );
 	level flag::wait_till( "initial_blackscreen_passed" );
@@ -52,6 +68,59 @@ function everybody_is_down()
 		}
 		living++;
 		if ( !IsDefined( player.ravine_ledge ) || player.ravine_ledge < level.ravine_ledges.size - 1 )
+		{
+			return false;
+		}
+	}
+	return living > 0;
+}
+
+function open_entrance( gates )
+{
+	level flag::wait_till( "descent_done" );
+	foreach ( gate in gates )
+	{
+		gate NotSolid();
+		gate ConnectPaths();
+		gate MoveTo( gate.origin - ( 0, 0, GATE_SINK ), GATE_TIME );
+	}
+}
+
+// The nuke and host migration clear and set the same flag. Looking again and again instead of once copes with both: we only set
+// it if it was us who cleared it.
+function pause_spawns()
+{
+	level endon( "end_game" );
+	level flag::wait_till( "initial_blackscreen_passed" );
+	paused = false;
+	while ( true )
+	{
+		wait 0.25;
+		away = everybody_in_drop();
+		if ( away && level flag::get( "spawn_zombies" ) )
+		{
+			level flag::clear( "spawn_zombies" );
+			paused = true;
+		}
+		else if ( !away && paused )
+		{
+			level flag::set( "spawn_zombies" );
+			paused = false;
+		}
+	}
+}
+
+function everybody_in_drop()
+{
+	living = 0;
+	foreach ( player in GetPlayers() )
+	{
+		if ( player.sessionstate != "playing" )
+		{
+			continue;
+		}
+		living++;
+		if ( player.origin[ 0 ] <= DROP_WEST )
 		{
 			return false;
 		}
@@ -83,10 +152,15 @@ function on_spawned()
 	while ( true )
 	{
 		WAIT_SERVER_FRAME;
+		if ( self.sessionstate != "playing" ) // the dead watch from a camera that flies anywhere
+		{
+			continue;
+		}
 		inside = self.origin[ 0 ] > DROP_WEST;
 		if ( inside != allowed )
 		{
 			allowed = inside;
+			self.ravine_wallrun = inside; // for tools/fall_test.gsc: the game cannot be asked
 			self AllowWallRun( inside );
 		}
 		if ( !inside )
@@ -96,6 +170,11 @@ function on_spawned()
 			{
 				self.ravine_ledge = last;
 			}
+			continue;
+		}
+		if ( self laststand::player_is_in_laststand() ) // no ledge is missed while downed
+		{
+			self downed_in_drop();
 			continue;
 		}
 		if ( self IsWallRunning() )
@@ -132,6 +211,30 @@ function on_spawned()
 	}
 }
 
+// On the top floor a downed player stays: the others can revive them there, or they crawl over the edge. From there they fall
+// freely. Anywhere else below, a ledge in the middle or the crack under the last one, could be out of everybody's reach.
+function downed_in_drop()
+{
+	last = level.ravine_ledges.size - 1;
+	bottom = level.ravine_ledges[ last ];
+	if ( self.origin[ 2 ] >= level.ravine_ledges[ 0 ].origin[ 2 ] - LEDGE_REACH )
+	{
+		return;
+	}
+	// The second half also covers the way into the arena, west of the ledge and level with it.
+	if ( Abs( self.origin[ 2 ] - bottom.origin[ 2 ] ) < LEDGE_REACH && self.origin[ 0 ] <= bottom.origin[ 0 ] + bottom.radius + 16 )
+	{
+		self.ravine_ledge = last;
+		return;
+	}
+	if ( self IsOnGround() || self.origin[ 2 ] < bottom.origin[ 2 ] - LEDGE_REACH )
+	{
+		self.ravine_ledge = last;
+		self SetVelocity( ( 0, 0, 0 ) );
+		self SetOrigin( bottom.origin + ( 0, 0, 8 ) );
+	}
+}
+
 function ledge_here()
 {
 	foreach ( i, ledge in level.ravine_ledges )
@@ -154,10 +257,17 @@ function fell()
 		return;
 	}
 	self.ravine_ledge = 0;
-	self SetOrigin( ( DROP_WEST + 60, level.ravine_ledges[ 0 ].origin[ 1 ], 8 ) );
-	self SetPlayerAngles( ( 0, 0, 0 ) );
+	top = level.ravine_ledges[ 0 ];
+	self SetPlayerAngles( ( 0, 0, 0 ) ); // facing the edge
 	if ( GetPlayers().size == 1 )
 	{
+		self SetOrigin( ( DROP_WEST + 60, top.origin[ 1 ], 8 ) );
 		self.health = 1; // never downed: without Quick Revive that ends a solo match
+		return;
 	}
+	// Side by side, so two who fell together do not lie in each other.
+	self SetOrigin( ( top.origin[ 0 ] + top.radius - EDGE_BACK, top.origin[ 1 ] + ( self GetEntityNumber() - 1.5 ) * 40, 8 ) );
+	// Downed the way the stock out-of-bounds kill does it (_zm.gsc): more damage than they have, past any spawn protection.
+	self DisableInvulnerability();
+	self DoDamage( self.health + 1000, self.origin );
 }

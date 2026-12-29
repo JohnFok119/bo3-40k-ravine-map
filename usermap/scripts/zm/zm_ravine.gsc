@@ -35,6 +35,7 @@
 #using scripts\zm\_zm_trap_electric;
 
 #using scripts\zm\zm_usermap;
+#using scripts\zm\zm_giant_cleanup_mgr; // takes zombies left far behind and puts them back into the round
 
 #using scripts\zm\ravine\arena;
 #using scripts\zm\ravine\dev;

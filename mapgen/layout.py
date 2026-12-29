@@ -1,12 +1,13 @@
 """The whole map: every area file put together. Sizes and positions live in the area files, what they share in parts.py."""
 import arena
 import drop
+import drop_things
 import lower
 import ravine
 import rounds
 from parts import *  # noqa: F401,F403
 
-AREAS = (ravine, drop, arena, lower, rounds)
+AREAS = (ravine, drop, drop_things, arena, lower, rounds)
 
 
 def _all(name):
