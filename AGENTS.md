@@ -8,3 +8,4 @@
 - Cover the playable area with a `volume_worldfog` brush and assign the fog asset to its active lighting states. Setting `fsi` on worldspawn alone left the ravine clear in BO3.
 - Use native `volume_litfog` for atmospheric light. Stacked camera-facing particles formed a glowing column down the lane. Check the view looking up and along both directions. Keep the numeric spawn flags consistent with Radiant's named switches, including bit 512 for `ENABLE_SUN_FOG` on `volume_worldfog`.
 - Judge fog against silhouettes at several depths with the light off. Check the opening and the foreground separately. BO3's `sunintensityscale` is a boost in stops, and strong shafts can erase cliff detail while leaving the reverse view dark.
+- For a diffuse fog test, enable probe lookup and set `volumetric` on the reflection probes. BO3 discarded `volume_litfog` with both sun and local lights off. Keep the sun channel active at −14 stops to make its contribution negligible.

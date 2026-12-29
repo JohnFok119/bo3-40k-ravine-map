@@ -99,7 +99,7 @@ def make_map(template):
     for kind, material, preset, flags in (
         ('volume_worldfog', 'fog', 'cut_haze', dict(DISABLE_FOG=0, ENABLE_SUN_FOG=0, spawnflags=fog_flags)),
         ('volume_litfog', 'litfog_volume', 'cut_scatter',
-         dict(ENABLE_SUN=1, ENABLE_LIGHTS=0, ENABLE_PROBE_LOOKUP=0, spawnflags=fog_flags | 32)),
+         dict(ENABLE_SUN=1, ENABLE_LIGHTS=0, ENABLE_PROBE_LOOKUP=1, spawnflags=fog_flags | 32 | 128)),
     ):
         add(
             kind, brushes=[box((-192, -896, -32), (6592, 896, SKY_HEIGHT - 64), material)],
@@ -144,8 +144,10 @@ def make_map(template):
         )
         add('script_struct', (x, y + s * 88, 160), base=riser, angles=f'0 {-s*90} 0')
 
-    for m in (12, 29, 46, 63, 84, 110, 135, 154):
-        add('reflection_probe', (m * UNITS, 0, 96), base=stock('reflection_probe'), radius=760)
+    for m in range(8, 160, 16):
+        add('reflection_probe', (m * UNITS, 0, 160), base=stock('reflection_probe'),
+            volumetric=1, size_min='400 352 192', size_max='400 352 640',
+            blend_mins='144 96 32', blend_maxs='144 96 240', grid_density=32)
     scene = json.loads((WORK / 'scene.json').read_text())
     offsets = json.loads((WORK / 'origins.json').read_text())
     for name, p, yaw, scale in scene['instances']:
@@ -172,6 +174,8 @@ def assemble(tools, review=None):
         if rel.endswith('.zone'):
             text = text.replace('xmodel,skybox_default_day', f'xmodel,{SKYBOX}')
             text += '\nfx,cut/flashlight\n'
+            if review == 'tour':
+                text += 'xmodel,cut_figure\n'
         if rel.endswith(('.gsc', '.csc')):
             anchor = 'zm_usermap::main();'
             if text.count(anchor) != 1:

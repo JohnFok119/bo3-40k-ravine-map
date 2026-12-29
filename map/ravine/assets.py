@@ -21,7 +21,7 @@ def export(name, material, origin=None):
         pos, faces, uv = (data[k] for k in ('pos', 'faces', 'uv'))
     if origin is None:
         origin = (
-            np.zeros(3) if name == 'outcrop' else np.round((pos.max(0) + pos.min(0)) * UNITS / 2)
+            np.zeros(3) if name in ('outcrop', 'figure') else np.round((pos.max(0) + pos.min(0)) * UNITS / 2)
         )
     pos = pos * UNITS - origin
     a, b, c = pos[faces].transpose(1, 0, 2)
@@ -56,22 +56,26 @@ def asset(name, kind, **fields):
     return f'\t"cut_{name}" ( "{kind}.gdf" )\n\t{{\n{lines}\t}}\n'
 
 
-def surfaces():
-    for key, scan in MATERIALS.items():
+def surfaces(keys):
+    for key in sorted(keys):
         for suffix, channel, semantic, core in [
             ('c', 'diff', 'diffuseMap', 'sRGB3chAlpha'),
             ('n', 'nor_gl', 'normalMap', 'Normal'),
             ('g', 'rough', 'glossMap', 'Linear1ch'),
         ]:
-            im = Image.open(SCANS / f'{scan}_{channel}_2k.jpg').convert('RGB')
-            if suffix == 'n':
-                r, g, b = im.split()
-                im = Image.merge('RGB', (r, ImageOps.invert(g), b))
-            elif suffix == 'g':
-                im = ImageOps.invert(im.convert('L')).convert('RGB')
+            if key == 'matte':
+                color = {'c': (26, 25, 23), 'n': (128, 128, 255), 'g': (0, 0, 0)}[suffix]
+                im = Image.new('RGB', (32, 32), color)
             else:
-                scale = 0.45 if key == 'dust' else 0.58
-                im = im.point(lambda value: scale * value)
+                im = Image.open(SCANS / f'{MATERIALS[key]}_{channel}_2k.jpg').convert('RGB')
+                if suffix == 'n':
+                    r, g, b = im.split()
+                    im = Image.merge('RGB', (r, ImageOps.invert(g), b))
+                elif suffix == 'g':
+                    im = ImageOps.invert(im.convert('L')).convert('RGB')
+                else:
+                    scale = 0.45 if key == 'dust' else 0.58
+                    im = im.point(lambda value: scale * value)
             name = key + '_' + suffix
             im.save(IMAGES / f'cut_{name}.tif')
             yield asset(
@@ -110,21 +114,21 @@ def convert():
     for folder in (MODELS, IMAGES, STAGE / 'source_data'):
         folder.mkdir(parents=True, exist_ok=True)
     scene = json.loads((WORK / 'scene.json').read_text())
-    gdt = list(surfaces())
+    gdt = list(surfaces(set(scene['models'].values())))
     gdt.append(asset(
-        'haze', 'fog', type='fog', worldfog=1, basedist=0, halfdist=680,
-        baseheight=64, halfheight=185, skyhalfheightoffset=145, worldfogskysize=65000,
-        fogcolor='0.81 0.73 0.32 1', fogintensity=0.052, fogopacity=0.995,
+        'haze', 'fog', type='fog', worldfog=1, basedist=0, halfdist=2400,
+        baseheight=64, halfheight=2200, skyhalfheightoffset=700, worldfogskysize=65000,
+        fogcolor='0.83 0.74 0.37 1', fogintensity=0.46, fogopacity=0.995,
         sunfog=0, litfog=0, atmospherefog=0, probebakeworldfogdensityscaler=0.1,
     ))
     gdt.append(asset(
         'scatter', 'fog', type='fog', litfog=1, worldfog=0, sunfog=0, atmospherefog=0,
         basedist=0, halfdist=1400, baseheight=0, halfheight=900,
-        densityscaler=0.7, albedo=1, distribution=0.32, extcolor='0 0 0 1',
+        densityscaler=0.7, albedo=1, distribution=0, extcolor='0 0 0 1',
         fogcolor='0.85 0.78 0.45 1', fogintensity=1, fogopacity=1,
         suncoloroverridenenabled=1, suncoloroverride='1 0.89 0.48 1',
-        sunintensityscale=5.45, maxlitsunfogdistance=2400, maxlitomnispotfogdistance=1500,
-        probecontributionscaler=0, probebakelitfogdensityscaler=0,
+        sunintensityscale=2.6, maxlitsunfogdistance=2400, maxlitomnispotfogdistance=1500,
+        probecontributionscaler=10, probebakelitfogdensityscaler=0,
     ))
     gdt.append(asset(
         'moon', 'ssi', type='ssi', skyboxmodel=SKYBOX, bounceCount=4,
@@ -134,7 +138,7 @@ def convert():
     origins = {}
     for name, material in scene['models'].items():
         origins[name] = export(name, material)
-        fields = dict(BulletCollisionLOD='High' if material != 'dust' else 'None')
+        fields = dict(BulletCollisionLOD='None' if material in ('dust', 'matte') else 'High')
         if name in scene['collision']:
             export(name + '_hit', material, np.array(origins[name]))
             fields = dict(

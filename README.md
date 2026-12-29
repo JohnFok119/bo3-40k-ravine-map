@@ -2,13 +2,15 @@
 
 A 160-metre desert ravine at night for Black Ops III Zombies. Fractured shale walls rise roughly 240 metres above the floor, leaving a narrow opening for moonlight. Four elevated shelves and five ground entrances feed a single lane that disappears into yellow-green haze.
 
-[Watch the native volumetric lighting pass](review/The-Cut-Volumetric.mp4) · [Map notes and references](map/ravine/README.md) · [Interactive plan](map/ravine/plan.html)
+[Watch the in-game silhouette test](review/The-Cut-Depth.mp4) · [Map notes and references](map/ravine/README.md) · [Interactive plan](map/ravine/plan.html)
 
-![Looking down the ravine with volumetric moonlight and the flashlight off](review/Volumetric.jpg)
+![Looking toward the test figures from 32 metres into the ravine with the flashlight off](review/Depth.jpg)
 
-The map uses BO3's native volumetric lighting for directional moonlight. Double-tap **Use** to toggle the flashlight. The tour runs with zombie spawns paused and returns control at the entrance. Enemy landing positions and eye visibility still need a combat pass.
+The tour places three identical matte figures 6, 14 and 26 metres ahead of the first stop. Compare their outlines with the flashlight off and on. The figures disappear during the upward pan. The tour returns control at the entrance with zombie spawns paused. Double-tap **Use** to toggle the flashlight. Enemy landing positions and eye visibility still need a combat pass.
 
 ## Earlier passes
+
+[Directional volumetric lighting](review/The-Cut-Volumetric.mp4) · [Still](review/Volumetric.jpg)
 
 [Open ravine walkthrough](review/The-Cut-Backlight.mp4) · [First night pass](review/The-Cut-Night.mp4) · [Earlier daylight pass](review/The-Cut.mp4) · [Clear cliff study](review/Cliff-study.mp4)
 

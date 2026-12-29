@@ -87,6 +87,7 @@ class RavineTests(unittest.TestCase):
                     crown = p[p[:, 2] > 20, 1] * s
                     self.assertGreaterEqual(crown.min(), 1.35 - 1e-6)
                     self.assertGreater((p[-65:, 1] * s).min(), 8)
+                    self.assertLess(np.abs(p[:, 1]).max() * UNITS, 960)
 
     def test_open_sky_backlight(self):
         source = (STAGE / MAP).read_text()
@@ -109,7 +110,8 @@ class RavineTests(unittest.TestCase):
             flags = int(fields['spawnflags'])
             self.assertEqual(flags & (256 | 512), 0)
             if kind == 'litfog':
-                self.assertEqual(flags & (32 | 64 | 128), 32)
+                self.assertEqual(flags & (32 | 64 | 128), 32 | 128)
+                self.assertEqual(fields['ENABLE_PROBE_LOOKUP'], '1')
                 self.assertEqual(fields['ENABLE_SUN'], '1')
                 self.assertEqual(fields['ENABLE_LIGHTS'], '0')
         gdt = (STAGE / 'source_data/zm_cut.gdt').read_text()
@@ -117,6 +119,19 @@ class RavineTests(unittest.TestCase):
         self.assertIn('"litfog" "1"', scatter)
         self.assertIn('"sunfog" "0"', scatter)
         self.assertIn('"basedist" "0"', scatter)
+        params = dict(re.findall(r'"(\w+)" "([^"]+)"', scatter))
+        self.assertGreater(float(params['probecontributionscaler']), 0)
+        self.assertLess(float(params['sunintensityscale']), 5.45)
+        coverage = 0
+        for entity in entities:
+            if '"classname" "reflection_probe"' not in entity:
+                continue
+            probe = dict(re.findall(r'"(\w+)" "([^"]+)"', entity))
+            self.assertEqual(probe['volumetric'], '1')
+            x = float(probe['origin'].split()[0])
+            self.assertLess(x - float(probe['size_min'].split()[0]), coverage)
+            coverage = x + float(probe['size_max'].split()[0])
+        self.assertGreater(coverage, 160 * UNITS)
         base = STAGE / USERMAP
         client = (base / 'scripts/zm/zm_cut.csc').read_text()
         zone = (base / 'zone_source/zm_cut.zone').read_text()
@@ -129,10 +144,32 @@ class RavineTests(unittest.TestCase):
         fog = dict(re.findall(r'"(\w+)"\s+"([^"]+)"', haze))
         self.assertEqual(fog['worldfog'], '1')
         self.assertEqual(float(fog['basedist']), 0)
-        self.assertGreaterEqual(float(fog['halfdist']) / UNITS, 14)
-        self.assertGreaterEqual(float(fog['fogintensity']), 0.05)
-        self.assertLessEqual(float(fog['fogintensity']), 0.07)
+        half_distance = float(fog['halfdist']) / UNITS
+        intensity = float(fog['fogintensity'])
+        self.assertGreater(half_distance, 26)
+        self.assertGreater(float(fog['halfheight']) / UNITS, 20)
+        self.assertGreater(intensity, 0)
+        # Estimate eye-level haze at the nearest figure using exponential attenuation.
+        self.assertLess(intensity * (1 - 2 ** (-6 / half_distance)), 0.035)
         self.assertEqual(fog['sunfog'], '0')
+
+    def test_tour_figures(self):
+        base = STAGE / USERMAP
+        script = (base / 'scripts/zm/zm_cut.gsc').read_text()
+        zone = (base / 'zone_source/zm_cut.zone').read_text().splitlines()
+        models = json.loads((WORK / 'scene.json').read_text())['models']
+        tour = 'function cut_tour()' in script
+        self.assertEqual('xmodel,cut_figure' in zone, tour)
+        self.assertEqual('figure' in models, tour)
+        self.assertEqual('cut_figure' in script, tour)
+        if tour:
+            self.assertEqual(models['figure'], 'matte')
+            figures = re.findall(r'(\w+) = cut_figure\( \( (\d+),', script)
+            self.assertEqual([int(x) / UNITS - 32 for _, x in figures], [6, 14, 26])
+            for name, _ in figures:
+                self.assertLess(script.index(name + ' Delete();'), script.index('rig MoveTo( ( 2100'))
+            with np.load(WORK / 'figure.npz') as obj:
+                self.assertAlmostEqual(np.ptp(obj['pos'][:, 2]), 1.8)
 
     def test_player_flashlight(self):
         base = STAGE / USERMAP

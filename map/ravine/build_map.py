@@ -144,8 +144,10 @@ def main():
     parser.add_argument('--reuse-meshes', action='store_true')
     args = parser.parse_args()
     tools = args.tools.resolve()
-    if not args.reuse_meshes:
-        generate()
+    tour = args.review == 'tour'
+    scene = WORK / 'scene.json'
+    if not args.reuse_meshes or not scene.exists() or tour != ('figure' in json.loads(scene.read_text())['models']):
+        generate(tour)
         convert()
     assemble(tools, args.review)
     print('Radiant sources:', STAGE / MAP, flush=True)
