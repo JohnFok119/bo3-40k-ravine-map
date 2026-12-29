@@ -60,15 +60,12 @@ function by_rule( spots, player )
 // The same, for an enemy that hunts this one player. Used for the dogs.
 function choose_for( spots, player )
 {
+	spot = undefined;
 	if ( IsDefined( player ) && IsDefined( rule_for( player ) ) )
 	{
 		spot = by_rule( spots, player );
-		if ( IsDefined( spot ) )
-		{
-			return spot;
-		}
 	}
-	return choose( spots );
+	return ( IsDefined( spot ) ? spot : choose( spots ) );
 }
 
 function rule_for( player )

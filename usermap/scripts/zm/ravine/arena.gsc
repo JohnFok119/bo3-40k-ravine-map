@@ -22,7 +22,7 @@
 #define NEED_FOUR_PLAYERS	20
 #define BOX_REACH			400
 #define BOX_HEIGHT			100
-#define BOX_ROOM			56 // a waking box turns solid only once no player is this close, or they would be stuck in it
+#define BOX_ROOM			56 // a waking box turns solid only once nobody is this close, or they would be stuck in it
 
 // The same numbers as mapgen/parts.py. The margin lets in a body that lies a little under the floor.
 #define ARENA_WEST			2400
@@ -327,7 +327,7 @@ function make_solid( box )
 	{
 		return;
 	}
-	while ( player_near( box.origin, BOX_ROOM ) )
+	while ( somebody_near( box.origin, BOX_ROOM ) )
 	{
 		wait 0.25;
 	}
@@ -335,16 +335,29 @@ function make_solid( box )
 	clip DisconnectPaths();
 }
 
-function player_near( origin, reach )
+// A player, a zombie or a dog.
+function somebody_near( origin, reach )
 {
 	foreach ( player in GetPlayers() )
 	{
-		if ( player.sessionstate == "playing" && Distance( player.origin, origin ) < reach )
+		if ( player.sessionstate == "playing" && beside( player.origin, origin, reach ) )
+		{
+			return true;
+		}
+	}
+	foreach ( zombie in GetAITeamArray( level.zombie_team ) )
+	{
+		if ( IsAlive( zombie ) && beside( zombie.origin, origin, reach ) )
 		{
 			return true;
 		}
 	}
 	return false;
+}
+
+function beside( one, other, reach )
+{
+	return Distance2D( one, other ) < reach && Abs( one[ 2 ] - other[ 2 ] ) < BOX_HEIGHT;
 }
 
 // ------------------------------------------------------------------------------------------------- where zombies rise

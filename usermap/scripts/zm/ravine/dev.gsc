@@ -175,7 +175,7 @@ function walk()
 		progress = GetTime();
 		while ( true )
 		{
-			if ( IsDefined( circle ) && Distance2D( self.origin, circle.origin ) < 40 )
+			if ( IsDefined( circle ) && Distance( self.origin, circle.origin ) < 40 )
 			{
 				circle = undefined;
 				self SetMoveSpeedScale( 0 );

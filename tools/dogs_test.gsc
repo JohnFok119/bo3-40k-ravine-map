@@ -1,5 +1,6 @@
 // Only in the test map that tools/dogs_test.py builds. Dog round 5 starts in the ravine; half way through the player goes down to
-// the dark arena and finishes it there; dog round 15 is played wholly in the arena. The player cannot be hurt and stands still,
+// the dark arena and finishes it there; dog round 15 is played wholly in the arena; in round 20 a bot stands in the library
+// hall, where no dog can go, so every dog has to come to the player. The player cannot be hurt and stands still,
 // the script kills each dog a moment after it has come close. The rounds, spawn rules and soul boxes are the real ones.
 #using scripts\shared\ai\zombie_utility;
 #using scripts\shared\callbacks_shared;
@@ -10,13 +11,14 @@
 #using scripts\zm\_zm;
 
 #using scripts\zm\ravine\arena;
+#using scripts\zm\ravine\fall_test;
 #using scripts\zm\ravine\rounds;
 
 #define CLOSE			150
 #define CLOSE_MS		1500	// a dog lives this long beside the player
 #define LATE_MS			20000	// one that has not come close by then did not find the way
 #define GO_DOWN_AFTER	2		// dogs killed in the ravine before the player goes down
-#define GIVE_UP			260		// seconds
+#define GIVE_UP			360		// seconds
 #define STAND_OFF		110
 
 #namespace dogs_test;
@@ -36,6 +38,10 @@ function run()
 {
 	self endon( "disconnect" );
 	level endon( "dogs_test_done" );
+	if ( self IsTestClient() )
+	{
+		return;
+	}
 	level flag::wait_till( "initial_blackscreen_passed" );
 	self EnableInvulnerability();
 	self FreezeControls( true );
@@ -66,6 +72,17 @@ function run()
 	self beside_box();
 	self play_round_out( 15 );
 	self wait_for_zombies();
+
+	ravine_rounds::open_up_to( "hall" );
+	bot = fall_test::join_bot();
+	say( ( IsDefined( bot ) ? "a bot stands in the hall" : "FAIL no bot" ) );
+	bot EnableInvulnerability();
+	bot fall_test::place( ( 1900, 0, -1792 ), 0 );
+	self to_round( 20 );
+	bot fall_test::place( ( 1900, 0, -1792 ), 0 );
+	self beside_box();
+	self play_round_out( 20 );
+	say( "the bot is at " + bot.origin );
 	finish();
 }
 
