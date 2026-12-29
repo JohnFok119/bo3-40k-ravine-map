@@ -4,11 +4,11 @@ A 160-metre desert ravine at night for Black Ops III Zombies. Fractured shale wa
 
 [Open ravine walkthrough](review/The-Cut-Backlight.mp4) · [First night pass](review/The-Cut-Night.mp4) · [Earlier daylight pass](review/The-Cut.mp4) · [Clear cliff study](review/Cliff-study.mp4) · [Map notes and references](map/ravine/README.md) · [Interactive plan](map/ravine/plan.html)
 
-[Thinner night haze](review/The-Cut-Haze.mp4) · [Previous 360° fog check](review/The-Cut-360.mp4) · [First flashlight pass](review/The-Cut-Flashlight.mp4) · [Previous backlight study](review/Backlight.jpg)
+[World fog only](review/The-Cut-World-Fog.mp4) · [Earlier directional haze](review/The-Cut-Haze.mp4) · [Previous 360° fog check](review/The-Cut-360.mp4) · [First flashlight pass](review/The-Cut-Flashlight.mp4) · [Previous backlight study](review/Backlight.jpg)
 
-![Looking down the ravine with the flashlight off](review/Haze.jpg)
+![Looking down the ravine with world fog and the flashlight off](review/World-Fog.jpg)
 
-Double-tap **Use** to toggle the flashlight. The two fog recordings use the same camera path for comparison. Each shows two turns from the same position, first with the beam off and then with it on. Both turns pause facing back toward the entrance. The recordings are silent. Zombie spawns were paused for the survey. Enemy landing positions and eye visibility still need a combat pass.
+Double-tap **Use** to toggle the flashlight. Compare the [earlier view](review/Haze.jpg) with the frame above to see the effect of disabling sun fog. The fog recordings use the same camera path. Each shows two turns from the same position, first with the beam off and then with it on. Both turns pause facing back toward the entrance. The recordings are silent. Zombie spawns were paused for the survey. Enemy landing positions and eye visibility still need a combat pass.
 
 ## Run locally
 

@@ -106,7 +106,7 @@ def make_map(template):
         fogtime=0.25,
         AUTO_PRIORITY=1,
         DISABLE_FOG=0,
-        ENABLE_SUN_FOG=1,
+        ENABLE_SUN_FOG=0,
         LIGHTSTATE_1=1,
         LIGHTSTATE_2=1,
         BANK_1=1,

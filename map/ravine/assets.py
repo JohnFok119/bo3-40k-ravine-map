@@ -115,9 +115,7 @@ def convert():
         'haze', 'fog', type='fog', worldfog=1, basedist=0, halfdist=680,
         baseheight=64, halfheight=185, skyhalfheightoffset=145, worldfogskysize=65000,
         fogcolor='0.81 0.73 0.32 1', fogintensity=0.052, fogopacity=0.995,
-        sunfog=1, sunfogcolor='1 0.90 0.45 1', sunfogopacity=0.99, sunfogintensity=0.20,
-        sunfoginner=0, sunfogouter=26, sunpitchoffset=0, sunyawoffset=0,
-        litfog=0, atmospherefog=0, probebakeworldfogdensityscaler=0.1,
+        sunfog=0, litfog=0, atmospherefog=0, probebakeworldfogdensityscaler=0.1,
     ))
     gdt.append(asset(
         'moon', 'ssi', type='ssi', skyboxmodel=SKYBOX, bounceCount=4,

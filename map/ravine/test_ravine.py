@@ -92,9 +92,11 @@ class RavineTests(unittest.TestCase):
         source = (STAGE / MAP).read_text()
         self.assertNotIn('"classname" "volume_litfog"', source)
         self.assertNotIn('"classname" "light"', source)
-        self.assertIn('"ENABLE_SUN_FOG" "1"', source)
+        self.assertIn('"ENABLE_SUN_FOG" "0"', source)
+        self.assertNotIn('"ENABLE_SUN_FOG" "1"', source)
         gdt = (STAGE / 'source_data/zm_cut.gdt').read_text()
         self.assertIn('"skyboxmodel" "skybox_default_night"', gdt)
+        self.assertIn('"enablesun" "1"', gdt)
 
     def test_surrounding_haze(self):
         gdt = (STAGE / 'source_data/zm_cut.gdt').read_text()
@@ -105,9 +107,7 @@ class RavineTests(unittest.TestCase):
         self.assertGreaterEqual(float(fog['halfdist']) / UNITS, 14)
         self.assertGreaterEqual(float(fog['fogintensity']), 0.05)
         self.assertLessEqual(float(fog['fogintensity']), 0.07)
-        self.assertEqual(fog['sunfog'], '1')
-        self.assertGreater(float(fog['sunfogintensity']), float(fog['fogintensity']))
-        self.assertLessEqual(float(fog['sunfogouter']), 30)
+        self.assertEqual(fog['sunfog'], '0')
 
     def test_player_flashlight(self):
         base = STAGE / USERMAP
