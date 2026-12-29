@@ -1,0 +1,147 @@
+// Only in the test map that tools/wallrun_test.py builds. The script steers and says when a jump may happen;
+// the running, jumping and wall-running are the game's own, driven by the keys wallrun_test.py presses.
+#using scripts\codescripts\struct;
+#using scripts\shared\callbacks_shared;
+#using scripts\shared\flag_shared;
+
+#insert scripts\shared\shared.gsh;
+
+#namespace wallrun_test;
+
+function main()
+{
+	callback::on_spawned( &run );
+}
+
+function say( text )
+{
+	IPrintLnBold( "TEST " + text );
+}
+
+function run()
+{
+	self endon( "disconnect" );
+	level flag::wait_till( "initial_blackscreen_passed" );
+	self EnableInvulnerability();
+	SetDvar( "wallrun_enabled", 1 );
+	self AllowWallRun( true );
+	self AllowJump( false );
+	foreach ( name in Array( __DVARS__ ) )
+	{
+		say( "dvar " + name + " = " + GetDvarString( name, "?" ) );
+		wait 0.05;
+	}
+	while ( self GetNormalizedMovement()[0] < 0.5 )
+	{
+		WAIT_SERVER_FRAME;
+	}
+	trials = struct::get_array( "wallrun_trial", "targetname" );
+	for ( i = 0; i < trials.size; i++ )
+	{
+		foreach ( trial in trials )
+		{
+			if ( Int( trial.script_int ) == i )
+			{
+				self one( i, trial );
+			}
+		}
+	}
+	say( "wallrun done" );
+}
+
+// radius: width of the crack. height: milliseconds on a wall before jumping off, 0 to never jump off.
+// script_string: the setting to change first, script_noteworthy: its value, "" for none.
+function one( id, trial )
+{
+	hold = Int( trial.height );
+	if ( IsDefined( trial.script_string ) )
+	{
+		SetDvar( trial.script_string, trial.script_noteworthy );
+	}
+	self SetVelocity( ( 0, 0, 0 ) );
+	self SetOrigin( trial.origin );
+	self SetPlayerAngles( ( 0, 0, 0 ) );
+	self AllowJump( false );
+	self SetMoveSpeedScale( 1 );
+	while ( self.origin[0] < -300 )
+	{
+		WAIT_SERVER_FRAME;
+	}
+	sprinting = self IsSprinting();
+	if ( !sprinting )
+	{
+		self SetMoveSpeedScale( 1.5 ); // the sprint key did not get through: at least the speed is right
+	}
+	while ( self.origin[0] < -60 )
+	{
+		WAIT_SERVER_FRAME;
+	}
+	side = 1; // 1 is the left wall, -1 the right one
+	self SetPlayerAngles( ( 0, 25, 0 ) );
+	self AllowJump( true );
+	lines = [];
+	samples = "";
+	count = 0;
+	began = GetTime();
+	on_wall = false;
+	since = 0;
+	jumped = false;
+	hops = 0;
+	while ( GetTime() - began < 9000 )
+	{
+		now = GetTime();
+		running = self IsWallRunning();
+		if ( !jumped && !self IsOnGround() )
+		{
+			jumped = true;
+			self AllowJump( false );
+		}
+		if ( running && !on_wall )
+		{
+			hops++;
+			since = now;
+			side = ( self GetWallRunWallNormal()[1] < 0 ? 1 : -1 );
+			self SetPlayerAngles( ( 0, 0, 0 ) );
+			self AllowJump( false );
+			lines[ lines.size ] = "on " + side + self state( now - began );
+		}
+		if ( !running && on_wall )
+		{
+			lines[ lines.size ] = "off after " + ( now - since ) + self state( now - began );
+		}
+		if ( running && hold && now - since >= hold )
+		{
+			self SetPlayerAngles( ( 0, -45 * side, 0 ) );
+			self AllowJump( true );
+		}
+		on_wall = running;
+		if ( count % 2 == 0 )
+		{
+			samples += self state( now - began ) + ( running ? " w;" : " a;" );
+		}
+		count++;
+		if ( count % 8 == 0 )
+		{
+			lines[ lines.size ] = "s" + samples;
+			samples = "";
+		}
+		if ( jumped && now - began > 300 && ( self IsOnGround() || self.origin[0] > 5900 ) )
+		{
+			break;
+		}
+		WAIT_SERVER_FRAME;
+	}
+	lines[ lines.size ] = "end hops " + hops + self state( GetTime() - began );
+	say( "trial " + id + " width " + trial.radius + " hold " + hold + " sprint " + sprinting );
+	foreach ( line in lines )
+	{
+		say( id + " " + line );
+		wait 0.05;
+	}
+}
+
+function state( time )
+{
+	v = self GetVelocity();
+	return " " + time + " " + Int( self.origin[0] ) + " " + Int( self.origin[1] ) + " " + Int( self.origin[2] ) + " " + Int( v[0] ) + " " + Int( v[1] ) + " " + Int( v[2] );
+}

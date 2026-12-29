@@ -135,6 +135,12 @@ function walk()
 	}
 	for ( i = 0; i < path.size; i++ )
 	{
+		if ( IsDefined( path[ i ].script_noteworthy ) ) // the way here cannot be walked, such as the drop
+		{
+			self SetVelocity( ( 0, 0, 0 ) );
+			self SetOrigin( path[ i ].origin + ( 0, 0, 8 ) );
+			WAIT_SERVER_FRAME;
+		}
 		best = 100000;
 		progress = GetTime();
 		while ( true )

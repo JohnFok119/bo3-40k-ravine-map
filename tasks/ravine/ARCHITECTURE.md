@@ -19,7 +19,7 @@ Labels used below: **checked** = read in the installed Mod Tools on 2026-12-28. 
 
 One map (Johnny, 2026-12-28). The ravine is Ricky's (`map/ravine/`) at his own width, which Johnny approved from the video; taking his length too (6400, walls about 9600 high) is Claude's reading. Ricky brings it in with a pull request and stops at the cliff edge: x 6400, 360 wide, floor height 0. Everything past that line is ours. Fog hides the far end of the ravine. Players may stay in the ravine past round 10.
 
-`mapgen/layout.py` still has the older version (ravine 9600 long and 1150 wide, round pit, open arena further east) until ravine-C2b redraws it.
+The arena starts as a cave (Johnny, 2026-12-28); ruins and other structures come later, after a talk about their look. Stairs lead from the hall down to the boss room, because at the hall's depth it would stick up through the ravine.
 
 ### The drop
 - A narrow crack. Players wall-run along one side, jump to the other side lower down, and so on. No fake gravity and no screen roll (Johnny).
@@ -85,7 +85,9 @@ One map (Johnny, 2026-12-28). The ravine is Ricky's (`map/ravine/`) at his own w
 The `.map` file is plain text (checked, `iwmap 4`), so a Python generator writes the rough shape from one layout file. Hand work in Radiant goes in separate prefab files that the generated map includes, so a rebuild never overwrites it.
 
 ```
-mapgen/layout.py      sizes and positions, the only place numbers live
+mapgen/parts.py       building blocks, and the numbers two areas share
+mapgen/<area>.py      ravine, drop, arena, lower (hall and boss): sizes and positions, one file per area
+mapgen/layout.py      puts the area files together
 mapgen/build_map.py   layout -> map_source/zm/zm_ravine.map
 prefabs/              hand-made parts from Radiant
 usermap/              scripts/zm/zm_ravine.gsc + .csc, zone file, sound list

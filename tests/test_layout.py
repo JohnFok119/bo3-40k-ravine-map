@@ -12,7 +12,7 @@ import layout as L
 HALF = 15        # a player is 30 wide
 STEP = 18        # tallest step a player walks up without jumping
 SOLIDS = B.solids()
-RAVINE = [c for c in L.CELLS if c.area in ('landing', 'wreckage', 'cliff') and c.outline != L.PIT_LIP]
+RAVINE = L.ravine.CELLS
 
 
 def spread(brush, x, y):
@@ -39,6 +39,8 @@ class Rooms(unittest.TestCase):
             self.assertTrue(B.is_convex(list(cell.outline)), cell)
         for slope in L.SLOPES:
             self.assertTrue(B.is_convex([c[:2] for c in slope.corners]), slope)
+        for rock in L.ROCKS:
+            self.assertTrue(B.is_convex(list(rock.outline)), rock)
 
     def test_rooms_do_not_overlap(self):
         for i, a in enumerate(L.CELLS):
@@ -47,39 +49,62 @@ class Rooms(unittest.TestCase):
                     self.assertLess(B.overlap(list(a.outline), list(b.outline)), .5, (a, b))
 
     def test_sizes_agreed_with_johnny(self):
-        def sides(outline):
-            return sorted({round(math.dist(a, b)) for a, b in zip(outline, outline[1:]+outline[:1])})
-        self.assertEqual({c.top-c.floor for c in RAVINE}, {4800})
-        xs, ys = zip(*L.PIT)
-        self.assertEqual((max(xs)-min(xs), max(ys)-min(ys), L.DEEP), (900, 900, -1500))
-        self.assertEqual(sides(L.ARENA), [2000])
-        self.assertEqual(sides(L.HALL), [320, 1800])
-        self.assertEqual([c.top-c.floor for c in L.CELLS if c.outline == L.HALL], [1200])
-        self.assertAlmostEqual(max(x for x, _ in L.BOSS)-min(x for x, _ in L.BOSS), 2400, delta=2)
+        def box(area):
+            xs, ys = zip(*(p for c in L.CELLS if c.area == area for p in c.outline))
+            return max(xs)-min(xs), max(ys)-min(ys)
+        self.assertEqual(box('pit')[1], 360)
+        self.assertEqual(box('arena'), (4000, 4000))
+        self.assertEqual({c.floor for c in L.CELLS if c.area in ('pit', 'arena', 'hall')}, {-1500})
+        self.assertEqual(L.HALL_X[1]-L.HALL_X[0], 1800)
+        self.assertAlmostEqual(max(x for x, _ in L.lower.BOSS)-min(x for x, _ in L.lower.BOSS), 2400, delta=2)
+
+    def test_the_lower_level_stays_under_the_ravine_floor(self):
+        """Ricky's floor and sky reach 128 down."""
+        for c in L.CELLS:
+            if c.area in ('arena', 'hall', 'boss'):
+                self.assertLessEqual(c.top+L.WALL, -128, c)
+                self.assertTrue(c.roof, c)
 
 
 class Ravine(unittest.TestCase):
-    def test_one_long_straight_canyon(self):
-        xs = [x for c in RAVINE for x, _ in c.outline]
-        self.assertEqual((min(xs), max(xs)), (0, 9600))
-        for c in RAVINE:  # the middle line never leaves a narrow strip, so the way ahead is always straight on
-            for x in {x for x, _ in c.outline}:
-                ys = [y for px, y in c.outline if px == x]
-                self.assertLess(abs(sum(ys)/2), 100)
+    def test_same_floor_plan_as_rickys(self):
+        """Johnny, 2026-12-28: Ricky's width is okay. Read from his file, because importing it needs SciPy."""
+        text = (Path(__file__).parents[1]/'map/ravine/terrain.py').read_text(encoding='utf-8')
+        table = re.search(r'WIDTHS = \[(.*?)\n\]', text, re.S)[1]
+        self.assertEqual(L.ravine.PROFILE, tuple((int(a), int(b)) for a, b in re.findall(r'\((\d+), (\d+)\)', table)))
+        self.assertEqual(L.ravine.UNITS, int(re.search(r'^UNITS = (\d+)', text, re.M)[1]))
 
-    def test_wide_enough(self):
-        """Johnny, 2026-12-28: 600 was far too narrow."""
-        area = sum(B.area2(list(c.outline))/2 for c in RAVINE)
-        self.assertGreater(area/9600, 1100)
-        for c in RAVINE:
-            for x in {x for x, _ in c.outline}:
-                ys = [y for px, y in c.outline if px == x]
-                self.assertGreaterEqual(max(ys)-min(ys), 799)
 
-    def test_every_later_room_is_on_the_same_line(self):
-        for room in (L.PIT, L.ARENA, L.HALL, L.BOSS):
-            ys = [y for _, y in room]
-            self.assertAlmostEqual((min(ys)+max(ys))/2, 0, delta=1)
+class Arena(unittest.TestCase):
+    def test_eight_clearings_with_two_ways_out(self):
+        self.assertEqual(sorted(L.CLEARINGS), sorted(['entrance', 'gate', *(f'c{i}' for i in range(1, 9))]))
+        for name in L.CLEARINGS:
+            self.assertGreaterEqual(sum(name in path for path in L.PATHS), 2, name)
+
+    def test_paths_are_open_and_wide(self):
+        """Johnny, 2026-12-28: no maze. Every path fits several players side by side, all the way, and has headroom."""
+        solid = [B.Brush(r.outline, r.low, r.high, '') for r in L.ROCKS]
+        solid += [B.Brush(B.block_outline(b), b.at[2], b.at[2]+b.size[2], '') for b in L.BLOCKS]
+        for a, b in L.PATHS:
+            (ax, ay), (bx, by) = L.CLEARINGS[a], L.CLEARINGS[b]
+            size = math.dist((ax, ay), (bx, by))
+            nx, ny = (by-ay)/size, (ax-bx)/size
+            for i in range(int(size//40)+1):
+                for side in (-100, -50, 0, 50, 100):
+                    x, y = ax+(bx-ax)*i*40/size+nx*side, ay+(by-ay)*i*40/size+ny*side
+                    for s in solid:
+                        if (z := spread(s, x, y)) and z[1] > L.DEEP+STEP:
+                            self.assertGreater(z[0], L.DEEP+2*L.PLAYER, (a, b, round(x), round(y)))
+
+    def test_clearings_have_room_to_circle_zombies(self):
+        for name in (f'c{i}' for i in range(1, 9)):
+            cx, cy = L.CLEARINGS[name]
+            for rock in L.ROCKS:
+                for turn in range(0, 360, 10):
+                    for r in range(0, 351, 50):
+                        x, y = cx+r*math.cos(math.radians(turn)), cy+r*math.sin(math.radians(turn))
+                        if z := spread(B.Brush(rock.outline, rock.low, rock.high, ''), x, y):
+                            self.assertTrue(z[0] > L.DEEP+2*L.PLAYER or z[1] <= L.DEEP+STEP, (name, round(x), round(y)))
 
 
 class Walls(unittest.TestCase):
@@ -106,19 +131,20 @@ class Walls(unittest.TestCase):
 
 class Walking(unittest.TestCase):
     def test_the_walk_has_ground_and_headroom_all_the_way(self):
-        z = L.WALK[0][2]
-        for a, b in zip(L.WALK, L.WALK[1:]):
-            steps = max(1, int(math.dist(a[:2], b[:2])/8))
-            for i in range(steps+1):
-                x, y = a[0]+(b[0]-a[0])*i/steps, a[1]+(b[1]-a[1])*i/steps
-                under = [s for dx in (-HALF, HALF) for dy in (-HALF, HALF) for s in columns(x+dx, y+dy)]
-                ground = max((hi for _, hi in under if hi <= z+STEP), default=None)
-                self.assertIsNotNone(ground, (x, y, z))
-                self.assertLessEqual(z-ground, STEP, ('drop', x, y, z, ground))
-                z = ground
-                blocked = [s for s in under if s[0] < z+L.PLAYER and s[1] > z+STEP]
-                self.assertFalse(blocked, ('blocked', x, y, z, blocked))
-        self.assertAlmostEqual(z, L.DEEP, delta=8)
+        for walk in L.WALKS:
+            z = walk[0][2]
+            for a, b in zip(walk, walk[1:]):
+                steps = max(1, int(math.dist(a[:2], b[:2])/8))
+                for i in range(steps+1):
+                    x, y = a[0]+(b[0]-a[0])*i/steps, a[1]+(b[1]-a[1])*i/steps
+                    under = [s for dx in (-HALF, HALF) for dy in (-HALF, HALF) for s in columns(x+dx, y+dy)]
+                    ground = max((hi for _, hi in under if hi <= z+STEP), default=None)
+                    self.assertIsNotNone(ground, (x, y, z))
+                    self.assertLessEqual(z-ground, STEP, ('drop', x, y, z, ground))
+                    z = ground
+                    blocked = [s for s in under if s[0] < z+L.PLAYER and s[1] > z+STEP]
+                    self.assertFalse(blocked, ('blocked', x, y, z, blocked))
+            self.assertAlmostEqual(z, walk[-1][2], delta=8)
 
     def test_ramps_can_be_walked(self):
         for slope in L.SLOPES:

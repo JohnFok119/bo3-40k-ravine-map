@@ -108,17 +108,15 @@ def walls(cell, cells):
         out.append(Brush(strip(s, e), low, high, cell.area, f'{cell.area} wall'))
 
     for a, b, d, size, found in openings(cell, cells):
-        at = 0
-        for s, e, other in found:
-            if s-at > EDGE:
-                add(a, d, at, s, cell.floor-L.WALL, cell.top, at == 0, False)
-            if other.floor > cell.floor+1:  # a cliff up to the neighbour's floor
-                add(a, d, s, e, cell.floor-L.WALL, other.floor-L.WALL, False, False)
-            if other.top < cell.top-1:      # the wall above a doorway
-                add(a, d, s, e, other.top+L.WALL*other.roof, cell.top, False, False)
-            at = e
-        if size-at > EDGE:
-            add(a, d, at, size, cell.floor-L.WALL, cell.top, at == 0, True)
+        ends = sorted({0, size, *(v for s, e, _ in found for v in (s, e))})
+        ends = [v for i, v in enumerate(ends) if i == 0 or v-ends[i-1] > EDGE]
+        for s, e in zip(ends, ends[1:]):
+            beside = [o for start, end, o in found if start < (s+e)/2 < end]
+            z = cell.floor-L.WALL  # wall from here up, except where a neighbour's room or its floor or roof is
+            for other in sorted(beside, key=lambda o: o.floor):
+                add(a, d, s, e, z, other.floor-L.WALL, False, False)
+                z = max(z, other.top+L.WALL*other.roof)
+            add(a, d, s, e, z, cell.top, s == 0 and not beside, e == ends[-1] and not beside)
     return out
 
 
@@ -137,6 +135,8 @@ def solids():
         if cell.roof:
             out.append(Brush(outline, cell.top, cell.top+L.WALL, cell.area, f'{cell.area} roof'))
         out += walls(cell, L.CELLS)
+    for rock in L.ROCKS:
+        out.append(Brush(rock.outline, rock.low, rock.high, rock.area, 'rock'))
     for slope in L.SLOPES:
         high = [z for *_, z in slope.corners]
         out.append(Brush(slope.corners, [z-slope.thick for z in high], high, slope.area, 'ramp'))
@@ -249,8 +249,23 @@ def build():
     for i, (area, (x, y, z, yaw)) in enumerate(L.JUMPS.items()):
         out.entity({'classname': 'script_struct', 'targetname': 'ravine_jump', 'script_int': i, 'script_noteworthy': area,
                     'script_string': L.TITLES[area], 'origin': place((x, y, z), 8), 'angles': f'0 {yaw} 0'})
-    for i, point in enumerate(L.WALK):
-        out.entity({'classname': 'script_struct', 'targetname': 'ravine_walk', 'script_int': i, 'origin': place(point)})
+    walk = [(point, j == 0 and k > 0) for k, part in enumerate(L.WALKS) for j, point in enumerate(part)]
+    for i, (point, jump) in enumerate(walk):
+        out.entity({'classname': 'script_struct', 'targetname': 'ravine_walk', 'script_int': i, 'origin': place(point),
+                    **({'script_noteworthy': 'jump_here'} if jump else {})})
+    # Read by scripts/zm/ravine/arena.gsc: each clearing knows the clearings it has a path to.
+    for name, (x, y) in L.CLEARINGS.items():
+        ways = [b if a == name else a for a, b in L.PATHS if name in (a, b)]
+        out.entity({'classname': 'script_struct', 'targetname': 'arena_clearing', 'script_noteworthy': name,
+                    'script_string': ' '.join(ways), 'origin': place((x, y, L.DEEP))})
+    for light in L.LIGHTS:
+        out.entity({'classname': 'light', 'PRIMARY_TYPE': 'PRIMARY_OMNI', 'PRIMARY_NOSHADOWMAP': 0, 'def': 'white_light',
+                    '_color': ' '.join(map(number, light.colour)), 'origin': place(light.at), 'radius': light.radius,
+                    'stops': light.stops, 'bulbRadius': 1, 'dirSpan': '100 100 100', 'falloffdistance': 12, 'far_edge': .9,
+                    'fov_outer': 90, 'penumbraRadius': 3, 'roundness': .5, 'superellipse': '0.75 1 0.75 1', 'ENABLE_FALLOFF': 1,
+                    'client_server': 'ClientSide', 'def_tile': '1 1', 'excludeDedicated': 'Off', 'shadowUpdate': 'Never',
+                    'shadowmapScale': 1, 'volumetricSampleCount': 8, 'animmode': 'loop', 'animscale': 1, 'spawnflags': 66,
+                    **{f'lightingstate{i}': 1 for i in range(1, 5)}})
     views = [(v.name, v.eye, look(v.eye, v.target)) for v in L.VIEWS]+([('top', top, '89.9 90 0')] if top else [])
     for i, (name, eye, angles) in enumerate(views):
         out.entity({'classname': 'script_struct', 'targetname': 'ravine_view', 'script_int': i, 'script_noteworthy': name,
