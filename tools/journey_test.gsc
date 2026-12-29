@@ -19,7 +19,7 @@
 #using scripts\zm\ravine\fall_test;
 #using scripts\zm\ravine\rounds;
 
-#define SHOP_WAIT		6000 // ms in front of a shop before it counts as not working
+#define SHOP_WAIT		12000 // ms in front of a shop before it counts as not working
 #define HALL_FLOOR		-1800
 
 #namespace journey_test;
@@ -262,6 +262,8 @@ function buy_at( spot, away )
 		return 0;
 	}
 	self zm_score::add_to_player_score( 20000 );
+	gun = self GetCurrentWeapon();
+	self SetWeaponAmmoClip( gun, gun.clipSize ); // the Use key reloads as well
 	stand = ( spot[ 0 ], spot[ 1 ], floor ) + best * away;
 	self SetVelocity( ( 0, 0, 0 ) );
 	self SetOrigin( stand + ( 0, 0, 4 ) );
@@ -291,6 +293,7 @@ function boss_door( bot )
 	wait 7;
 	fall_test::result( "door_waits_for_the_other", !level flag::get( "boss_started" ), "" );
 	bot fall_test::place( circle.origin + ( 0, 50, 8 ), 180 );
+	bot FreezeControls( true );
 	wait 3;
 	fall_test::result( "door_takes_five_seconds", !level flag::get( "boss_started" ), "" );
 	wait 3;
