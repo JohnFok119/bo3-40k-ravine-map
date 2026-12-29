@@ -6,6 +6,7 @@ import uuid
 from pathlib import Path
 
 from assets import SKYBOX, STAGE
+from dust import LAYERS, client_script, effect
 from terrain import DROPS, ENTRIES, HERE, RIM_HEIGHT, RIM_VARIATION, UNITS, WORK, bank
 
 SKY_HEIGHT = round(RIM_HEIGHT * (1 + RIM_VARIATION) * UNITS) + 256
@@ -168,6 +169,8 @@ def assemble(tools, review=None):
     beam = STAGE / USERMAP / 'fx/cut/flashlight.efx'
     beam.parent.mkdir(exist_ok=True, parents=True)
     beam.write_bytes((HERE / 'flashlight.efx').read_bytes())
+    for layer in LAYERS:
+        (beam.parent / f'{layer.name}.efx').write_text(effect(layer))
     for rel in (
         'zone_source/template.zone',
         'scripts/zm/template.gsc',
@@ -178,11 +181,15 @@ def assemble(tools, review=None):
         if rel.endswith('.zone'):
             text = text.replace('xmodel,skybox_default_day', f'xmodel,{SKYBOX}')
             text += '\nfx,cut/flashlight\n'
+            text += ''.join(f'fx,cut/{layer.name}\n' for layer in LAYERS)
         if rel.endswith(('.gsc', '.csc')):
             anchor = 'zm_usermap::main();'
             if text.count(anchor) != 1:
                 raise ValueError('Unknown Zombies main function')
             init = ['cut_light_init();', anchor]
+            if rel.endswith('.csc'):
+                init.append('for ( client = 0; client < GetMaxLocalClients(); client++ )\n\t\tlevel thread cut_dust( client );')
+                text += '\n' + client_script()
             if review and rel.endswith('.gsc'):
                 init.insert(0, 'level.zombie_ai_limit = 0;')
                 if review == 'tour':

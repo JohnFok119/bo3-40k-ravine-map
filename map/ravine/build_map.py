@@ -10,6 +10,7 @@ import zipfile
 from pathlib import Path
 
 from assets import SKYBOX, STAGE, convert
+from dust import LAYERS
 from level import MAP, NAME, USERMAP, assemble
 from terrain import HERE, WORK, generate
 
@@ -25,6 +26,7 @@ def install_sources(tools):
     scene = json.loads((WORK / 'scene.json').read_text())
     stems = list(scene['models']) + [name + '_hit' for name in scene['collision']]
     paths = [MAP, Path('source_data/zm_cut.gdt')]
+    paths.append(Path('texture_assets/cut/cut_airborne_c.tif'))
     paths.extend(p.relative_to(STAGE) for p in (STAGE / USERMAP).rglob('*') if p.is_file())
     paths.extend(Path(f'model_export/cut/cut_{stem}.xmodel_bin') for stem in stems)
     for material in set(scene['models'].values()):
@@ -88,10 +90,13 @@ def package(tools):
         'navmesh,maps/zm/zm_cut_navmesh',
         'sound,zm_cut',
         'fx,cut/flashlight',
+        'image,cut_airborne_c',
+        'material,ei/cut_airborne',
         'material,wc/cut_dust',
         'scriptparsetree,scripts/zm/zm_cut.gsc',
         'scriptparsetree,scripts/zm/zm_cut.csc',
     }
+    required.update('fx,cut/' + layer.name for layer in LAYERS)
     required.update('xmodel,cut_' + name for name in scene['models'])
     for key in set(scene['models'].values()):
         required.add('material,mc/cut_' + key)

@@ -4,8 +4,10 @@ import unittest
 import zipfile
 
 import numpy as np
+from PIL import Image
 
 from assets import MODELS, STAGE, xm
+from dust import CANOPY, LAYERS, WISP, emitters
 from level import MAP, SKY_HEIGHT, USERMAP, geometry
 from terrain import DROPS, ENTRIES, UNITS, WORK
 
@@ -108,6 +110,34 @@ class RavineTests(unittest.TestCase):
         self.assertGreaterEqual(float(fog['fogintensity']), 0.05)
         self.assertLessEqual(float(fog['fogintensity']), 0.07)
         self.assertEqual(fog['sunfog'], '0')
+
+    def test_airborne_dust(self):
+        base = STAGE / USERMAP
+        client = (base / 'scripts/zm/zm_cut.csc').read_text()
+        zone = (base / 'zone_source/zm_cut.zone').read_text().splitlines()
+        for layer in LAYERS:
+            stations = [(x, y, z) for kind, x, y, z in emitters() if kind == layer]
+            fx = f'cut/{layer.name}'
+            self.assertIn(f'fx,{fx}', zone)
+            self.assertIn(f'#precache( "client_fx", "{fx}" );', client)
+            self.assertEqual(client.count(f'PlayFX( client, "{fx}",'), len(stations))
+            source = (base / f'fx/{fx}.efx').read_text()
+            self.assertIn('runRelToWorld', source)
+            self.assertIn('"cut_airborne"', source)
+            self.assertNotIn('dynamicLight', source)
+            self.assertGreater(layer.fall_speed, 0)
+            self.assertLess(layer.interval, layer.lifetime)
+            self.assertLess(max(np.diff([0, *sorted(x for x, _, _ in stations), 160])), 12)
+            for _, _, z in stations:
+                self.assertGreater(z - layer.fall_speed * (layer.lifetime + 900) / 1000, 2)
+        self.assertGreater(CANOPY.opacity, WISP.opacity)
+        self.assertGreater(WISP.fall_speed, CANOPY.fall_speed)
+        with Image.open(STAGE / 'texture_assets/cut/cut_airborne_c.tif') as im:
+            rgba = np.array(im)
+            alpha = rgba[:, :, 3]
+            self.assertFalse(alpha[[0, -1], :].any() or alpha[:, [0, -1]].any())
+            self.assertFalse(rgba[alpha == 0, :3].any())
+            self.assertGreater(alpha.max(), 128)
 
     def test_player_flashlight(self):
         base = STAGE / USERMAP

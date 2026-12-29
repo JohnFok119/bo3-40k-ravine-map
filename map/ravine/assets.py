@@ -5,6 +5,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageOps
 
+from dust import dust_mask
 from terrain import HERE, MATERIALS, SCANS, UNITS, WORK
 
 sys.path.insert(0, str(HERE.parents[1] / '.build'))
@@ -106,11 +107,28 @@ def surfaces():
         )
 
 
+def airborne_texture():
+    alpha = dust_mask()
+    emission = alpha.point(lambda value: 255 * (value / 255) ** (1 / 2.2))
+    Image.merge('RGBA', (emission, emission, emission, alpha)).save(IMAGES / 'cut_airborne_c.tif')
+
+
 def convert():
     for folder in (MODELS, IMAGES, STAGE / 'source_data'):
         folder.mkdir(parents=True, exist_ok=True)
     scene = json.loads((WORK / 'scene.json').read_text())
     gdt = list(surfaces())
+    airborne_texture()
+    gdt.append(asset(
+        'airborne_c', 'image', baseImage=r'texture_assets\cut\cut_airborne_c.tif',
+        semantic='effectMap', imageType='Texture', type='image', coreSemantic='sRGB3chAlpha',
+        compressionMethod='compressed high color', colorSRGB=0, streamable=0, clampU=1, clampV=1,
+    ))
+    gdt.append(asset(
+        'airborne', 'material', template='material.template', materialCategory='Effect',
+        materialType='effect_lit_emissive_blend', surfaceType='<none>', scaleRGB=0.5,
+        colorMap='cut_airborne_c', alphaRevealMap='$white_reveal',
+    ))
     gdt.append(asset(
         'haze', 'fog', type='fog', worldfog=1, basedist=0, halfdist=680,
         baseheight=64, halfheight=185, skyhalfheightoffset=145, worldfogskysize=65000,

@@ -37,6 +37,14 @@ function cut_tour()
 		rig RotateYaw( 180, 6, 1, 1 );
 		wait 7;
 	}
+	self cut_set_light( 0 );
+	rig RotateTo( ( -54, 8, 0 ), 3, 1, 1 );
+	wait 7;
+	rig MoveTo( ( 2100, 0, 4 ), 9, 1, 1 );
+	rig RotateTo( ( -12, -8, 0 ), 5, 1, 1 );
+	wait 7;
+	rig RotateTo( ( 2, 0, 0 ), 2, 0.5, 0.5 );
+	wait 3;
 	self Unlink();
 	rig Delete();
 	self SetOrigin( start );
