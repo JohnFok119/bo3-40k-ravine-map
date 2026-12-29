@@ -1,0 +1,8 @@
+.build/*
+!.build/PyCoD/
+__pycache__/
+*.py[cod]
+*.tmp
+*.blend[12]
+*.zip
+.venv/

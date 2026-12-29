@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Cut · Ravine study</title>
+<style>
+  * { box-sizing: border-box }
+  body { margin: auto; max-width: 1000px; color: var(--foreground, #27281f);
+    font: 15px/1.45 var(--font-sans, system-ui) }
+  figure { margin: 0 }
+  svg { display: block; width: 100%; border-radius: var(--radius, 8px) }
+  svg text { font: 500 15px 'Segoe UI', sans-serif; fill: #f4ebce }
+  svg .small { font: 14px Consolas, monospace; fill: #dfd4ad }
+  svg .place { font-weight: 650; font-size: 17px }
+  figcaption, .controls { display: flex; align-items: center; gap: 10px 20px; flex-wrap: wrap; margin: 10px 0 18px }
+  figcaption { font-size: 13px }
+  figcaption span { display: flex; align-items: center; gap: 6px }
+  b.key { display: inline-block; background: #25766f; width: 11px; height: 11px; transform: rotate(45deg) }
+  b.player { background: #5897ea; border-radius: 50% }
+  b.drop { width: 0; height: 0; background: none; border: 7px solid transparent;
+    border-bottom: 0; border-top: 12px solid #e96d39; transform: none }
+  .controls { font-size: 14px; margin-bottom: 4px }
+  label { display: flex; align-items: center; gap: 7px }
+  input { accent-color: #a47d2d; cursor: pointer }
+  input[type=range] { flex: 1; min-width: 90px; width: 100%; margin: 0 }
+  .slider { flex: 1; min-width: min(100%, 290px) }
+  output { min-width: 3em; font-variant-numeric: tabular-nums }
+  p { margin: 6px 0 0; font-size: 14px }
+  .sheet { overflow-x: auto }
+  #plan, #section { min-width: 565px }
+  details { margin: 16px 0 0 }
+  summary { font-size: 14px; font-weight: 600; cursor: pointer; margin-bottom: 10px }
+  @media (max-width: 500px) { figcaption { gap: 6px 14px } }
+</style>
+<main>
+  <figure>
+    <div class="sheet" tabindex="0" aria-label="Scroll along the floor plan">
+      <svg id="plan" viewBox="0 0 800 284" role="img" aria-label="160 metre ravine running left to right. Spawn at 8 m. Low entrances alternate with four wall drops. No landings in the central pinch.">
+        <defs>
+          <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(33)">
+            <path d="M0 0V6" stroke="#e9d39d" opacity=".12" stroke-width="2"/>
+          </pattern>
+          <linearGradient id="sand" x2="0" y2="1">
+            <stop stop-color="#736542"/><stop offset=".52" stop-color="#cebc88"/><stop offset="1" stop-color="#877454"/>
+          </linearGradient>
+        </defs>
+        <path fill="#292a20" d="M0 0H800V284H0Z"/>
+        <text x="24" y="27" class="small">01  /  THE CUT     ·     FLOOR PLAN</text>
+        <text x="776" y="27" text-anchor="end" class="small">160 m   /   CLIFFS ~80 m</text>
+        <g id="terrain"></g>
+        <g id="marks"></g>
+        <g id="ruler"></g>
+      </svg>
+    </div>
+    <figcaption>
+      <span><b class="key player"></b>Player start</span>
+      <span><b class="key"></b>Floor entrance</span>
+      <span><b class="key drop"></b>Drop from 4 m</span>
+      <span>Floor widths · left wall at top</span>
+    </figcaption>
+  </figure>
+  <figure>
+    <svg id="fog" viewBox="0 0 800 238" role="img" aria-label="Fog contrast study with zombies at 6, 14, 22 and 30 metres. Eye lights can be switched off.">
+      <defs>
+        <linearGradient id="mist" x2="0" y2="1">
+          <stop stop-color="#37361d"/><stop offset=".25" stop-color="#a49c49"/>
+          <stop offset=".58" stop-color="#787332"/><stop offset="1" stop-color="#2d2b19"/>
+        </linearGradient>
+        <radialGradient id="glow">
+          <stop stop-color="#fff3ac"/><stop offset=".26" stop-color="#ffa43d"/>
+          <stop offset="1" stop-color="#ff6915" stop-opacity="0"/>
+        </radialGradient>
+        <filter id="dust"><feTurbulence type="fractalNoise" baseFrequency=".012 .045" numOctaves="4" seed="11"/>
+          <feColorMatrix type="saturate" values="0"/></filter>
+        <g id="walker" fill="#19170e">
+          <path d="M-4 14L-6 9 -5 4 -1 1 4 2 6 5 5 12 2 15 3 17 9 18 14 22 17 33 17 41 21 53 19 60 17 62 18 55 16 57 16 53 11 42 9 30 8 43 12 54 10 53 12 69 9 76 11 96 16 99 15 100 6 100 2 74 -2 59 -6 73 -10 78 -12 92 -11 96 -20 96 -17 92 -15 72 -11 63 -10 54 -14 55 -10 44 -12 32 -16 41 -21 46 -22 53 -24 50 -26 45 -19 36 -17 24 -14 19 -7 16Z"/>
+          <path d="M-14 22L-20 33 -17 32 -19 41 -9 25 8 27 18 38 14 21 6 17 -6 15Z"/>
+        </g>
+      </defs>
+      <path fill="url(#mist)" d="M0 0H800V238H0Z"/>
+      <path filter="url(#dust)" opacity=".26" d="M0 0H800V238H0Z"/>
+      <path fill="#211f13" opacity=".4" d="M0 0H54L43 41 60 39 68 68 54 99 75 127 103 135 115 157 176 169 0 185ZM800 0H726L743 49 726 66 735 96 708 107 701 133 635 159 549 172 800 180Z"/>
+      <g id="figures"></g>
+      <path d="M0 199H800V238H0Z" fill="#242419"/>
+      <text x="24" y="27" class="small">02  /  FOG     ·     CONTRAST STUDY</text>
+      <g id="distances"></g>
+    </svg>
+    <div class="controls">
+      <label class="slider">Bodies disappear
+        <input id="distance" type="range" min="12" max="32" step="1" value="20" aria-label="Distance where bodies vanish in metres">
+        <output id="value" for="distance">20 m</output>
+      </label>
+      <label><input id="eyes" type="checkbox" checked>Eye glow</label>
+    </div>
+    <p id="readout" aria-live="polite"></p>
+  </figure>
+  <details open>
+    <summary>Shelves cross-section at 44 m</summary>
+    <div class="sheet" tabindex="0" aria-label="Scroll across the cliff section">
+      <svg id="section" viewBox="0 0 800 322" role="img" aria-label="At full height the floor is one eighth as wide as the cliffs are tall. Detail shows the 4 metre side shelf with a landing 1.2 metres in from the wall.">
+        <defs>
+          <linearGradient id="light" x2="0" y2="1">
+            <stop stop-color="#fff1b3"/><stop offset=".52" stop-color="#b4ab57"/><stop offset="1" stop-color="#797332"/>
+          </linearGradient>
+          <path id="profile" d="M-5 0H-2L-1 -10 1 -17 2 -11 3 0H7L5 -3 4 -16 3 -23 6 -17 7 -18 5 -27 2 -28 3 -32 1 -34 -2 -33 -2 -28 -5 -26 -7 -17 -6 -16 -3 -23 -3 -15Z"/>
+        </defs>
+        <path fill="#292a20" d="M0 0H800V322H0Z"/>
+        <text x="24" y="27" class="small">03  /  FULL HEIGHT</text>
+        <text x="318" y="27" class="small">04  /  LANDING DETAIL</text>
+        <path d="M20 42H277V284H20Z" fill="url(#light)"/>
+        <path d="M20 42H140L138 66 142 89 139 98 141 130 137 141 140 166 139 199 143 217 138 249 133 272H133.5V284H20Z
+          M277 42H157L159 61 156 91 160 119 158 151 161 178 158 201 156 231 160 252 164 284H277Z" fill="#3f3b2b"/>
+        <path d="M20 42H89L71 88 87 93 74 131 91 154 83 166 100 177 89 193 108 230 91 261 113 284H20ZM277 42H239L218 84 236 115 216 124 228 145 203 168 220 195 195 217 214 234 187 284H277Z" fill="url(#hatch)"/>
+        <path d="M52 44V282M46 44H58M46 282H58" stroke="#efe2b3"/>
+        <text transform="translate(45 163) rotate(-90)" text-anchor="middle">80 m</text>
+        <path d="M119 263H176V286H119Z" stroke="#ffb079" stroke-width="2" fill="none"/>
+        <path d="M176 263L310 100M176 286L310 286" fill="none" stroke="#ffb079" stroke-dasharray="4 5" opacity=".75"/>
+        <use href="#profile" transform="translate(149 284) scale(.155)" fill="#15160f"/>
+        <text x="149" y="307" text-anchor="middle" class="small">10 m</text>
+        <path fill="url(#light)" d="M318 42H780V284H318Z"/>
+        <path fill="#45402b" d="M318 42H363L357 53 384 67 368 81 371 111 356 135H429V168L422 177 428 207 415 217 430 229 423 248 429 284H318Z
+          M780 42H741L724 61 718 101 728 126 719 137 734 173 717 200 732 215 727 240 739 253 729 284H780Z"/>
+        <path fill="url(#hatch)" d="M318 42H349L335 80 346 103 334 149 403 154 392 188 404 211 396 217 416 266 400 284H318ZM780 42H760L739 83 751 140 740 200 761 245 746 284H780Z"/>
+        <path d="M327 135H430M429 284H729" stroke="#eeddb0" stroke-width="2"/>
+        <use href="#walker" transform="translate(409 82) scale(.53)" fill="#262314"/>
+        <use href="#profile" transform="translate(580 284) scale(1.55)" fill="#1e1e13"/>
+        <path d="M431 126Q468 135 465 267" stroke="#f49056" stroke-width="3" stroke-dasharray="6 5" fill="none"/>
+        <path d="M458 262L465 276 472 262Z" fill="#f49056"/>
+        <path d="M376 138V282M370 138H382M370 282H382M429 292V300M729 292V300M429 296H545M613 296H729" stroke="#e4d2a0"/>
+        <text x="365" y="214" text-anchor="end">4 m</text>
+        <text x="579" y="301" text-anchor="middle" class="small">10 m</text>
+        <g fill="#272417" style="font: 600 15px Segoe UI, sans-serif">
+          <text x="490" y="85" style="fill:inherit;font:inherit">Loose shale falls first</text>
+          <text x="490" y="106" style="fill:inherit">Then the zombie drops</text>
+          <text x="490" y="193" style="fill:inherit;font:inherit">Keep the middle clear</text>
+        </g>
+        <path d="M481 90L442 111M480 198L531 235" fill="none" stroke="#433a21"/>
+        <path d="M441 137l3 2 -2 4 -3 -2ZM436 165l3 5 -5 3ZM441 190l3 3 -5 2ZM443 209l3 3 -6 2Z" fill="#463e26"/>
+      </svg>
+    </div>
+  </details>
+</main>
+<script>
+  const byId = id => document.getElementById(id);
+  function add(parent, name, attrs, label) {
+    const el = document.createElementNS('http://www.w3.org/2000/svg', name);
+    for (const [key, value] of Object.entries(attrs)) el.setAttribute(key, value);
+    if (label) el.textContent = label;
+    parent.append(el);
+    return el;
+  }
+  const terrain = byId('terrain'), marks = byId('marks'), ruler = byId('ruler');
+  const x = m => 40 + 4.5 * m;
+  const widths = [[0,10],[6,14],[21,14],[37,10],[52,10],[69,8],[87,8],
+    [105,16],[117,16],[133,10],[146,12],[155,12],[160,9]];
+  function edge(m, side) {
+    const i = Math.max(1, widths.findIndex(([at]) => at >= m));
+    const [a, w] = widths[i-1], [b, v] = widths[i];
+    return 143 + 4*Math.sin(m/12) + side * 2.25 * (w + (v-w)*(m-a)/(b-a));
+  }
+  let seed = 243;
+  function random() {
+    seed = (1664525 * seed + 1013904223) >>> 0;
+    return seed / 4294967296;
+  }
+  const sides = [-1,1];
+  const banks = sides.map(s => Array.from({length:161}, (_,m) =>
+    [x(m), edge(m,s) + s*(random()*3 - 1.5)]));
+  add(terrain,'path',{d:'M24 79H776V209H24Z',fill:'url(#hatch)'});
+  for (const [i, bank] of banks.entries()) {
+    for (let layer=1; layer<=5; layer++) {
+      const strip = bank.map(([u,v],j) =>
+        [u, v + sides[i]*(layer*6 + 3*Math.sin(j/3+layer) + random()*4)]);
+      add(terrain,'polyline',{points:strip.join(' '),fill:'none',stroke:'#b8a475',
+        'stroke-width':layer===1?2:1,opacity:.5-layer*.064});
+    }
+  }
+  add(terrain,'polygon',{points:banks[0].concat(banks[1].slice().reverse()).join(' '),
+    fill:'url(#sand)',stroke:'#ebd8a6','stroke-width':1.5});
+  for (let i=0; i<410; i++) {
+    const m = random()*160, side = sides[i%2];
+    const u = x(m), v = edge(m,side) - side*random()**2*11;
+    const r = random()*2+.2;
+    add(terrain,'path',{d:'M'+u+' '+v+'l'+r+' '+(-r)+' '+r+' '+r+' -2 1Z',fill:'#3a3020',opacity:.4});
+  }
+  add(terrain,'path',{d:'M62 143Q107 149 180 144T355 142T543 144T742 143',
+    stroke:'#3a331f','stroke-dasharray':'5 5',fill:'none',opacity:.65});
+  for (const [m, place, width] of [[13,'Mouth',14],[44,'Shelves',10],[78,'Pinch',8],[111,'Basin',16],[150,'Fall',12]]) {
+    for (const [y, label, style] of [[57,place,'place'],[76,width+' m','small']])
+      add(marks,'text',{x:x(m),y,'text-anchor':'middle',class:style},label);
+    add(marks,'path',{d:'M'+x(m)+' 82V'+(edge(m,-1)-6),stroke:'#f4e8c5',opacity:.65});
+  }
+  for (const [m,s] of [[27,1],[62,-1],[95,1],[128,-1],[156,1]]) {
+    const u=x(m), v=edge(m,s)-s*3;
+    add(marks,'path',{d:'M'+u+' '+(v-7)+'l7 7 -7 7 -7 -7Z',stroke:'#b6fff0','stroke-width':2,fill:'#25766f'});
+  }
+  for (const [m,s] of [[44,-1],[56,1],[104,-1],[139,1]]) {
+    const g=add(marks,'g',{transform:'translate('+x(m)+' '+edge(m,s)+') scale(1 '+(-s)+')'});
+    add(g,'path',{d:'M-3 -13H3V-1H9L0 11 -9 -1H-3Z',fill:'#f37e46',stroke:'#502817','stroke-width':1.5});
+  }
+  add(marks,'circle',{cx:x(8),cy:edge(8,0),r:7,fill:'#468ada',stroke:'#fff','stroke-width':2});
+  for (let m=0; m<=160; m+=4) {
+    add(ruler,'path',{d:'M'+x(m)+' 227v'+(m%20?5:12),stroke:'#cabf98'});
+    if (m%20===0) add(ruler,'text',{x:x(m),y:260,'text-anchor':'middle',class:'small'},m+' m');
+  }
+  add(ruler,'path',{d:'M40 227H760',stroke:'#cabf98'});
+
+  const samples = [6,14,22,30].map((d,i) => {
+    const u=129+i*185, scale=8.9/d;
+    const g=add(byId('figures'),'g',{transform:'translate('+u+' '+(45+(1.48-scale)*63)+')'});
+    const body=add(g,'use',{href:'#walker',transform:'scale('+(i%2?-scale:scale)+' '+scale+')'});
+    const eyes=add(g,'g',{fill:'url(#glow)'});
+    for (const sign of sides) add(eyes,'circle',{cx:sign*Math.max(1.65,scale*2.4),cy:scale*8,r:Math.max(3,scale*2.8)});
+    add(byId('distances'),'text',{x:u,y:224,'text-anchor':'middle',class:'small'},d+' m');
+    return {d,body,eyes};
+  });
+  function redraw() {
+    const end = +byId('distance').value, glow = byId('eyes').checked;
+    byId('value').value = end+' m';
+    for (const {d,body,eyes} of samples) {
+      const t = Math.max(0,Math.min(1,(end-d)/(end-6)));
+      body.setAttribute('opacity',t*t*(3-2*t));
+      eyes.setAttribute('opacity',glow?Math.max(0,Math.min(1,(end+8-d)/8)):0);
+    }
+    byId('readout').textContent = glow
+      ? 'From '+end+' to '+(end+8)+' m, only the eyes show. Beyond that, even the glow is gone.'
+      : 'Without eye glow, the last cue past '+end+' m is sound.';
+  }
+  byId('distance').oninput=byId('eyes').onchange=redraw;
+  redraw();
+</script>
+</html>
