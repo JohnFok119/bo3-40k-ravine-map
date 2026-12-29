@@ -1,8 +1,8 @@
-"""Shows the frame rate with 24 zombies at the busiest places, and that of The Giant to compare it with.
+"""Shows the frame rate with 24 zombies at the busiest places, and that of a stock map to compare it with.
 
     uv run tools/speed_test.py build    install the map with the test script (python tools/build.py puts the real one back)
     uv run tools/speed_test.py run      pictures of the game's own frame counter, side by side in out/play/speed.png
-    uv run tools/speed_test.py giant    the same for The Giant at the start of round 1, which has fewer zombies and so runs faster
+    uv run tools/speed_test.py stock    the same for Shadows of Evil at the start of round 1, which has fewer zombies and so runs faster
 The frame cap is off in both. The window must be the same size, since the graphics card sets the pace.
 """
 import argparse
@@ -18,6 +18,8 @@ import build  # noqa: E402
 import play  # noqa: E402
 import testmap  # noqa: E402
 
+STOCK = 'zm_zod'     # The Giant is not installed on this laptop
+STOCK_READY = 130   # seconds after the start
 EVERY, COUNTER = .8, (1180, 45, 1291, 105)   # seconds between pictures; where the counter is in one
 
 
@@ -44,32 +46,40 @@ def sheet(taken, path):
     print(path, places)
 
 
-def run(giant, seconds):
+def run(stock, seconds):
     play.u.SetProcessDpiAwarenessContext(play.C.c_void_p(-4))
     if play.pids():
         sys.exit('The game is already running, leaving it alone.')
     began, taken, done = time.time(), [], set()
     play.small_window('1280x720', '-1600,120', 1000)
-    if giant:
-        subprocess.Popen([play.STEAM, '-applaunch', play.APP, '+set', 'developer', '1', '+set', 'logfile', '2', '+devmap', 'zm_factory'])
+    if stock:
+        subprocess.Popen([play.STEAM, '-applaunch', play.APP, '+set', 'developer', '1', '+set', 'logfile', '2', '+devmap', STOCK])
     else:
         play.launch(1)
-    log = ''
+    log, seen = '', False
     try:
         while time.time()-began < seconds:
             time.sleep(.3)
             if play.LOG.exists() and play.LOG.stat().st_mtime >= began:
                 log = play.LOG.read_text(encoding='latin-1')
+            if play.pids():
+                seen = True
+            elif seen:
+                print('GAME CLOSED OR CRASHED')
+                break
             play.volume(True)
-            if 'Com_ERROR' in log or (not giant and play.script_errors(log)):
+            if 'Com_ERROR' in log or (not stock and play.script_errors(log)):
                 print('STOPPED AT AN ERROR', (play.script_errors(log) or [''])[0])
                 break
             if 'Common Initialization Complete' in log and 'TEST ready' not in log and not taken:
                 play.click()
-            if giant and 'ModLoad done' in log or giant and 'zm_factory' in log and 'ZOMBIE_PERK' in log:
-                time.sleep(25)  # the black screen and the first zombies
-                shots('giant', 20, taken)
-                break
+            if stock:  # no log without a mod, so by the clock: loading, the black screen and the first zombies
+                if seen and time.time()-began < STOCK_READY:
+                    play.click()
+                elif seen:
+                    shots(STOCK, 15, taken)
+                    break
+                continue
             for place in re.findall(r'TEST place (\S+)', log):
                 if place not in done:
                     done.add(place)
@@ -80,17 +90,17 @@ def run(giant, seconds):
         play.stop()
     print('\n'.join(dict.fromkeys(re.findall(r'TEST [^\r\n]*', log))))
     if taken:
-        sheet(taken, play.WORK/('speed-giant.png' if giant else 'speed.png'))
+        sheet(taken, play.WORK/('speed-stock.png' if stock else 'speed.png'))
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    p.add_argument('do', choices=['build', 'run', 'giant'])
+    p.add_argument('do', choices=['build', 'run', 'stock'])
     p.add_argument('--steps', default='stage,link,install', help='enough while only scripts changed')
-    p.add_argument('--seconds', type=int, default=280)
+    p.add_argument('--seconds', type=int, default=420)
     a = p.parse_args()
     if a.do != 'build':
-        return run(a.do == 'giant', a.seconds)
+        return run(a.do == 'stock', a.seconds)
     script, files = (ROOT/'tools/speed_test.gsc').read_text(encoding='utf-8'), build.files
     build.files = lambda: testmap.files(files(), 'speed_test', script, build.NAME)
     sys.argv = ['build.py', '--steps', a.steps]

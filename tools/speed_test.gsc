@@ -35,6 +35,8 @@ function run()
 	ravine_rounds::open_up_to( "pit" );
 	self measure( "cliff", ( 4600, 0, 8 ), false );
 	ravine_rounds::open_up_to( "arena" );
+	level flag::set( "descent_done" ); // the boxes and clearings are there from then on
+	wait 0.5;
 	self measure( "arena", level.ravine_arena_clearings[ "c3" ].origin + ( 0, 0, 8 ), true );
 	IPrintLnBold( "TEST done" );
 }
