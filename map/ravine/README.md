@@ -2,13 +2,30 @@
 
 **zm_cut** is a local environment prototype. The 160 m route includes four elevated risers with one-way drops and five ground risers. The generated map uses the default Zombies game mode and stock orange eye effect. The Relay mod is independent. Progression, perks, warning cues and a custom eye shader are outside this pass.
 
-[Layout](plan.html)
+[Layout](plan.html) · [Fog settings](#fog-settings) · [Clip study](#prime-video-clip-study) · [BO3 comparison](#fog-and-silhouette-study) · [Scan credits](#scan-credits)
 
 For a solo environment review, add `--review walk` to the build command to pause zombie spawns. Use `--review tour` for one camera pass before free movement. Omit the option for normal rounds. Once installed, launch through Steam with `+set fs_game usermaps +devmap zm_cut`.
 
-Yellow-green world fog starts at the player with a 60 m half-distance. A separate `volume_litfog` combines diffuse light from ten overlapping volumetric probes with directional moonlight. It covers the whole lane and excludes local lights. Enable Volumetric Lighting in BO3 to evaluate this pass. Look for separation between overlapping cliff edges, a dark foreground and a continuous fade into the distance in both directions.
-
 Double-tap **Use** within 400 ms to toggle the flashlight. It starts off at spawn and follows the local player's aim. A single press or hold still works for interactions. The tour stops at the 32 m mark and makes two full turns, first with the light off and then with it on. Each turn pauses facing the entrance. The camera then looks up with the light off, advances to 52.5 m and returns control at the entrance.
+
+## Fog settings
+
+The [march at 1:36](https://www.youtube.com/watch?v=ncauRK9f75Q&t=96s) is the main lighting reference. Keep the near overhang dark and let the air behind the figures catch the light. Enable **Volumetric Lighting** in BO3 and use `--review tour` to compare the result with the [recorded pass](../../review/The-Cut-Depth.mp4). The tour uses matte figures without glowing eyes so you can judge their outlines against the fog.
+
+[assets.py](assets.py) defines the presets. [level.py](level.py) places the volumes and probes. Distances use 40 editor units per metre.
+
+| Layer | Settings in the recorded build | Purpose |
+| --- | --- | --- |
+| World fog · `cut_haze` | `basedist=0`, `halfdist=2400` (60 m), `baseheight=64`, `halfheight=2200`, `fogintensity=0.46`, RGB `0.83 0.74 0.37` | Dim olive haze in every direction, starting at the camera. |
+| Lit fog · `cut_scatter` | `halfdist=1400` (35 m), `halfheight=900`, `densityscaler=0.7`, `distribution=0`, `probecontributionscaler=10`, `sunintensityscale=2.6` stops | Diffuse light from ten overlapping volumetric probes every 16 m, plus directional scattering. Local lights are excluded. |
+| Moon · `cut_moon` | Night skybox, pitch 143°, yaw 4.35°, `stops=-3.5` | Backlight through the gap above the ravine. The player flashlight is independent. |
+
+### Troubleshooting
+
+- **Clear ring or missing haze.** Keep both start distances at zero. Cover the lane with a `volume_worldfog` brush and assign `cut_haze` to all five lighting states. Setting only worldspawn `fsi` left the map clear.
+- **Yellow disk or glowing column.** Keep `sunfog` and `ENABLE_SUN_FOG` off, including bit 512 on the world fog volume. The disk came from angular sun fog. Stacked camera-facing smoke particles produced the column.
+- **Lit fog disappears.** Enable probe lookup and mark each probe `volumetric`. Keep `ENABLE_SUN` on for the lit volume. With local lights off, disabling the sun made the tools discard the volume. For a diffuse check, reduce `sunintensityscale` to −14 stops. Restore +2.6 for the reviewed look.
+- **Cliffs wash out.** Check the forward and reverse views before increasing brightness. The earlier +5.45-stop setting made strong shafts. Check the opening in [terrain.py](terrain.py) near 51 m as well. The staggered upper walls change which figures have a bright background.
 
 ## Build and check
 
@@ -37,7 +54,7 @@ Poly Haven publishes the source assets under [CC0](https://polyhaven.com/license
 
 One straight desert ravine. You can tell which way it runs, but you can’t see the end. The first pair of eyes appears straight ahead. While you’re counting the others, a few stones come down on your left.
 
-## First pass
+## Layout and encounter plan
 
 Use 40 editor units per metre for this sketch. The floor runs 6,400 units along +X. Left is +Y. Hold the sand at Z 0 for the first test. The rim averages 240 m (Z 9,600), with up to 10% variation. At the 10 m shelves the walls are roughly 24 times as high as the lane is wide. The lower 160 units carry the wall attacks. Everything above them sells height through overlapping rock faces, pale backlight and a narrow strip of sky.
 
@@ -59,9 +76,9 @@ At the pinch, let a high shelf on the left hide the sky. A shaft of dusty yellow
 
 In the first blockout, stand at 68 m and look toward the basin. Walk a group from the 95 m floor entrance toward the player. At first, only a few eyes should show. Around 84 m, the front rank should cross the light and briefly separate from the haze. Keep the feet and rear rank hard to count. Repeat with the eye effect off to check that posture alone gives warning at close range.
 
-### Prime Video clip study
+## Prime Video clip study
 
-The [linked moment at 0:37](https://www.youtube.com/watch?v=ncauRK9f75Q&t=37s) falls between deep shadow and a brief cool light. The wider shots give us three useful views of the same space.
+The visual starting point was the Warhammer 40,000 episode of *Secret Level*. The [linked moment at 0:37](https://www.youtube.com/watch?v=ncauRK9f75Q&t=37s) falls between deep shadow and a brief cool light. The wider shots give us three useful views of the same space. See also the [environment artists’ breakdowns and other clips](#reference-shots).
 
 - [0:06–0:14](https://www.youtube.com/watch?v=ncauRK9f75Q&t=6s) — a thin vertical opening tapers into haze. Let the wall silhouettes carry the height. Keep the upper rim out of view at the pinch.
 - [0:48–0:54](https://www.youtube.com/watch?v=ncauRK9f75Q&t=48s) — the nearest figure has a solid outline while the one ahead almost disappears. Test with two ranks moving together.
@@ -69,7 +86,7 @@ The [linked moment at 0:37](https://www.youtube.com/watch?v=ncauRK9f75Q&t=37s) f
 
 The lower centre of the 1:36 thumbnail reads about `#191306`, compared with `#1B1609` in the pinch study. These are median screen colours sampled across the middle half of the frame, 80–93% down. Use them to compare the shadows. Set final exposure in game with the player moving and the weapon in view.
 
-### Fog and silhouette study
+## Fog and silhouette study
 
 The [march at 0:08](https://www.youtube.com/watch?v=ncauRK9f75Q&t=8s) shows a high opening. By [1:36](https://www.youtube.com/watch?v=ncauRK9f75Q&t=96s), pale air extends down behind the figures. The nearest ledge stays dark, the group reads in silhouette and the cliff behind them loses contrast. The [earlier directional BO3 pass](../../review/The-Cut-Volumetric.mp4) at 0:07 has a dark strip in the middle of the approach with brighter shafts on either side. Facing the entrance at 0:16, the shafts almost disappear.
 
@@ -86,21 +103,21 @@ These are approximate screen values from storyboard thumbnails and gameplay stil
 
 [Math Roodhuizen’s lighting breakdown](https://www.exp-points.com/math-roodhuizen-the-stylized-wilderness) shows how shadowed foreground shapes frame progressively lighter layers. [Frostbite’s scattering notes](https://media.contentapi.ea.com/content/dam/eacom/frostbite/files/s2016_pbs_frostbite_sky_clouds.pdf#page=10) explain the two controls that matter here. Extinction reduces the contrast of distant surfaces. Scattered light adds brightness along the sightline. BO3’s [volumetric lighting](https://www.nvidia.com/en-us/geforce/news/call-of-duty-black-ops-3-graphics-and-performance-guide/) makes shafts visible. The installed Mod Tools define the directional scatter boost in stops in `deffiles/fog.awi`. The earlier +5.45 setting scaled that contribution by about 44 before exposure, with no probe lighting.
 
-#### Three-distance test
+### Three-distance test
 
 In the [recorded tour](../../review/The-Cut-Depth.mp4), the camera stops 32 m into the lane. Three identical 1.8 m matte figures stand 6, 14 and 26 m farther along the lane. Their lateral offsets keep the silhouettes separate. They appear only in the tour and are removed during the upward pan. Use the same horizontal FOV for comparisons.
 
-We first tested diffuse lighting by enabling volumetric probes and reducing the sun contribution to −14 stops. With both sun and local light channels disabled, the tools discarded the volume as inactive. We then recessed the upper walls near 51 m and staggered the rock faces above 6 m, preserving the floor and landing lanes. The two nearer figures became readable, but the far one blended into the left wall.
+In the [diffuse study](../../review/The-Cut-Diffuse.mp4), the upper walls recede near 51 m and the rock faces are staggered above 6 m, preserving the floor and landing lanes. The two nearer figures became readable, but the far one blended into the left wall.
 
 The current pass moves the far figure toward the opening, lengthens the world fog half-distance from 32 to 60 m and restores directional scattering at +2.6 stops. Compare the whole composition across passes. The changes to figure placement and haze mean the comparison cannot isolate the effect of the directional light.
 
 At 0:07 the nearest figure is distinct on the left. The 14 m figure on the right fades into the wall more than the 26 m figure just left of the crosshair. The opening still has a sharper, narrower outline than the march reference. At 0:16 the sky over the entrance is brighter than the forward opening. At 0:26 the flashlight reveals the nearest figure and the floor. The far figure stays in silhouette.
 
-## First in-game checks
+## Remaining combat checks
 
 Start with **32–72 m** (X 1280–2880). Stand at 36 m looking forward. The left shelf is 8 m ahead, the right shelf is 20 m ahead and the low entrance is 26 m ahead. This puts all three visibility tests in one view. Test one route at a time before combining them.
 
-1. **Fog.** Place stationary targets 6, 14, 22 and 30 m ahead. Tune for a readable pose, a silhouette, a pair of eyes and finally nothing. Look for dusty olive at eye level, cool moonlight above and dark rock in front. Keep sand underfoot visible. The slider illustrates contrast and exaggerates eye size for legibility. It does not simulate the renderer.
+1. **Fog.** The [concept slider](plan.html) illustrates a readable pose, a silhouette, a pair of eyes and finally nothing at 6, 14, 22 and 30 m. It exaggerates eye size for legibility. Check those distances with live zombies. The recorded tour uses three static figures without eye effects.
 2. **Eyes.** Check stock Zombies eyes in motion at the intended FOV. Walk a target behind a rock fin. Its eyes must disappear too. If the fog swallows the glow, try a depth-tested eye effect or a slightly clearer head-height band. Keep distant eyes faint enough that overlapping groups are hard to count.
 3. **Drops.** Hide each spawner behind a return in the wall. Have it approach a lip at Z 160. Cue loose shale and a scrape on that side about a second before landing. Keep landings near the edge. Hold the next drop if anyone occupies its landing or the opposite drop is in progress. Never spawn a visible zombie in midair.
 4. **Return run.** Cross the pinch in both directions, including a reload and a two-player pass. Watch for blocked retreats, stuck zombies, silent landings and glowing eyes visible through stone. Widen the landing area before adding another route.
@@ -109,7 +126,7 @@ Start with **32–72 m** (X 1280–2880). Stand at 36 m looking forward. The lef
 
 The Treyarch Mod Tools prefab `map_source/_prefabs/library/traverse/t7_zm_jump_down_160_one_way.map` has surfaces at 160 and 0. Its end node is 48 units out from the lip. Verify actual touchdown and eye visibility during normal rounds.
 
-The linked build includes ground navigation and a medium lighting bake. A solo BO3 pass confirmed the camera route and the yellow-green fog. The worldspawn fog setting alone left the far end visible. The `volume_worldfog` brush covers the playable space and selects `cut_haze` in each lighting state.
+The linked build includes ground navigation and a medium lighting bake. The solo tour checks the camera route, surrounding haze and flashlight. Zombie movement and drops still need a normal round.
 
 ## Reference shots
 
