@@ -233,6 +233,9 @@ class File(unittest.TestCase):
             self.assertIn(area, L.JUMPS)
             self.assertIn(area, [v.name for v in L.VIEWS])
 
+    def test_every_area_keeps_its_walkable_floor(self):
+        self.assertEqual(self.text.count('"classname" "node_pathnode"'), len({c.area for c in L.CELLS}))
+
     def test_every_paint_has_a_colour(self):
         used = set(re.findall(rf' {L.NAME}_(\w+) \d', self.text))
         self.assertLessEqual(used, set(L.COLOURS) | set(L.STONES))

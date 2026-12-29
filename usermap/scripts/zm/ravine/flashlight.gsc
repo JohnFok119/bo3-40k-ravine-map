@@ -2,6 +2,7 @@
 // In the dark arena it is off and stays off; outside it, it is as the player last left it.
 #using scripts\shared\callbacks_shared;
 #using scripts\shared\clientfield_shared;
+#using scripts\shared\system_shared;
 
 #insert scripts\shared\shared.gsh;
 #insert scripts\shared\version.gsh;
@@ -15,7 +16,10 @@
 
 #namespace ravine_flashlight;
 
-function main()
+// The game only takes new client fields while it loads its systems, before the map's own main().
+REGISTER_SYSTEM( "ravine_flashlight", &__init__, undefined )
+
+function __init__()
 {
 	clientfield::register( "toplayer", "ravine_flashlight", VERSION_SHIP, 1, "int" );
 	callback::on_spawned( &on_spawned );

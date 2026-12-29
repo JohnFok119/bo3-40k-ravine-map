@@ -325,6 +325,10 @@ def build():
         out.entity({'classname': 'script_struct', 'origin': place((*L.JUMPS[area][:2], L.JUMPS[area][2]), 8),
                     'script_noteworthy': 'dog_location', 'targetname': f'{area}_zone_spawners'})
 
+        # The compiler only keeps walkable floor that has a node or a player start on it (found out by trying, 2026-12-29).
+        # Without this the zombies of every area that cannot be walked to from the start stand still.
+        out.entity({'classname': 'node_pathnode', 'origin': place((*L.JUMPS[area][:2], L.JUMPS[area][2]), 4)})
+
     # Read by scripts/zm/ravine/dev.gsc.
     for i, (area, (x, y, z, yaw)) in enumerate(L.JUMPS.items()):
         out.entity({'classname': 'script_struct', 'targetname': 'ravine_jump', 'script_int': i, 'script_noteworthy': area,

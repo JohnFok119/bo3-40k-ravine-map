@@ -25,8 +25,8 @@ def files(data, name, script, map_name):
     return data
 
 
-def play_keys(ready, done, name, seconds, film=None, taps=True):
-    """Starts the game and holds forward and sprint, tapping jump if asked, from the text ready until the text done.
+def play_keys(ready, done, name, seconds, film=None, taps=True, fire=False):
+    """Starts the game and holds forward and sprint, tapping jump and the fire button if asked, from the text ready until the text done.
     Everything the test script printed goes to out/play/<name>.txt."""
     import play
     play.u.SetProcessDpiAwarenessContext(play.C.c_void_p(-4))
@@ -42,7 +42,11 @@ def play_keys(ready, done, name, seconds, film=None, taps=True):
                     play.key(0x20, True)
                     time.sleep(.06)
                     play.key(0x20, False)
+                if fire:
+                    play.mouse(True)
                 time.sleep(.05)
+                if fire:
+                    play.mouse(False)
                 if time.time()-held > .4:
                     play.key(play.KEY_W, True, True)
                     held = time.time()
@@ -82,6 +86,9 @@ def play_keys(ready, done, name, seconds, film=None, taps=True):
                 play.window = lambda: found  # looking it up takes longer than a key press may
                 play.key(play.KEY_W, True)
                 held = time.time()
+            if held and "Loading fastfile 'core_frontend'" in log.split(ready)[-1]:
+                result = 'MATCH ENDED, BACK IN THE MENU'
+                break
             if done in log:
                 result = 'DONE'
                 break
@@ -99,6 +106,6 @@ def play_keys(ready, done, name, seconds, film=None, taps=True):
     lines = list(dict.fromkeys(re.findall(r'TEST ([^\r\n]*)', log)))
     (play.WORK/f'{name}.txt').write_text('\n'.join(lines))
     print(f'{result} after {time.time()-began:.0f} s')
-    print('\n'.join(play.script_errors(log)[:3]))
+    print('\n'.join(play.script_errors(log)[:3] or re.findall(r'(?s)Com_ERROR.{0,400}', log)[:1]))
     print('\n'.join(line for line in lines if not re.match(r'\d+ s ', line)))
     return result != 'DONE'

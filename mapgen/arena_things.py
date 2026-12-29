@@ -66,15 +66,25 @@ def from_outline(point, outline):
     return min(from_line(point, p, q) for p, q in edges)
 
 
+def by_square(outlines, reach):
+    """The outlines within reach of each 100 unit square, so a spot is only compared with the few walls beside it."""
+    near = {}
+    for o in outlines:
+        (x0, x1), (y0, y1) = ((int((min(v)-reach)//100), int((max(v)+reach)//100)) for v in zip(*o))
+        for key in ((x, y) for x in range(x0, x1+1) for y in range(y0, y1+1)):
+            near.setdefault(key, []).append(o)
+    return near
+
+
 def risers(clearings, paths, solids, boxes, count=RISERS):
     """Places spread evenly over the clearings and paths: each next one is the free spot furthest from those already taken."""
-    free = []
+    free, near = [], by_square(solids, RISER_CLEAR)
     for x in range(ARENA_X[0]+RISER_CLEAR, ARENA_X[1]-RISER_CLEAR+1, STEP):
         for y in range(ARENA_Y[0]+RISER_CLEAR, ARENA_Y[1]-RISER_CLEAR+1, STEP):
             if ((any(math.dist((x, y), c) <= CLEARING_REACH for c in clearings.values())
                     or any(from_line((x, y), clearings[a], clearings[b]) <= PATH_REACH for a, b in paths))
                     and all(math.dist((x, y), box[:2]) >= RISER_FROM_BOX for box in boxes)
-                    and all(from_outline((x, y), o) >= RISER_CLEAR for o in solids)):
+                    and all(from_outline((x, y), o) >= RISER_CLEAR for o in near.get((x//100, y//100), ()))):
                 free.append((x, y))
     out, gap = [], {spot: math.inf for spot in free}
     while free and len(out) < count:

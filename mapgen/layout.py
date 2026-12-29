@@ -3,12 +3,13 @@ import arena
 import arena_things
 import drop
 import drop_things
+import journey
 import lower
 import ravine
 import rounds
 from parts import *  # noqa: F401,F403
 
-AREAS = (ravine, drop, drop_things, arena, arena_things, lower, rounds)
+AREAS = (ravine, drop, drop_things, arena, arena_things, lower, rounds, journey)
 
 
 def _all(name):

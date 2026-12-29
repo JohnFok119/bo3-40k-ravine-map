@@ -288,13 +288,13 @@ BLOCKS = [
 CARVING = None
 VIOLET, TEAL = (.56, .50, .95), (.40, .95, .92)
 LIGHTS = [
-    *(Light((bay_middle(i), side*(TABLE_Y-34), DEEP+92), 420, 14.5, TEAL) for side in (1, -1) for i in range(BAYS)
+    *(Light((bay_middle(i), side*(TABLE_Y-34), DEEP+92), 420, 12, TEAL) for side in (1, -1) for i in range(BAYS)
       if i not in MACHINE_BAYS),
-    *(Light((x, 150, DEEP+1050), 1300, 17, VIOLET) for x in (EAST-200, EAST-900, WEST+260)),   # H7: from high up on one side
-    Light((WEST/2, 0, DEEP+500), 1000, 15.5, VIOLET),
-    Light((STATUE_X-200, 0, BOSS_FLOOR+1250), 1700, 17.5, VIOLET),                                # B8: behind the statue
-    Light((-60, 0, BOSS_FLOOR+420), 900, 16, VIOLET),
-    *(Light((STATUE_X+dx+30, dy*.94, BOSS_FLOOR+80), 460, 14.5, TEAL) for dx, dy in ((330, 330), (330, -330), (120, 520), (120, -520))),
+    *(Light((x, 150, DEEP+1050), 1300, 14.8, VIOLET) for x in (EAST-200, EAST-900, WEST+260)),   # H7: from high up on one side
+    Light((WEST/2, 0, DEEP+500), 1000, 13.5, VIOLET),
+    Light((STATUE_X-200, 0, BOSS_FLOOR+1250), 1700, 16.7, VIOLET),                                # B8: behind the statue
+    Light((-60, 0, BOSS_FLOOR+420), 900, 15, VIOLET),
+    *(Light((STATUE_X+dx+30, dy*.94, BOSS_FLOOR+80), 460, 13.3, TEAL) for dx, dy in ((330, 330), (330, -330), (120, 520), (120, -520))),
 ]
 PROBES = [*(Probe((x, 0, DEEP+130), 700) for x in (EAST-250, EAST-900, WEST+250)), Probe((WEST/2, 0, DEEP+60), 500),
           Probe((BOSS_X+500, 0, BOSS_FLOOR+180), 1300), Probe((BOSS_X-100, 760, BOSS_FLOOR+180), 1000)]

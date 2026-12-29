@@ -14,7 +14,7 @@ Labels used below: **checked** = read in the installed Mod Tools on 2026-12-28. 
 | 3 | Cliff edge | barrier B bought | pit gate, opens when round 10 ends | 2920 long, 320 to 640 wide, 360 at the edge |
 | 4 | The drop | pit gate | arena entrance, opens when every living player is on the bottom ledge | mouth 360 wide, crack 240 wide inside, 1800 deep, 4 runs of 1150 long and 450 down |
 | 5 | Dark arena (ruins) | arena entrance | all 4 soul boxes full, then library gate and teleporter open | 4000 x 4000, under the ravine |
-| 6 | Library hall | dark arena cleared | boss door: every living player in the circle for 5 s | 1800 x 320, 1200 high |
+| 6 | Library hall | dark arena cleared | boss door: every living player in the circle for 5 s | 1800 long, 640 between the bookcases, 1400 high |
 | 7 | Boss room | boss door, locks behind | boss dead: victory ending, match over (Johnny) | radius 1200 |
 
 One map (Johnny, 2026-12-28). The ravine is Ricky's (`map/ravine/`) at his own width, which Johnny approved from the video; taking his length too (6400, walls about 9600 high) is Claude's reading. Ricky brings it in with a pull request and stops at the cliff edge: x 6400, 360 wide, floor height 0. Everything past that line is ours. Fog hides the far end of the ravine. Players may stay in the ravine past round 10.
@@ -135,14 +135,18 @@ The `.map` file is plain text (checked, `iwmap 4`), so a Python generator writes
 
 ```
 mapgen/parts.py       building blocks, and the numbers two areas share
-mapgen/<area>.py      ravine, drop, arena, lower (hall and boss): sizes and positions, one file per area
+mapgen/<area>.py      ravine, drop, arena, lower (hall and boss): sizes and shapes, one file per area
+                      drop_things, arena_things: what the scripts use there; rounds: zones, spawn points, barriers, shops;
+                      journey: teleporter pads
 mapgen/layout.py      puts the area files together
 mapgen/build_map.py   layout -> map_source/zm/zm_ravine.map
 prefabs/              hand-made parts from Radiant
 usermap/              scripts/zm/zm_ravine.gsc + .csc, zone file, sound list
-  scripts/zm/ravine/  stages, pit, dark, hall, boss: one file per area
+  scripts/zm/ravine/  rounds, spawns, drop, arena, flashlight, hall, journey (respawn, teleporter): one file per job
 tools/build.py        generate, copy into the Mod Tools, compile, light, link
 tools/play.py         launch, walk the map, take pictures, film, read the error log
+tools/playthrough.py  plays the whole map by itself, zombies and shopping included, and films it
+tools/*_test.py       one feature each, on a test build of the map
 tests/                layout and generator tests, no game needed
 ```
 

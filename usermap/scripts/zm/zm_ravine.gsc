@@ -39,6 +39,7 @@
 #using scripts\zm\ravine\dev;
 #using scripts\zm\ravine\drop;
 #using scripts\zm\ravine\hall;
+#using scripts\zm\ravine\journey;
 #using scripts\zm\ravine\rounds;
 #using scripts\zm\ravine\spawns;
 
@@ -58,6 +59,7 @@ function main()
 	level thread ravine_drop::main();
 	level thread ravine_arena::main();
 	level thread ravine_hall::main();
+	ravine_journey::main();
 	ravine_rounds::main(); // opens the zones; after the areas above, so their flags are made only once
 	level thread ravine_dev::main();
 }

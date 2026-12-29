@@ -81,7 +81,6 @@ function main()
 	level._effect[ "arena_blood" ] = FX_BLOOD;
 
 	// Both have to be there before the first wait.
-	ravine_flashlight::main();
 	ravine_spawns::add_rule( "arena_zone", &choose_riser );
 	close_up();
 

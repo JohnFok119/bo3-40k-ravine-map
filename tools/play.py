@@ -85,6 +85,12 @@ def key(code, down, again=False):
         u.PostMessageW(found[0], 0x100 if down else 0x101, code, flags)
 
 
+def mouse(down):
+    """The left mouse button, sent to the game's window only."""
+    if found := window():
+        u.PostMessageW(found[0], 0x201 if down else 0x202, 1 if down else 0, 360 << 16 | 640)
+
+
 def start_test(test):
     for code in START_KEYS[test]:
         key(code, True)

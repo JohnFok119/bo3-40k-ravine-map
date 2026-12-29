@@ -24,7 +24,6 @@ function main()
 {
 	level._effect[ "ravine_eye" ] = FX_EYES;
 	level.zombie_eyes_clientfield_cb_additional = &teal_eyes;
-	ravine_flashlight::main();
 }
 
 // Called by the stock script right after it has lit a zombie's eyes. A zombie has risen by then, so where it stands tells.

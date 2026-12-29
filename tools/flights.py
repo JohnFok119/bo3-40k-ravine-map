@@ -42,13 +42,18 @@ def open_copy():
     x0, x1, y0, y1 = L.EDGE_X, L.drop.FAR, *L.EDGE_Y
     for b in B.solids():
         xs, ys = zip(*b.outline)
-        arena = b.paint == 'arena' and min(b.low) >= L.DEEP-L.WALL and max(xs) <= L.ARENA_X[1]+L.WALL
+        arena = (min(b.low) >= L.DEEP-L.WALL and max(b.high) <= L.ARENA_TOP+L.WALL and max(xs) <= L.ARENA_X[1]+L.WALL
+                 and min(xs) >= L.ARENA_X[0]-L.WALL)
         drop = min(xs) >= x0-1 and max(xs) <= x1+L.WALL+1 and min(ys) >= y0-1
         if not (arena or drop) or (arena and min(b.low) > L.DEEP+100):
             continue
         cut = CUT if arena else 200
-        yield B.Brush([(x, y+ASIDE) for x, y in b.outline], [min(z, cut-20) for z in b.low], [min(z, cut) for z in b.high],
-                      'landing' if b.note == 'rock' else b.paint, 'copy')
+        paint = 'landing' if arena and not b.note.endswith('floor') else b.paint
+        if isinstance(b, B.Hull):
+            if max(b.high) <= cut:
+                yield B.Hull([(x, y+ASIDE, z) for x, y, z in b.points], paint, 'copy')
+            continue
+        yield B.Brush([(x, y+ASIDE) for x, y in b.outline], [min(z, cut-20) for z in b.low], [min(z, cut) for z in b.high], paint, 'copy')
     yield from markers()
     yield from south_strips()
 
@@ -91,6 +96,18 @@ def whole():
     return out
 
 
+def lower():
+    """Through the library hall and once round the boss room."""
+    d, f, bx = L.DEEP, L.BOSS_FLOOR, L.lower.BOSS_X
+    path = smooth([(2350, 0, d+80), (1900, -40, d+90), (1300, 60, d+110), (700, 0, d+130), (250, 0, d+20), (-250, 0, f+150),
+                   (-600, -420, f+130), (-1050, -640, f+150), (-1200, -200, f+260), (-1000, 420, f+200), (-500, 300, f+150)], 210)
+    out = []
+    for i, p in enumerate(path):
+        far = max(0, min(1, (p[0]-500)/900))
+        out.append((p, (L.lower.STATUE_X+(100-L.lower.STATUE_X)*far, 0, f+430+(d+260-f-430)*far)))
+    return out
+
+
 def drop():
     x = (L.EDGE_X+L.drop.FAR)/2
     y = sum(L.EDGE_Y)/2+ASIDE
@@ -100,7 +117,7 @@ def drop():
 
 
 # blood: the way through the arena again, with a pretended kill every second and a half
-FLIGHTS = {'inside': inside, 'whole': whole, 'drop': drop, 'blood': inside}
+FLIGHTS = {'inside': inside, 'whole': whole, 'lower': lower, 'drop': drop, 'blood': inside}
 
 
 def add_flights(text):

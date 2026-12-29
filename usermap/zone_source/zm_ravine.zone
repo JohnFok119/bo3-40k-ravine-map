@@ -22,6 +22,7 @@ scriptparsetree,scripts/zm/ravine/flashlight.gsc
 scriptparsetree,scripts/zm/ravine/flashlight.csc
 scriptparsetree,scripts/zm/ravine/spawns.gsc
 scriptparsetree,scripts/zm/ravine/hall.gsc
+scriptparsetree,scripts/zm/ravine/journey.gsc
 scriptparsetree,scripts/zm/ravine/rounds.gsc
 
 // Dark arena, see scripts/zm/ravine/arena.gsc and arena.csc. The crates stand in for the soul boxes.
