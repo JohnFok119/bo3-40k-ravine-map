@@ -36,6 +36,7 @@
 
 #using scripts\zm\zm_usermap;
 
+#using scripts\zm\ravine\arena;
 #using scripts\zm\ravine\dev;
 
 function main()
@@ -50,6 +51,7 @@ function main()
 	level thread zm_zonemgr::manage_zones( Array( "landing_zone", "wreckage_zone", "cliff_zone", "pit_zone", "arena_zone", "hall_zone", "boss_zone" ) );
 	level.pathdist_type = PATHDIST_ORIGINAL;
 
+	level thread ravine_arena::main();
 	level thread ravine_dev::main();
 }
 
