@@ -35,8 +35,8 @@ BLOCKS = [
 ]
 # The round floor carving: rings of (radius, height). Low enough to walk over.
 CARVING = (BOSS_X+370, 0, BOSS_FLOOR), ((400, 2), (260, 4), (120, 6))
-LIGHTS = [*(Light((x, 0, DEEP+500), 900) for x in (EAST-300, EAST-900, EAST-1500)), Light((WEST/2, 0, DEEP+150), 500, 13),
-          *(Light((BOSS_X+x, y, BOSS_FLOOR+900), 1800, 16) for x, y in ((500, 0), (-300, 700), (-300, -700)))]
+LIGHTS = [*(Light((x, 0, DEEP+500), 900) for x in (EAST-300, EAST-900, EAST-1500)), Light((WEST/2, 0, DEEP+150), 500, 16),
+          *(Light((BOSS_X+x, y, BOSS_FLOOR+900), 1800, 19) for x, y in ((500, 0), (-300, 700), (-300, -700)))]
 JUMPS = {'hall': (EAST-70, 0, DEEP, 180), 'boss': (BOSS_X+1090, 0, BOSS_FLOOR, 180)}
 WALK = [(EAST+50, 0, DEEP), (EAST-900, 0, DEEP), (WEST+20, 0, DEEP), (-20, 0, BOSS_FLOOR), (BOSS_X+370, 0, BOSS_FLOOR),
         (BOSS_X-430, 0, BOSS_FLOOR)]

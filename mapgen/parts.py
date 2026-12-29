@@ -73,7 +73,7 @@ class Light:
     """A lamp baked into the map. The grey map needs some in the closed rooms; the arena loses its own once it is dark."""
     at: tuple
     radius: float = 1400
-    stops: float = 15     # brightness, each step doubles it
+    stops: float = 18     # brightness, each step doubles it
     colour: tuple = (1, .95, .85)
 
 

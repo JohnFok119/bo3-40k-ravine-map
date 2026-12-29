@@ -342,7 +342,7 @@ ROCKS, MESH = carve()
 
 
 def lamp(x, y, *more):
-    return Light((x, y, round(height_under(MESH, x, y))-50), *more)
+    return Light((x, y, round(height_under(MESH, x, y))-110), *more)
 
 
 def spot(name, towards=None, step=0, up=0):
@@ -354,7 +354,7 @@ def spot(name, towards=None, step=0, up=0):
 
 BLOCKS = [Block('Teleporter, dark arena', 'teleporter', (ARENA_X[0]+260, 270, DEEP), (128, 128, 4))]
 LIGHTS = [*(lamp(x, y) for x, y in CLEARINGS.values()),
-          *(lamp((CLEARINGS[a][0]+CLEARINGS[b][0])//2, (CLEARINGS[a][1]+CLEARINGS[b][1])//2, 900, 14) for a, b in PATHS)]
+          *(lamp((CLEARINGS[a][0]+CLEARINGS[b][0])//2, (CLEARINGS[a][1]+CLEARINGS[b][1])//2, 900, 17) for a, b in PATHS)]
 JUMPS = {'arena': (*CLEARINGS['entrance'], DEEP, 180)}
 WALK = [(*CLEARINGS[c], DEEP) for c in ('entrance', 'c1', 'c4', 'c7', 'c6', 'c3', 'c2', 'c5', 'c8', 'gate')]
 VIEWS = [View('arena', spot('c3', 'c6', -330, 150), spot('c6', up=90)),

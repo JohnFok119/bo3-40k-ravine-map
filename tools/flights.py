@@ -108,7 +108,8 @@ def drop():
     return [(p, (x, y, max(min(p[2]-150, 0), -1350) if i < len(path)*.8 else -750)) for i, p in enumerate(path)]
 
 
-FLIGHTS = {'inside': inside, 'whole': whole, 'drop': drop}
+# blood: the way through the arena again, with a pretended kill every second and a half
+FLIGHTS = {'inside': inside, 'whole': whole, 'drop': drop, 'blood': inside}
 
 
 def add_flights(text):
@@ -183,7 +184,7 @@ def film(wanted, seconds, size):
                 play.volume(True)
                 if 'TEST' not in log and 'Common Initialization Complete' in log:
                     play.click()
-            if set(wanted) <= set(done):
+            if set(wanted) <= set(done) and ('blood' not in wanted or 'TEST flights done' in log):
                 result = 'DONE'
                 break
     finally:
