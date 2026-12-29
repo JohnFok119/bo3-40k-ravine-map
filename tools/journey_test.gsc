@@ -223,6 +223,8 @@ function shops()
 	self SetWeaponAmmoStock( weapon, 0 );
 	paid = self buy_at( table.origin, 55 );
 	fall_test::result( "ammo_table", paid > 0 && self GetWeaponAmmoStock( weapon ) > 0, "cost " + paid + ", spare rounds " + self GetWeaponAmmoStock( weapon ) );
+	wait 1;
+	fall_test::result( "ammo_table_a_second_later", self GetWeaponAmmoStock( weapon ) > 0, "spare rounds " + self GetWeaponAmmoStock( weapon ) );
 
 	foreach ( gun in struct::get_array( "weapon_upgrade", "targetname" ) )
 	{

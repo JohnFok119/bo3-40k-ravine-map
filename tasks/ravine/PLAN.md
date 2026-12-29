@@ -1,6 +1,6 @@
 # Ravine map: build plan
 
-Design: [ARCHITECTURE.md](ARCHITECTURE.md). **Status 2026-12-29: the map can be played from the landing zone to the boss room (night run done: F1, C3 to C7, C9a). Next: Gate 1, Johnny plays it. Ricky makes the ravine, we make the drop and everything below it.** The boss gets a talk with Johnny before it is built.
+Design: [ARCHITECTURE.md](ARCHITECTURE.md). **Status 2026-12-29: the map can be played from the landing zone to the boss room (night run done: F1, C3 to C7, C9a), with Ricky's canyon in it (R1). Next: Gate 1, Johnny plays it.** The boss gets a talk with Johnny before it is built.
 One chunk is one session. Tick it only when its **Done when** passes in the real game, commit on a branch, clear, next.
 
 ## Autonomy
@@ -35,21 +35,23 @@ One chunk is one session. Tick it only when its **Done when** passes in the real
 - [x] **ravine-F1 Study the film first.** Watch the drop, the dark arena, the library and the demon room in the reference clips (ids in the private `decisions.md`, stills in `refs/`), frame by frame where a building shows.
   - Out: a section "What the film shows" in ARCHITECTURE.md: for each of our areas the shapes, proportions, materials, colours and light, what the film does not show, and what we build from it. In words only, no pictures.
   - Done when: every shape C9a builds points to a line there with its clip and time, and anything invented is marked as ours.
-- [ ] **ravine-R1 Ricky's ravine joins our map.** By his pull request. Can run beside our chunks.
+- [x] **ravine-R1 Ricky's ravine joins our map.** By his pull request. Can run beside our chunks.
   - In: his rock, ground, fog, night light and flashlight inside `zm_ravine`, his end rock pile gone, stopping at the agreed cliff edge.
   - Done when: a filmed walk from the landing zone over the cliff edge with no gap, and our areas still work.
+  - Done 2026-12-29 through `tools/rock.py`, so his files stay as he wrote them. Films in `out/films/`: `r1-walkthrough`, `whole-gameplay`. All game tests run again on it.
 
 ## Phase 2: make it work, still grey
 - [x] **ravine-C3 The drop.** Marked walls, wall-run on and off, ledges in order, fall rules, crawl over the edge, arena entrance.
   - Done when: filmed run top to bottom; skipping a ledge counts as a fall; a solo fall gives 1 health; a two-player fall downs (second player is a bot); a downed player can crawl in, land unhurt and be revived in time; the entrance opens only with all living players on the bottom ledge; wall-run is off outside the drop.
   - If wall-running feels bad: lower gravity in the drop.
   - Done 2026-12-29, played by scripts and one bot. Films in `out/films/`: `c3-gameplay`, `c3-coop-gameplay`, `c3-walkthrough`. `tools/fall_test.py`, `tools/drop_test.py`.
-- [x] **ravine-C4 The dark arena.** Nearly pitch black, eyes, blood that glows where a zombie dies, 4 random soul boxes in slightly difficult spots, zombies rising from the ground, library gate, flashlight off, short round breaks, light cap. Take out the blood streak and the work lamps.
+- [x] **ravine-C4 The dark arena.** Nearly pitch black, eyes, blood that glows where a zombie dies, 4 random soul boxes in the middle of open clearings, 3 to 5 ways in (Johnny, 2026-12-29, after seeing the first version in corners), zombies rising from the ground, library gate, flashlight off, short round breaks, light cap. Take out the blood streak and the work lamps.
   - Done when: filmed with 24 real zombies; the first zombie is visible before any kill; away from eyes, blood, full boxes and gunfire the picture is black or nearly so; nothing in the arena is an arrow or marker; no zombie rises right next to a player or gets stuck; every box spot can be reached and left again with zombies around; two games give different boxes and a different order; the gate opens at the fourth box and not before; frame rate meets the limit; the chosen numbers are in the layout file.
   - Done 2026-12-29, played by scripts and one bot. Films in `out/films/`: `c4-gameplay`, `c4-blood-walkthrough`, `c4-walkthrough-bright`. `tools/arena_test.py`. Frame rate: The Giant is not installed, see Limits in ARCHITECTURE.md.
 - [x] **Talk with Johnny: zombie spawns.** Agreed as a first version, see "Zombie spawning" in ARCHITECTURE.md. He judges them by playing.
 - [x] **ravine-C5 Ravine rounds.** Zones, spawn points, two barriers, first perks and guns, pit gate after round 10. Gameplay only, in our grey stand-in ravine: spawn points and rules go in files of their own, so Ricky's ravine can slide in underneath.
   - Done when: rounds 1 to 10 run with no stuck zombies; the gate opens when round 10 ends and not before; frame rate meets the limit.
+  - Dog rounds every 5 rounds (Johnny, 2026-12-29): `dogs.gsc`, `tools/dogs_test.py`, film `dogs-gameplay`.
   - Done 2026-12-29, played by scripts and one bot. Films in `out/films/`: `c5-gameplay`, `c5-walkthrough`. `tools/rounds_test.py`.
 - [x] **ravine-C6 Join the rules up.** Spawn pauses, arena cleared by the soul boxes, teleporter, respawns. Needs C3, C4, C5.
   - Done when: a filmed game from landing zone to boss door; a dead player comes back in the right area; nobody can get stranded.

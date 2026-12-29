@@ -26,7 +26,7 @@ def files(data, name, script, map_name):
 
 
 def play_keys(ready, done, name, seconds, film=None, taps=True, fire=False, use=False):
-    """Starts the game and holds forward and sprint, tapping jump and the fire button and holding Use again and again if asked, from the text ready until the text done.
+    """Starts the game and holds forward and, without use, sprint, tapping jump and the fire button and holding Use again and again if asked, from the text ready until the text done.
     Everything the test script printed goes to out/play/<name>.txt."""
     import play
     play.u.SetProcessDpiAwarenessContext(play.C.c_void_p(-4))
@@ -38,11 +38,13 @@ def play_keys(ready, done, name, seconds, film=None, taps=True, fire=False, use=
     try:
         while time.time()-began < seconds:
             if held and use:  # held .7 s, as the game asks for, then let go for a moment
-                phase = (time.time()-began) % 1
-                if phase < .8:
-                    play.key(0x46, True, phase > .1)
-                else:
-                    play.key(0x46, False)
+                # The slow checks below may only come after the key is up, or the game never sees a new press.
+                pressed = time.time()
+                while time.time()-pressed < .8:
+                    play.key(0x46, True, time.time()-pressed > .1)
+                    time.sleep(.05)
+                play.key(0x46, False)
+                time.sleep(.15)
             if held:  # tap jump about nine times a second; the slow checks below run once a second
                 if taps:
                     play.key(0x20, True)
@@ -56,7 +58,8 @@ def play_keys(ready, done, name, seconds, film=None, taps=True, fire=False, use=
                 if time.time()-held > .4:
                     play.key(play.KEY_W, True, True)
                     held = time.time()
-                if time.time()-shift > 1.5:  # pressed again and again, since each trial starts a new run
+                # Pressed again and again, since each trial starts a new run. Not in the shops: sprinting lowers the gun and Use breaks off.
+                if not use and time.time()-shift > 1.5:
                     play.key(0x10, False)
                     time.sleep(.05)
                     play.key(0x10, True)

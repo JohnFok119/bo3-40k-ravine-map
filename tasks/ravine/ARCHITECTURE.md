@@ -17,7 +17,7 @@ Labels used below: **checked** = read in the installed Mod Tools on 2026-12-28. 
 | 6 | Library hall | dark arena cleared | boss door: every living player in the circle for 5 s | 1800 long, 640 between the bookcases, 1400 high |
 | 7 | Boss room | boss door, locks behind | boss dead: victory ending, match over (Johnny) | radius 1200 |
 
-One map (Johnny, 2026-12-28). The ravine is Ricky's (`map/ravine/`) at his own width, which Johnny approved from the video; taking his length too (6400, walls about 9600 high) is Claude's reading. Ricky brings it in with a pull request and stops at the cliff edge: x 6400, 360 wide, floor height 0. Everything past that line is ours. Fog hides the far end of the ravine. Players may stay in the ravine past round 10.
+One map (Johnny, 2026-12-28). The ravine is Ricky's (`map/ravine/`) at his own width, which Johnny approved from the video; taking his length too (6400, walls about 9600 high) is Claude's reading. `tools/rock.py` runs his generator for our map, without his end pile; it stops at the cliff edge: x 6400, 360 wide, floor height 0. Everything past that line is ours. Fog hides the far end of the ravine. Players may stay in the ravine past round 10.
 
 The arena started as a cave (Johnny, 2026-12-28). The lower areas now get the film's architecture, built from a close look at the footage (Johnny, 2026-12-29). Stairs lead from the hall down to the boss room, because at the hall's depth it would stick up through the ravine.
 
@@ -179,7 +179,7 @@ Build commands. Program names and most flags checked in `modlauncher.exe`; full 
 
 ## Limits
 - Speed: at the worst spot, at least 90% of the frame rate The Giant gets on this laptop with 24 zombies.
-  - Measured on 2026-12-29 with 24 zombies, 1280x720, no frame cap (`tools/speed_test.py`): landing 146 to 190, cliff 167 to 208, arena with blood lights 159 to 176. The Giant is not installed here; Shadows of Evil showed 64 to 76 during its opening, so only a rough comparison.
+  - Measured on 2026-12-29 with 24 zombies, 1280x720, no frame cap (`tools/speed_test.py`): landing 115 to 142, cliff 113 to 149, arena with blood lights 166 to 174. Before Ricky's canyon the landing had 146 to 190 and the cliff 167 to 208. The Giant is not installed here; Shadows of Evil showed 64 to 76 during its opening, so only a rough comparison.
 - One game and one Mod Tools folder on this PC, shared with bo3-zerk-foam-mod. One project uses them at a time, and builds take a fleet lease.
 - The foam mod must be off when this map is tested.
 - No film footage, film audio or Games Workshop logos in the repo or the map.
