@@ -87,6 +87,7 @@ def package(tools):
         'gfx_map,maps/zm/zm_cut.d3dbsp',
         'navmesh,maps/zm/zm_cut_navmesh',
         'sound,zm_cut',
+        'fx,cut/flashlight',
         'material,wc/cut_dust',
         'scriptparsetree,scripts/zm/zm_cut.gsc',
         'scriptparsetree,scripts/zm/zm_cut.csc',

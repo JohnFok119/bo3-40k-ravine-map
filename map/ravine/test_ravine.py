@@ -94,8 +94,22 @@ class RavineTests(unittest.TestCase):
         self.assertNotIn('"classname" "light"', source)
         self.assertIn('"ENABLE_SUN_FOG" "1"', source)
         gdt = (STAGE / 'source_data/zm_cut.gdt').read_text()
+        self.assertIn('"basedist" "0"', gdt)
         self.assertIn('"sunfog" "1"', gdt)
         self.assertIn('"skyboxmodel" "skybox_default_night"', gdt)
+
+    def test_player_flashlight(self):
+        base = STAGE / USERMAP
+        server = (base / 'scripts/zm/zm_cut.gsc').read_text()
+        client = (base / 'scripts/zm/zm_cut.csc').read_text()
+        for script in (server, client):
+            self.assertEqual(script.count('clientfield::register( "toplayer", "cut_beam"'), 1)
+            self.assertLess(script.index('cut_light_init();'), script.index('zm_usermap::main();'))
+        self.assertIn('callback::on_spawned( &cut_light_spawn )', server)
+        self.assertIn('PlayFXOnCamera( client, "cut/flashlight"', client)
+        self.assertIn('DeleteFX( client, self.cut_beam_fx )', client)
+        self.assertIn('fx,cut/flashlight', (base / 'zone_source/zm_cut.zone').read_text().splitlines())
+        self.assertIn('PRIMARY_TYPE PRIMARY_SPOT', (base / 'fx/cut/flashlight.efx').read_text())
 
     def test_package(self):
         if not (WORK / 'zm_cut.zip').exists():

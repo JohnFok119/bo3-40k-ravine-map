@@ -6,7 +6,7 @@ import uuid
 from pathlib import Path
 
 from assets import SKYBOX, STAGE
-from terrain import DROPS, ENTRIES, RIM_HEIGHT, RIM_VARIATION, UNITS, WORK, bank
+from terrain import DROPS, ENTRIES, HERE, RIM_HEIGHT, RIM_VARIATION, UNITS, WORK, bank
 
 SKY_HEIGHT = round(RIM_HEIGHT * (1 + RIM_VARIATION) * UNITS) + 256
 NAME = 'zm_cut'
@@ -165,6 +165,9 @@ def assemble(tools, review=None):
     dest = STAGE / MAP
     dest.parent.mkdir(exist_ok=True, parents=True)
     dest.write_text(make_map((template / 'map_source/zm/template.map').read_text()))
+    beam = STAGE / USERMAP / 'fx/cut/flashlight.efx'
+    beam.parent.mkdir(exist_ok=True, parents=True)
+    beam.write_bytes((HERE / 'flashlight.efx').read_bytes())
     for rel in (
         'zone_source/template.zone',
         'scripts/zm/template.gsc',
@@ -174,14 +177,19 @@ def assemble(tools, review=None):
         text = (template / 'usermaps/template' / rel).read_text().replace('template', NAME)
         if rel.endswith('.zone'):
             text = text.replace('xmodel,skybox_default_day', f'xmodel,{SKYBOX}')
-        if review and rel.endswith('.gsc'):
+            text += '\nfx,cut/flashlight\n'
+        if rel.endswith(('.gsc', '.csc')):
             anchor = 'zm_usermap::main();'
             if text.count(anchor) != 1:
                 raise ValueError('Unknown Zombies main function')
-            text = text.replace(anchor, 'level.zombie_ai_limit = 0;\n\t' + anchor)
-            if review == 'tour':
-                text = text.replace(anchor, anchor + '\n\tlevel thread cut_review_spawn();')
-                text += '\n' + Path(__file__).with_name('review.gsc').read_text()
+            init = ['cut_light_init();', anchor]
+            if review and rel.endswith('.gsc'):
+                init.insert(0, 'level.zombie_ai_limit = 0;')
+                if review == 'tour':
+                    init.append('level thread cut_review_spawn();')
+                    text += '\n' + (HERE / 'review.gsc').read_text()
+            text = text.replace(anchor, '\n\t'.join(init))
+            text += '\n' + (HERE / ('flashlight' + Path(rel).suffix)).read_text()
         out = STAGE / USERMAP / rel.replace('template', NAME)
         out.parent.mkdir(exist_ok=True, parents=True)
         out.write_text(text)

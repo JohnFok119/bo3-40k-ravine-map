@@ -6,7 +6,9 @@
 
 For a solo environment review, add `--review walk` to the build command to pause zombie spawns. Use `--review tour` for one camera pass before free movement. Omit the option for normal rounds. Once installed, launch through Steam with `+set fs_game usermaps +devmap zm_cut`.
 
-Moonlight and directional haze backlight the open ravine. The path stays in deep shadow, with no local lamps or overhead spotlights. The `cut_haze` world fog stays yellow-green at eye height and thins overhead.
+Moonlight and directional haze backlight the open ravine. The yellow-green fog builds from the camera and thins overhead. The path stays in deep shadow with no fixed lamps.
+
+Double-tap **Use** within 400 ms to toggle the flashlight. It starts off at spawn and follows the local player's aim. A single press or hold still works for interactions. The tour switches the light on and off at the entrance and at the first ledge before returning control.
 
 ## Build and check
 
