@@ -45,12 +45,6 @@ function run()
 	level.perk_purchase_limit = 20;
 	wait 1;
 
-	// The bot stands where it is put: no walking about, no shooting.
-	level.botUpdate = &nothing;
-	level.botPreCombat = &nothing;
-	level.botCombat = &nothing;
-	level.botPostCombat = &nothing;
-	level.botIdle = &nothing;
 	bot = fall_test::join_bot();
 	fall_test::result( "bot_joins", IsDefined( bot ), "" );
 	if ( !IsDefined( bot ) )
@@ -75,10 +69,6 @@ function run()
 
 	self boss_door( bot );
 	IPrintLnBold( "TEST done" );
-}
-
-function nothing()
-{
 }
 
 function area_of( player )

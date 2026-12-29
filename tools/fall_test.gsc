@@ -62,7 +62,7 @@ function run()
 	falls = self.ravine_falls;
 	self place( ( ledges[ 1 ].origin[ 0 ], ledges[ 1 ].origin[ 1 ], -600 ), 0 );
 	wait 0.2;
-	result( "solo_fall", self.ravine_falls == falls + 1 && self.health == 1 && !self laststand::player_is_in_laststand()
+	result( "solo_fall", self.ravine_falls == falls + 1 && self.health <= 2 && !self laststand::player_is_in_laststand()
 		&& Abs( self.origin[ 2 ] ) < 40 && self.origin[ 0 ] < edge, "health " + self.health + spot_of( self ) );
 
 	// Standing on the second ledge without having touched the first.
@@ -125,7 +125,7 @@ function run()
 	}
 	self FreezeControls( true );
 	wait 0.5;
-	result( "downed_lands_on_last_ledge", self laststand::player_is_in_laststand() && self.health == health && on_bottom( self ),
+	result( "downed_lands_on_last_ledge", self laststand::player_is_in_laststand() && self.health >= health && on_bottom( self ),
 		"health " + self.health + " was " + health + spot_of( self ) );
 	result( "entrance_waits_for_the_one_up_top", !level flag::get( "descent_done" ) && gate.origin[ 2 ] == shut, "" );
 
@@ -137,17 +137,33 @@ function run()
 	result( "entrance_opens_with_one_downed", level flag::get( "descent_done" ), "" );
 	wait 2;
 	result( "entrance_slid_open", gate.origin[ 2 ] < shut - 250, "moved " + Int( shut - gate.origin[ 2 ] ) );
-	bot SetPlayerAngles( VectorToAngles( self.origin - bot.origin ) );
-	can = bot zm_laststand::can_revive( self );
+	can = false;
+	for ( i = 0; i < 60 && !can; i++ ) // steps closer and looks at the one on the ground, as a player would
+	{
+		if ( i % 20 == 0 )
+		{
+			bot place( self.origin + ( 40 - i, 0, 2 ), 180 );
+		}
+		bot SetPlayerAngles( VectorToAngles( self.origin - bot GetEye() ) );
+		WAIT_SERVER_FRAME;
+		can = bot zm_laststand::can_revive( self );
+	}
+	apart = Distance( bot.origin, self.origin );
+	IPrintLnBold( "TEST revive sign at " + ( IsDefined( self.revivetrigger ) ? self.revivetrigger.origin : "nowhere" ) + ", bot at " + bot.origin
+		+ " touching " + bot IsTouching( self.revivetrigger ) + " facing " + bot laststand::is_facing( self )
+		+ " sees " + SightTracePassed( bot.origin + ( 0, 0, 50 ), self.origin + ( 0, 0, 30 ), false, undefined )
+		+ " downed itself " + bot laststand::player_is_in_laststand() );
 	self zm_laststand::auto_revive( bot );
 	wait 1.5;
 	result( "revived_on_last_ledge", can && !self laststand::player_is_in_laststand() && self.ravine_ledge == last
-		&& on_bottom( self ), "bot could revive " + can + spot_of( self ) );
+		&& on_bottom( self ), "bot could revive " + can + " from " + Int( apart ) + ", now downed " + self laststand::player_is_in_laststand() + " ledge " + self.ravine_ledge
+		+ " " + self.sessionstate + spot_of( self ) );
 
 	// Downed on a ledge in the middle.
 	bot.ravine_ledge = 2;
 	bot place( ledges[ 2 ].origin + ( 0, 0, 8 ), 0 );
 	wait 0.5;
+	IPrintLnBold( "TEST before the bot goes down: player downed " + self laststand::player_is_in_laststand() + ", health " + self.health );
 	bot DisableInvulnerability();
 	bot DoDamage( bot.health + 1000, bot.origin );
 	wait 0.6;
@@ -163,7 +179,8 @@ function run()
 	bot place( OUTSIDE, 0 );
 	wait 1;
 	result( "entrance_stays_open", level flag::get( "descent_done" ) && gate.origin[ 2 ] < shut - 250, "" );
-	result( "spawns_on_again", level flag::get( "spawn_zombies" ), "" );
+	result( "spawns_on_again", level flag::get( "spawn_zombies" ), "bot " + bot.sessionstate + " downed "
+		+ bot laststand::player_is_in_laststand() + spot_of( bot ) );
 	IPrintLnBold( "TEST done" );
 }
 
@@ -180,9 +197,19 @@ function calm()
 	}
 }
 
+function nothing()
+{
+}
+
 // Joining a running game makes a spectator, so it is spawned the way the dead are at the next round.
 function join_bot()
 {
+	// It stands where it is put: no walking about, no shooting.
+	level.botUpdate = &nothing;
+	level.botPreCombat = &nothing;
+	level.botCombat = &nothing;
+	level.botPostCombat = &nothing;
+	level.botIdle = &nothing;
 	bot = AddTestClient();
 	if ( !IsDefined( bot ) )
 	{

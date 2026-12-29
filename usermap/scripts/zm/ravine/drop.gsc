@@ -20,6 +20,9 @@
 #define LEDGE_REACH		40 // a player this close to a ledge's height stands on it
 // How far from the edge a player downed by a fall lies. Further is a longer crawl out of the bleed-out time.
 #define EDGE_BACK		75
+// The game stops a crawling player just short of an edge. From this close, pushing forward rolls them over it.
+#define ROLL_FROM		45
+#define ROLL_PATIENCE	500 // ms: if the push alone has not done it by then, they are set over the edge
 #define GATE_SINK		300 // the arena entrance slides this far into the floor, its whole height
 #define GATE_TIME		2
 
@@ -219,6 +222,7 @@ function downed_in_drop()
 	bottom = level.ravine_ledges[ last ];
 	if ( self.origin[ 2 ] >= level.ravine_ledges[ 0 ].origin[ 2 ] - LEDGE_REACH )
 	{
+		self roll_over_edge();
 		return;
 	}
 	// The second half also covers the way into the arena, west of the ledge and level with it.
@@ -233,6 +237,28 @@ function downed_in_drop()
 		self SetVelocity( ( 0, 0, 0 ) );
 		self SetOrigin( bottom.origin + ( 0, 0, 8 ) );
 	}
+}
+
+function roll_over_edge()
+{
+	top = level.ravine_ledges[ 0 ];
+	edge = top.origin[ 0 ] + top.radius;
+	if ( self.origin[ 0 ] < edge - ROLL_FROM || !self IsOnGround() || self GetNormalizedMovement()[ 0 ] < 0.3
+		|| AnglesToForward( self GetPlayerAngles() )[ 0 ] < 0.5 )
+	{
+		self.ravine_rolls = undefined;
+		return;
+	}
+	if ( !IsDefined( self.ravine_rolls ) )
+	{
+		self.ravine_rolls = GetTime();
+	}
+	if ( GetTime() - self.ravine_rolls > ROLL_PATIENCE )
+	{
+		self.ravine_rolls = undefined;
+		self SetOrigin( ( edge + 24, self.origin[ 1 ], self.origin[ 2 ] + 2 ) );
+	}
+	self SetVelocity( ( 140, 0, 120 ) );
 }
 
 function ledge_here()
@@ -262,7 +288,11 @@ function fell()
 	if ( GetPlayers().size == 1 )
 	{
 		self SetOrigin( ( DROP_WEST + 60, top.origin[ 1 ], 8 ) );
-		self.health = 1; // never downed: without Quick Revive that ends a solo match
+		// Never downed: without Quick Revive that ends a solo match. The last point of damage is a real one, or the game
+		// starts healing at once.
+		self.health = 2;
+		self DoDamage( 1, self.origin );
+		self.health = 1;
 		return;
 	}
 	// Side by side, so two who fell together do not lie in each other.
