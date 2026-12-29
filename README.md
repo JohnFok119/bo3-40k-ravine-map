@@ -1,0 +1,39 @@
+# The Cut
+
+A 160-metre desert ravine at night for Black Ops III Zombies. Fractured shale walls rise roughly 240 metres above the floor, leaving a narrow opening for moonlight. Four elevated shelves and five ground entrances feed a single lane through dense yellow-green fog.
+
+[Open ravine walkthrough](review/The-Cut-Backlight.mp4) · [First night pass](review/The-Cut-Night.mp4) · [Earlier daylight pass](review/The-Cut.mp4) · [Clear cliff study](review/Cliff-study.mp4) · [Map notes and references](map/ravine/README.md) · [Interactive plan](map/ravine/plan.html)
+
+[360° fog check in BO3](review/The-Cut-360.mp4) · [First flashlight pass](review/The-Cut-Flashlight.mp4) · [Previous backlight study](review/Backlight.jpg)
+
+![Looking back toward the entrance with the flashlight off](review/Looking-Back.jpg)
+
+Double-tap **Use** to toggle the flashlight. The 360° recording shows two turns from the same position, first with the beam off and then with it on. Both turns pause facing back toward the entrance. The recordings are silent. Zombie spawns were paused for the survey. Enemy landing positions and eye visibility still need a combat pass.
+
+## Run locally
+
+Use Windows, Python 3.12, Black Ops III, and the Treyarch Mod Tools installed through Steam. From the repository root in PowerShell run
+
+~~~powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -B map/ravine/build_map.py --action link --review walk
+.\.venv\Scripts\python.exe -B map/ravine/test_ravine.py -v
+~~~
+
+The build reads the Zombies template and traversal prefabs from your local tools. If Steam uses a different library, pass the tools directory with `--tools`. The [build guide](map/ravine/README.md#build-and-check) covers the individual stages.
+
+Close BO3 before installing. Extract `.build/cut/zm_cut.zip` into the BO3 game directory, preserving the `usermaps/zm_cut/zone` structure. Back up any existing local map of that name before replacing it. Start the game through Steam with these launch options for the session.
+
+~~~text
++set fs_game usermaps +devmap zm_cut
+~~~
+
+Use `--review tour` instead of `--review walk` to start with the recorded camera path and return to the entrance. Omit `--review` to build for regular zombie rounds. Remove the launch options after testing.
+
+## References and studies
+
+- [Clip notes and timestamps](map/ravine/README.md#prime-video-clip-study) cover the wall silhouettes, visibility and backlighting in the supplied [march clip](https://www.youtube.com/watch?v=ncauRK9f75Q&t=37s). [Further references](map/ravine/README.md#reference-shots) include the artists' environment breakdowns. The film and third-party artwork stay at their sources.
+- [Pinch concept](map/ravine/pinch.png) and [early lighting study](studies/pinch-render.png) show the intended view from the narrowest section. Open the interactive plan locally in a browser to adjust the visibility study.
+- [Retired hoist concept](studies/hoist.png) and [early mesh render](studies/hoist-render.png) document the first pass. The current build omits the pulley, cable and collision.
+- [Poly Haven scans](map/ravine/README.md#scan-credits) are CC0. The included PyCoD exporter retains its [MIT license](.build/PyCoD/LICENSE). The build uses local game assets and does not include compiled game archives.

@@ -7,6 +7,11 @@ refs/
 __pycache__/
 *.py[cod]
 out/
+.build/*
+!.build/PyCoD/
+*.tmp
+*.blend[12]
+*.zip
 
 # Secrets
 .env
