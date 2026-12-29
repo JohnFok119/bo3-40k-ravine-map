@@ -39,6 +39,7 @@
 #using scripts\zm\ravine\arena;
 #using scripts\zm\ravine\dev;
 #using scripts\zm\ravine\drop;
+#using scripts\zm\ravine\hall;
 #using scripts\zm\ravine\spawns;
 
 function main()
@@ -59,6 +60,7 @@ function main()
 	ravine_spawns::main();
 	level thread ravine_drop::main();
 	level thread ravine_arena::main();
+	level thread ravine_hall::main();
 	level thread ravine_dev::main();
 }
 

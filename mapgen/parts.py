@@ -5,7 +5,8 @@ A room is a list of floor outlines ("cells"). Walls are not listed: build_map.py
 cell touches, and a step, cliff or lintel where two touching cells differ in height. To move a wall, move a corner.
 """
 from dataclasses import dataclass
-from math import cos, pi, sin
+from math import cos, pi, sin, sqrt, tau
+from random import Random
 
 NAME = 'zm_ravine'
 WALL = 64          # thickness of walls and floors
@@ -29,7 +30,6 @@ COLOURS = {
     'landing': (.42, .42, .42), 'wreckage': (.50, .40, .28), 'cliff': (.52, .50, .22), 'pit': (.24, .40, .22),
     'arena': (.20, .30, .50), 'hall': (.34, .24, .48), 'boss': (.46, .20, .20),
     'barrier': (.95, .40, .05), 'perk': (.85, .10, .55), 'pap': (.95, .80, .10), 'shop': (.10, .75, .20),
-    'grip': (.72, .62, .44),
     'teleporter': (.15, .45, 1), 'crystal': (.10, .90, .85), 'statue': (.08, .08, .10), 'carving': (.80, .75, .65),
 }
 
@@ -40,11 +40,22 @@ SURFACES = {'grip': 'rock'}
 # Real materials: the Mod Tools' own, copied under our name with our tint. Name: (file in texture_assets, material, tint,
 # size of one tile in units). The copy has no surface type, so nobody can wall-run on it; SURFACES may give it one.
 STONES = {
-    'earth': ('t7_dirt.gdt', 't7_dirt_rocky_01', (.62, .50, .34), 256),
-    'slab': ('t7_concrete.gdt', 't7_concrete_bare_dark_01_wet', (.55, .58, .66), 256),
-    'ruin': ('t7_concrete.gdt', 't7_concrete_bare_weathered_01', (.50, .50, .58), 256),
-    'pillar': ('t7_concrete.gdt', 't7_concrete_wall_weathered_01_wet', (.62, .64, .74), 256),
+    'earth': ('t7_dirt.gdt', 't7_dirt_rocky_01', (.62, .50, .34), 256),                     # walls of the drop
+    'grip': ('t7_rock.gdt', 't7_rock_sand_crumbled_large', (1.25, 1.05, .70), 200),           # wall-run strips: lighter, coarser
+    'slab': ('t7_stone.gdt', 't7_stone_flagstone_floor', (.36, .40, .48), 900),             # floor of the dark arena
+    'ruin': ('t7_concrete.gdt', 't7_concrete_wall_blocks_wet', (.40, .42, .52), 256),       # masonry
+    'pillar': ('t7_concrete.gdt', 't7_concrete_wall_weathered_01_wet', (.52, .55, .66), 256),
+    'polished': ('t7_stone.gdt', 't7_stone_granite_cracked_dark_smooth', (.9, .9, 1.1), 512),  # floors of hall and boss room
+    'books': ('t7_wood.gdt', 't7_wood_burned', (1.6, 1.3, 1.1), 200),                       # reads as rows of dark spines
+    'shelf': ('t7_wood.gdt', 't7_wood_worn_dark_oak', (.30, .26, .28), 128),
+    'stone': ('t7_stone.gdt', 't7_stone_travertine', (.34, .34, .42), 512),                 # the statue and the figures
 }
+# The light of the closed rooms: no sun, and an eye that does not get used to the dark, or black would turn grey.
+# ev is the brightness the picture is set for: higher is darker. Johnny tunes the darkness here.
+DEEP_LIGHT = {'enablesun': 0, 'stops': -12, 'ev': 4, 'evmin': 4, 'evmax': 4, 'evcmp': 0}
+# What each area's own floor, walls and roof are made of; an area that is not named keeps its flat colour.
+FLOOR_OF = {'pit': 'earth', 'arena': 'slab', 'hall': 'polished', 'boss': 'polished'}
+WALL_OF = {'pit': 'earth', 'arena': 'ruin', 'hall': 'ruin', 'boss': 'ruin'}
 
 
 @dataclass(frozen=True)
@@ -84,6 +95,13 @@ class Rock:
 
 
 @dataclass(frozen=True)
+class Shape:
+    """Any solid that bulges outward everywhere, given by its corners in any order."""
+    area: str             # its paint
+    points: tuple         # (x, y, z)
+
+
+@dataclass(frozen=True)
 class Strip:
     """A patch of a straight wall along x that players can run on. y is the face of that wall."""
     y: float
@@ -101,11 +119,18 @@ class Light:
 
 
 @dataclass(frozen=True)
+class Probe:
+    """A spot whose surroundings are used for soft light and reflections nearby. A closed room without one borrows the sky's."""
+    at: tuple
+    radius: float = 1000
+
+
+@dataclass(frozen=True)
 class Thing:
     """Something the game's scripts work with: its keys as in Radiant (a place under 'origin' as (x, y, z)) and the solids it is
     made of, if any. The area of each solid is its paint, or the name of a stock material such as 'trigger' or 'clip'."""
     keys: dict
-    solids: tuple = ()    # of Rock
+    solids: tuple = ()    # of Rock and Shape
 
 
 @dataclass(frozen=True)
@@ -136,3 +161,44 @@ def posts(name, x, y, width, turn, z=0, height=200):
 
 
 PERK, WALL_GUN, BOX = (56, 40, 96), (72, 12, 40), (96, 40, 40)
+
+
+# --- building with Shapes -------------------------------------------------------------------------------------------
+
+
+def across(a, b):
+    """Two directions at right angles to the line from a to b and to each other; the first one is level."""
+    dx, dy, dz = (q-p for p, q in zip(a, b))
+    size = sqrt(dx*dx+dy*dy+dz*dz)
+    flat = sqrt(dx*dx+dy*dy)
+    u = (-dy/flat, dx/flat, 0) if flat > .01*size else (1, 0, 0)
+    v = tuple((dy*u[2]-dz*u[1], dz*u[0]-dx*u[2], dx*u[1]-dy*u[0])[i]/size for i in range(3))
+    return u, v
+
+
+def limb(paint, a, b, thick_a, thick_b, flat=1.0, corners=6):
+    """A beam from a to b, thick_a and thick_b in radius at its ends. flat below 1 makes it a blade."""
+    u, v = across(a, b)
+    points = []
+    for (x, y, z), r in ((a, thick_a), (b, thick_b)):
+        for i in range(corners):
+            c, s = r*cos(tau*i/corners), r*flat*sin(tau*i/corners)
+            points.append((x+c*u[0]+s*v[0], y+c*u[1]+s*v[1], z+c*u[2]+s*v[2]))
+    return Shape(paint, tuple(points))
+
+
+def lump(paint, middle, size, seed, corners=11):
+    """A rough boulder that fits in an ellipsoid of these three radii."""
+    rng, points = Random(f'{seed}'), []
+    for i in range(corners):  # spread evenly over a ball, then shaken a little
+        z = 1-2*(i+.5)/corners
+        turn, r = i*2.39996+rng.uniform(-.3, .3), sqrt(1-z*z)
+        push = rng.uniform(.85, 1)
+        points.append(tuple(m+s*push*k for m, s, k in zip(middle, size, (r*cos(turn), r*sin(turn), z))))
+    return Shape(paint, tuple(points))
+
+
+def crystal(x, y, z, height, radius, turn=0.0):
+    """Upright, six-sided, pointed at both ends."""
+    ring_at = lambda h: [(x+radius*cos(turn+tau*i/6), y+radius*sin(turn+tau*i/6), z+h) for i in range(6)]
+    return Shape('crystal', ((x, y, z), *ring_at(height*.22), *ring_at(height*.62), (x, y, z+height)))

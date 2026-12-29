@@ -57,10 +57,21 @@ def stones():
     return out
 
 
+def deep_light():
+    """The stock night light with DEEP_LIGHT's changes, for the closed rooms."""
+    source = (TOOLS/'source_data/ssi.gdt').read_text(encoding='latin-1')
+    body = re.search(r'"default_night" \( "ssi\.gdf" \)\s*\{([^{}]*)\}', source)[1]
+    for key, value in layout.DEEP_LIGHT.items():
+        body, n = re.subn(rf'"{key}" "[^"]*"', f'"{key}" "{value}"', body)
+        if n != 1:
+            raise ValueError(f'default_night has {n} times {key}')
+    return f'\t"{NAME}_deep" ( "ssi.gdf" )\n\t{{{body}}}\n'
+
+
 def files():
     """Everything that goes into the Mod Tools folder, by its path there."""
     data = {f'map_source/zm/{NAME}.map': build_map.build().replace('\n', '\r\n').encode('ascii'),
-            f'source_data/{NAME}.gdt': (paints((TOOLS/'texture_assets/code.gdt').read_text(encoding='latin-1'))[:-2]+stones()+'}\n').encode('latin-1')}
+            f'source_data/{NAME}.gdt': (paints((TOOLS/'texture_assets/code.gdt').read_text(encoding='latin-1'))[:-2]+stones()+deep_light()+'}\n').encode('latin-1')}
     for path in (ROOT/'usermap').rglob('*'):
         if path.is_file():
             data[f'usermaps/{NAME}/{path.relative_to(ROOT/"usermap").as_posix()}'] = path.read_bytes()

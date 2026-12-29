@@ -122,7 +122,7 @@ class Arena(unittest.TestCase):
 
     def test_paths_are_open_and_wide(self):
         """Johnny, 2026-12-28: no maze. Every path fits several players side by side, all the way, and has headroom."""
-        solid = [B.Brush(r.outline, r.low, r.high, '') for r in L.ROCKS]
+        solid = [B.solid(r) for r in (*L.ROCKS, *L.SHAPES)]
         solid += [B.Brush(B.block_outline(b), b.at[2], b.at[2]+b.size[2], '') for b in L.BLOCKS]
         near = tiles(solid)
         for a, b in L.PATHS:
@@ -137,7 +137,7 @@ class Arena(unittest.TestCase):
                             self.assertGreater(z[0], L.DEEP+2*L.PLAYER, (a, b, round(x), round(y)))
 
     def test_clearings_have_room_to_circle_zombies(self):
-        near = tiles([B.Brush(rock.outline, rock.low, rock.high, '') for rock in L.ROCKS])
+        near = tiles([B.solid(s) for s in (*L.ROCKS, *L.SHAPES)])
         for name in (f'c{i}' for i in range(1, 9)):
             cx, cy = L.CLEARINGS[name]
             for turn in range(0, 360, 10):
@@ -218,7 +218,10 @@ class File(unittest.TestCase):
     def test_every_face_points_into_its_solid(self):
         for brush in SOLIDS:
             n = len(brush.outline)
-            middle = [sum(p[0] for p in brush.outline)/n, sum(p[1] for p in brush.outline)/n, (sum(brush.low)+sum(brush.high))/(2*n)]
+            if isinstance(brush, B.Hull):
+                middle = [sum(v)/len(brush.points) for v in zip(*brush.points)]
+            else:
+                middle = [sum(p[0] for p in brush.outline)/n, sum(p[1] for p in brush.outline)/n, (sum(brush.low)+sum(brush.high))/(2*n)]
             for a, b, c in brush.planes():
                 u, v = [q-p for p, q in zip(a, b)], [q-p for p, q in zip(a, c)]
                 normal = (u[1]*v[2]-u[2]*v[1], u[2]*v[0]-u[0]*v[2], u[0]*v[1]-u[1]*v[0])
@@ -231,8 +234,9 @@ class File(unittest.TestCase):
             self.assertIn(area, [v.name for v in L.VIEWS])
 
     def test_every_paint_has_a_colour(self):
-        used = set(re.findall(rf' {L.NAME}_(\w+) 128', self.text))
-        self.assertEqual(used, set(L.COLOURS))
+        used = set(re.findall(rf' {L.NAME}_(\w+) \d', self.text))
+        self.assertLessEqual(used, set(L.COLOURS) | set(L.STONES))
+        self.assertLessEqual(set(L.STONES), used)
 
 
 if __name__ == '__main__':

@@ -13,8 +13,8 @@ def _all(name):
     return [item for area in AREAS for item in getattr(area, name, ())]
 
 
-CELLS, BLOCKS, SLOPES, ROCKS, LIGHTS, VIEWS, THINGS = map(
-    _all, ('CELLS', 'BLOCKS', 'SLOPES', 'ROCKS', 'LIGHTS', 'VIEWS', 'THINGS'))
+CELLS, BLOCKS, SLOPES, ROCKS, SHAPES, LIGHTS, VIEWS, THINGS, PROBES = map(
+    _all, ('CELLS', 'BLOCKS', 'SLOPES', 'ROCKS', 'SHAPES', 'LIGHTS', 'VIEWS', 'THINGS', 'PROBES'))
 STRIPS, LEDGES = drop.STRIPS, drop.LEDGES
 CARVING, TOP_VIEW, START, START_ANGLE = lower.CARVING, ravine.TOP_VIEW, ravine.START, ravine.START_ANGLE
 JUMPS = {name: spot for area in AREAS for name, spot in getattr(area, 'JUMPS', {}).items()}

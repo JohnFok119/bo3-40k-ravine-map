@@ -1,4 +1,6 @@
 """Turns layout.py into a Radiant .map file (plain text, "iwmap 4"). Run: python mapgen/build_map.py out/zm_ravine.map"""
+import functools
+import itertools
 import math
 import sys
 import uuid
@@ -62,6 +64,61 @@ class Brush:
             yield a, (a[0], a[1], 64), (*flat[(i+1) % len(flat)], 0)
 
 
+class Hull(Brush):
+    """Any convex solid, from its corners. outline, low and high are the upright box around it, for checks that need no more."""
+
+    def __init__(self, points, paint, note=''):
+        self.points = [tuple(map(float, p)) for p in points]
+        flat = []
+        ordered = sorted({p[:2] for p in self.points})  # its outline seen from above (monotone chain)
+        turn = lambda o, a, b: (a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0])
+        for half in (ordered, ordered[::-1]):
+            chain = []
+            for p in half:
+                while len(chain) > 1 and turn(chain[-2], chain[-1], p) <= 1e-6:
+                    chain.pop()
+                chain.append(p)
+            flat += chain[:-1]
+        super().__init__(flat, min(p[2] for p in self.points), max(p[2] for p in self.points), paint, note)
+
+    def planes(self):
+        return faces(tuple(self.points))
+
+
+@functools.lru_cache(maxsize=None)
+def faces(points):
+    """Three corners of every face of a convex solid, turned so that they point into it."""
+    mx, my, mz = (sum(v)/len(points) for v in zip(*points))
+    found = []
+    for a, b, c in itertools.combinations(points, 3):
+        ax, ay, az = a
+        ux, uy, uz, vx, vy, vz = b[0]-ax, b[1]-ay, b[2]-az, c[0]-ax, c[1]-ay, c[2]-az
+        x, y, z = uy*vz-uz*vy, uz*vx-ux*vz, ux*vy-uy*vx
+        size = math.sqrt(x*x+y*y+z*z)
+        if size < 1:
+            continue
+        x, y, z = x/size, y/size, z/size
+        where = x*ax+y*ay+z*az
+        if x*mx+y*my+z*mz < where:
+            x, y, z, where, b, c = -x, -y, -z, -where, c, b
+        if any(x*p+y*q+z*r < where-.01 for p, q, r in points):
+            continue        # a corner lies outside, so this is no face
+        for i, (p, q, r, w, big, _) in enumerate(found):
+            if p*x+q*y+r*z > .99999 and abs(w-where) < .05:
+                if big < size:  # the widest three corners give the steadiest plane
+                    found[i] = (x, y, z, where, size, (a, b, c))
+                break
+        else:
+            found.append((x, y, z, where, size, (a, b, c)))
+    return [f[-1] for f in found]
+
+
+def solid(item, note=''):
+    if isinstance(item, L.Shape):
+        return Hull(item.points, item.area, note)
+    return Brush(item.outline, item.low, item.high, item.area, note)
+
+
 # --- walls and floors -----------------------------------------------------------------------------------------------
 
 
@@ -105,7 +162,7 @@ def walls(cell, cells):
             s, e = start-grow_start*corner_start, end+grow_end*corner_end
             if not hits_a_room(strip(s, e), low, high, cells):
                 break
-        out.append(Brush(strip(s, e), low, high, cell.area, f'{cell.area} wall'))
+        out.append(Brush(strip(s, e), low, high, L.WALL_OF.get(cell.area, cell.area), f'{cell.area} wall'))
 
     for a, b, d, size, found in openings(cell, cells):
         ends = sorted({0, size, *(v for s, e, _ in found for v in (s, e))})
@@ -149,13 +206,15 @@ def solids():
     out = []
     for cell in L.CELLS:
         outline = list(cell.outline)
-        out.append(Brush(outline, cell.floor-L.WALL, cell.floor, cell.area, f'{cell.area} floor'))
+        out.append(Brush(outline, cell.floor-L.WALL, cell.floor, L.FLOOR_OF.get(cell.area, cell.area), f'{cell.area} floor'))
         if cell.roof:
-            out.append(Brush(outline, cell.top, cell.top+L.WALL, cell.area, f'{cell.area} roof'))
+            out.append(Brush(outline, cell.top, cell.top+L.WALL, L.WALL_OF.get(cell.area, cell.area), f'{cell.area} roof'))
         out += walls(cell, L.CELLS)
     cut_strips(out, L.STRIPS)
     for rock in L.ROCKS:
-        out.append(Brush(rock.outline, rock.low, rock.high, rock.area, 'rock'))
+        out.append(solid(rock, 'rock'))
+    for shape in L.SHAPES:
+        out.append(solid(shape, 'shape'))
     for slope in L.SLOPES:
         high = [z for *_, z in slope.corners]
         out.append(Brush(slope.corners, [z-slope.thick for z in high], high, slope.area, 'ramp'))
@@ -293,16 +352,30 @@ def build():
                     **{f'lightingstate{i}': 1 for i in range(1, 5)}})
     for thing in L.THINGS:
         keys = {k: place(v) if k == 'origin' else v for k, v in thing.keys.items()}
-        out.entity(keys, [Brush(s.outline, s.low, s.high, s.area) for s in thing.solids])
+        out.entity(keys, [solid(s) for s in thing.solids])
     views = [(v.name, v.eye, look(v.eye, v.target)) for v in L.VIEWS]+([('top', top, '89.9 90 0')] if top else [])
     for i, (name, eye, angles) in enumerate(views):
         out.entity({'classname': 'script_struct', 'targetname': 'ravine_view', 'script_int': i, 'script_noteworthy': name,
                     'origin': place(eye), 'angles': angles})
 
     # Light and visibility volumes, as in the Mod Tools' template.
-    out.entity({'classname': 'volume_sun', 'ssi': 'default_day', 'grid_density': 32, 'shadowBiasScale': 1,
-                'shadowSplitDistance': 2000, 'ssi1': 'default_day', 'streamLighting': 1}, [box(low, high)], 'sun_volume')
-    out.entity({'classname': 'umbra_volume'}, [box(low, high)], 'umbra_volume')
+    ground = -L.WALL-8      # the sky's light reaches the ravine and the mouth of the drop, the rooms below have their own
+    for light, a, b in (('default_day', (*low[:2], ground), high), (f'{L.NAME}_deep', low, (*high[:2], ground))):
+        out.entity({'classname': 'volume_sun', 'ssi': light, 'grid_density': 32, 'shadowBiasScale': 1, 'shadowSplitDistance': 2000,
+                    'ssi1': light, 'streamLighting': 1}, [box(a, b)], 'sun_volume')
+    for i, probe in enumerate(L.PROBES):    # the keys of the Mod Tools' template
+        out.entity({'classname': 'reflection_probe', 'origin': place(probe.at), 'radius': probe.radius, 'ao_power': 2, 'ao_range': 16,
+                    'ao_strength': 1, 'blend_maxs': '3 3 3', 'blend_mins': '3 3 3', 'box': 1, 'client_server': 'ClientSide',
+                    'debugColor': '1 1 1', 'debug_render_index_x': 64, 'exploderFade': 1, 'grid_density': 16, 'high_detail': 1,
+                    'in_play_space': 1, 'name': f'probe_{i}', 'placement_offset': 72, 'size_max': '72 72 72', 'size_min': '72 72 72'})
+    # What can be seen from where is worked out for the places players can be, not for the whole sky.
+    seen = []
+    for areas in (('landing', 'wreckage', 'cliff'), ('pit',), ('arena',), ('hall', 'boss')):
+        cells = [c for c in L.CELLS if c.area in areas]
+        xs, ys = zip(*(p for c in cells for p in c.outline))
+        floor = min(c.floor for c in cells)
+        seen.append(box((min(xs), min(ys), floor-8), (max(xs), max(ys), min(max(c.top for c in cells), max(c.floor for c in cells)+1600))))
+    out.entity({'classname': 'umbra_volume'}, seen, 'umbra_volume')
     a, b = bounds(world)
     out.entity({'classname': 'volume_fpstool'}, [box(a, b)], 'volume_fpstool')
     return out.text()
