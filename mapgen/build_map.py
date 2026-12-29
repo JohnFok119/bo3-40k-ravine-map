@@ -1,0 +1,276 @@
+"""Turns layout.py into a Radiant .map file (plain text, "iwmap 4"). Run: python mapgen/build_map.py out/zm_ravine.map"""
+import math
+import sys
+import uuid
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent))
+import layout as L
+
+EDGE = 1.0      # cell edges closer than this count as touching
+SKY_GAP = 512   # empty space between the outermost wall and the sky box
+SKY = 32
+
+# --- plain geometry -------------------------------------------------------------------------------------------------
+
+
+def area2(points):
+    return sum(a[0]*b[1]-b[0]*a[1] for a, b in zip(points, points[1:]+points[:1]))
+
+
+def is_convex(points):
+    n = len(points)
+    return all((points[(i+1) % n][0]-points[i][0])*(points[(i+2) % n][1]-points[(i+1) % n][1])
+               - (points[(i+1) % n][1]-points[i][1])*(points[(i+2) % n][0]-points[(i+1) % n][0]) > 0 for i in range(n))
+
+
+def overlap(a, b):
+    """How deep two convex outlines reach into each other; 0 or less when they only touch or are apart."""
+    depth = math.inf
+    for poly in (a, b):
+        for p, q in zip(poly, poly[1:]+poly[:1]):
+            size = math.dist(p, q)
+            n = ((q[1]-p[1])/size, (p[0]-q[0])/size)
+            one, two = [x*n[0]+y*n[1] for x, y in a], [x*n[0]+y*n[1] for x, y in b]
+            depth = min(depth, max(one)-min(two), max(two)-min(one))
+    return depth
+
+
+def inside(point, outline, margin=0.0):
+    return all((q[0]-p[0])*(point[1]-p[1])-(q[1]-p[1])*(point[0]-p[0]) >= margin*math.dist(p, q)
+               for p, q in zip(outline, outline[1:]+outline[:1]))
+
+
+class Brush:
+    """A convex solid standing upright: an outline, with a height above and below each corner."""
+
+    def __init__(self, outline, low, high, paint, note=''):
+        self.outline = [tuple(p[:2]) for p in outline]
+        n = len(self.outline)
+        self.low = list(low) if hasattr(low, '__len__') else [low]*n
+        self.high = list(high) if hasattr(high, '__len__') else [high]*n
+        self.paint, self.note = paint, note
+
+    def planes(self):
+        """Three points per face, in the order Radiant wants: the right-hand rule points into the solid."""
+        flat = self.outline
+        point = lambda i, z: (*flat[i % len(flat)], z[i % len(flat)])
+        yield point(0, self.low), point(1, self.low), point(2, self.low)
+        yield point(2, self.high), point(1, self.high), point(0, self.high)
+        for i in range(len(flat)):
+            a = (*flat[i], 0)
+            yield a, (a[0], a[1], 64), (*flat[(i+1) % len(flat)], 0)
+
+
+# --- walls and floors -----------------------------------------------------------------------------------------------
+
+
+def openings(cell, cells):
+    """For every edge of a cell: (start, end, neighbour) along the edge, in units, for each cell that touches it."""
+    outline = list(cell.outline)
+    for a, b in zip(outline, outline[1:]+outline[:1]):
+        size = math.dist(a, b)
+        d = ((b[0]-a[0])/size, (b[1]-a[1])/size)
+        found = []
+        for other in cells:
+            if other is cell or other.floor >= cell.top or other.top <= cell.floor:
+                continue
+            corners = list(other.outline)
+            for p, q in zip(corners, corners[1:]+corners[:1]):
+                away = [abs((x-a[0])*d[1]-(y-a[1])*d[0]) for x, y in (p, q)]
+                s, e = sorted((x-a[0])*d[0]+(y-a[1])*d[1] for x, y in (q, p))
+                s, e = max(s, 0), min(e, size)
+                if max(away) < EDGE and e-s > EDGE:
+                    found.append((s, e, other))
+        yield a, b, d, size, sorted(found, key=lambda f: f[0])
+
+
+def hits_a_room(outline, low, high, cells):
+    return any(overlap(outline, list(c.outline)) > .75 and low < c.top-.5 and high > c.floor+.5 for c in cells)
+
+
+def walls(cell, cells):
+    out = []
+
+    def add(a, d, start, end, low, high, corner_start, corner_end):
+        if high-low < 1:
+            return
+
+        def strip(s, e):
+            p, q = (a[0]+d[0]*s, a[1]+d[1]*s), (a[0]+d[0]*e, a[1]+d[1]*e)
+            n = (d[1]*L.WALL, -d[0]*L.WALL)
+            return [q, p, (p[0]+n[0], p[1]+n[1]), (q[0]+n[0], q[1]+n[1])]
+        # Reach past the corner so two walls close it from outside, unless that would stick into another room.
+        for grow_start, grow_end in ((L.WALL, L.WALL), (L.WALL, 0), (0, L.WALL), (0, 0)):
+            s, e = start-grow_start*corner_start, end+grow_end*corner_end
+            if not hits_a_room(strip(s, e), low, high, cells):
+                break
+        out.append(Brush(strip(s, e), low, high, cell.area, f'{cell.area} wall'))
+
+    for a, b, d, size, found in openings(cell, cells):
+        at = 0
+        for s, e, other in found:
+            if s-at > EDGE:
+                add(a, d, at, s, cell.floor-L.WALL, cell.top, at == 0, False)
+            if other.floor > cell.floor+1:  # a cliff up to the neighbour's floor
+                add(a, d, s, e, cell.floor-L.WALL, other.floor-L.WALL, False, False)
+            if other.top < cell.top-1:      # the wall above a doorway
+                add(a, d, s, e, other.top+L.WALL*other.roof, cell.top, False, False)
+            at = e
+        if size-at > EDGE:
+            add(a, d, at, size, cell.floor-L.WALL, cell.top, at == 0, True)
+    return out
+
+
+def block_outline(block):
+    a, (w, d, _), (x, y, _) = math.radians(block.turn), block.size, block.at
+    return [(x+u*math.cos(a)-v*math.sin(a), y+u*math.sin(a)+v*math.cos(a))
+            for u, v in ((-w/2, -d/2), (w/2, -d/2), (w/2, d/2), (-w/2, d/2))]
+
+
+def solids():
+    """Everything a player can stand on or bump into."""
+    out = []
+    for cell in L.CELLS:
+        outline = list(cell.outline)
+        out.append(Brush(outline, cell.floor-L.WALL, cell.floor, cell.area, f'{cell.area} floor'))
+        if cell.roof:
+            out.append(Brush(outline, cell.top, cell.top+L.WALL, cell.area, f'{cell.area} roof'))
+        out += walls(cell, L.CELLS)
+    for slope in L.SLOPES:
+        high = [z for *_, z in slope.corners]
+        out.append(Brush(slope.corners, [z-slope.thick for z in high], high, slope.area, 'ramp'))
+    for block in L.BLOCKS:
+        out.append(Brush(block_outline(block), block.at[2], block.at[2]+block.size[2], block.colour, block.name))
+    if L.CARVING:
+        (x, y, z), rings = L.CARVING
+        for i, (radius, height) in enumerate(rings):
+            out.append(Brush(L.ring(x, y, radius, 16), z, z+height, 'carving' if i % 2 == 0 else 'boss', 'floor carving'))
+    return out
+
+
+def bounds(brushes):
+    xs, ys = zip(*(p for b in brushes for p in b.outline))
+    return ((min(xs), min(ys), min(z for b in brushes for z in b.low)),
+            (max(xs), max(ys), max(z for b in brushes for z in b.high)))
+
+
+# --- the file -------------------------------------------------------------------------------------------------------
+
+
+def number(v):
+    text = f'{v:.5f}'.rstrip('0').rstrip('.')
+    return '0' if text == '-0' else text
+
+
+class Writer:
+    def __init__(self):
+        self.lines, self.count = ['iwmap 4', '"script_startingnumber" 0', '"000_Global" flags expanded  active', '"The Map" flags expanded '], 0
+
+    def guid(self, what):  # the same layout always gives the same file
+        return '{'+str(uuid.uuid5(uuid.NAMESPACE_URL, f'{L.NAME}/{what}')).upper()+'}'
+
+    def entity(self, keys, brushes=(), material=None):
+        self.lines += [f'// entity {self.count}', '{', f'guid "{self.guid(self.count)}"']
+        self.lines += [f'"{k}" "{v}"' for k, v in keys.items()]
+        for i, brush in enumerate(brushes):
+            name = material or ('sky' if brush.paint == 'sky' else f'{L.NAME}_{brush.paint}')
+            self.lines += [f'// brush {i}', '{', f' guid "{self.guid((self.count, i))}"']
+            for face in brush.planes():
+                points = ' '.join('( '+' '.join(map(number, p))+' )' for p in face)
+                self.lines.append(f' {points} {name} 128 128 0 0 0 0 lightmap_gray 16384 16384 0 0 0 0')
+            self.lines.append('}')
+        self.lines.append('}')
+        self.count += 1
+
+    def text(self):
+        return '\n'.join(self.lines)+'\n'
+
+
+def box(low, high, note=''):
+    return Brush(L.rect(low[0], low[1], high[0], high[1]), low[2], high[2], '', note)
+
+
+def grid(low, high, step):
+    """Whole multiples of step, at least step away from the map on every side."""
+    return ([math.floor(v/step)*step-step for v in low], [math.ceil(v/step)*step+step for v in high])
+
+
+def look(eye, target):
+    dx, dy, dz = (t-e for t, e in zip(target, eye))
+    return f'{number(-math.degrees(math.atan2(dz, math.hypot(dx, dy))))} {number(math.degrees(math.atan2(dy, dx)))} 0'
+
+
+def place(point, lift=0):
+    return f'{number(point[0])} {number(point[1])} {number(point[2]+lift)}'
+
+
+def build():
+    out, world = Writer(), solids()
+    low, high = grid(*bounds(world), SKY_GAP)
+    top = getattr(L, 'TOP_VIEW', None)
+    if top:
+        high[2] = max(high[2], math.ceil(top[2]/SKY_GAP)*SKY_GAP+SKY_GAP)
+    sky = []
+    for axis in range(3):
+        for side in (low, high):
+            a, b = [v-SKY for v in low], [v+SKY for v in high]
+            a[axis], b[axis] = (low[axis]-SKY, low[axis]) if side is low else (high[axis], high[axis]+SKY)
+            sky.append(Brush(L.rect(a[0], a[1], b[0], b[1]), a[2], b[2], 'sky', 'sky'))
+
+    out.entity({'classname': 'worldspawn', 'lightingquality': 1024, 'samplescale': 1, 'skyboxmodel': 'skybox_default_day',
+                'ssi': 'default_day', 'wsi': 'default_day', 'fsi': 'default', 'gravity': 800, 'lutmaterial': 'luts_t7_default',
+                'numOmniShadowSlices': 24, 'numSpotShadowSlices': 64, 'sky_intensity_factor0': 1, 'sky_intensity_factor1': 1,
+                'state_alias_1': 'State 1', 'state_alias_2': 'State 2', 'state_alias_3': 'State 3', 'state_alias_4': 'State 4'},
+               world+sky)
+    first = L.START[0]
+    out.entity({'classname': 'info_player_start', 'angles': f'0 {L.START_ANGLE} 0', 'origin': place(first, 40)})
+    out.entity({'classname': 'script_struct', 'angles': f'0 {L.START_ANGLE} 0', 'origin': place(first, 28), 'radius': 2000,
+                'script_int': 2000, 'script_noteworthy': 'start_room',
+                'script_string': 'zclassic_start_room zcleansed_start_room zgrief_start_room',
+                'target': 'initial_spawn_points', 'targetname': 'player_respawn_point'})
+    for i, spot in enumerate(L.START):
+        out.entity({'classname': 'script_struct', 'angles': f'0 {L.START_ANGLE} 0', 'origin': place(spot, 28), 'radius': 32,
+                    'script_int': 1+i % 2, 'script_noteworthy': 'initial_spawn', 'script_string': 'zcleansed_start_room',
+                    'targetname': 'initial_spawn_points'})
+    out.entity({'classname': 'script_struct', 'angles': f'0 {L.START_ANGLE} 0', 'origin': place(first, 104),
+                'targetname': 'intermission'})
+
+    # One zone per area. The stock script kills a player who is in none of them.
+    for area in dict.fromkeys(c.area for c in L.CELLS):
+        cells = [c for c in L.CELLS if c.area == area]
+        volumes = [Brush(list(c.outline), c.floor-L.WALL, c.top, '', 'zone') for c in cells]
+        out.entity({'classname': 'info_volume', 'script_noteworthy': 'player_volume', 'target': f'{area}_zone_spawners',
+                    'targetname': f'{area}_zone'}, volumes, 'volume')
+        out.entity({'classname': 'script_struct', 'origin': place((*L.JUMPS[area][:2], L.JUMPS[area][2]), 8),
+                    'script_noteworthy': 'dog_location', 'targetname': f'{area}_zone_spawners'})
+
+    # Read by scripts/zm/ravine/dev.gsc.
+    for i, (area, (x, y, z, yaw)) in enumerate(L.JUMPS.items()):
+        out.entity({'classname': 'script_struct', 'targetname': 'ravine_jump', 'script_int': i, 'script_noteworthy': area,
+                    'script_string': L.TITLES[area], 'origin': place((x, y, z), 8), 'angles': f'0 {yaw} 0'})
+    for i, point in enumerate(L.WALK):
+        out.entity({'classname': 'script_struct', 'targetname': 'ravine_walk', 'script_int': i, 'origin': place(point)})
+    views = [(v.name, v.eye, look(v.eye, v.target)) for v in L.VIEWS]+([('top', top, '89.9 90 0')] if top else [])
+    for i, (name, eye, angles) in enumerate(views):
+        out.entity({'classname': 'script_struct', 'targetname': 'ravine_view', 'script_int': i, 'script_noteworthy': name,
+                    'origin': place(eye), 'angles': angles})
+
+    # Light and visibility volumes, as in the Mod Tools' template.
+    out.entity({'classname': 'volume_sun', 'ssi': 'default_day', 'grid_density': 32, 'shadowBiasScale': 1,
+                'shadowSplitDistance': 2000, 'ssi1': 'default_day', 'streamLighting': 1}, [box(low, high)], 'sun_volume')
+    out.entity({'classname': 'umbra_volume'}, [box(low, high)], 'umbra_volume')
+    a, b = bounds(world)
+    out.entity({'classname': 'volume_fpstool'}, [box(a, b)], 'volume_fpstool')
+    return out.text()
+
+
+def main():
+    target = Path(sys.argv[1] if len(sys.argv) > 1 else 'out/zm_ravine.map')
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(build(), encoding='ascii', newline='\r\n')
+    print(f'{target}: {len(solids())} solids, {target.stat().st_size//1024} kB')
+
+
+if __name__ == '__main__':
+    main()

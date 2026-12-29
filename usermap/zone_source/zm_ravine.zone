@@ -1,0 +1,16 @@
+>class,zm_mod_level
+>group,modtools
+
+xmodel,skybox_default_day
+material,luts_t7_default
+
+// BSP
+col_map,maps/zm/zm_ravine.d3dbsp
+gfx_map,maps/zm/zm_ravine.d3dbsp
+
+// Audio
+sound,zm_ravine
+
+scriptparsetree,scripts/zm/zm_ravine.gsc
+scriptparsetree,scripts/zm/zm_ravine.csc
+scriptparsetree,scripts/zm/ravine/dev.gsc
