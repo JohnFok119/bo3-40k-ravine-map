@@ -19,7 +19,7 @@ Labels used below: **checked** = read in the installed Mod Tools on 2026-12-28. 
 
 One map (Johnny, 2026-12-28). The ravine is Ricky's (`map/ravine/`) at his own width, which Johnny approved from the video; taking his length too (6400, walls about 9600 high) is Claude's reading. Ricky brings it in with a pull request and stops at the cliff edge: x 6400, 360 wide, floor height 0. Everything past that line is ours. Fog hides the far end of the ravine. Players may stay in the ravine past round 10.
 
-The arena starts as a cave (Johnny, 2026-12-28); ruins and other structures come later, after a talk about their look. Stairs lead from the hall down to the boss room, because at the hall's depth it would stick up through the ravine.
+The arena started as a cave (Johnny, 2026-12-28). The lower areas now get the film's architecture, built from a close look at the footage (Johnny, 2026-12-29). Stairs lead from the hall down to the boss room, because at the hall's depth it would stick up through the ravine.
 
 ### The drop
 - A narrow crack. Players wall-run along one side, jump to the other side lower down, and so on. No fake gravity and no screen roll (Johnny).
@@ -31,9 +31,11 @@ The arena starts as a cave (Johnny, 2026-12-28); ruins and other structures come
 
 ### The dark arena
 - Ruins, neither a maze nor an empty floor (Johnny): about 8 clearings joined by wide paths, broken walls and statues between them. Every clearing has room to run circles round zombies and at least two ways out. No dead ends.
-- Pitch black. The flashlight goes out at the entrance and comes back in the hall. Light comes from zombie eyes, kills, finished boxes and gunfire.
-- Soul boxes: each game picks 4 of the 8 clearings at random, and a random order. One box is awake at a time; the next one appears when it is full (Johnny: random order; one at a time is Claude's reading). Zombies killed near a box fill it: 10 kills solo, 13, 17 and 20 with two, three and four players. For scale, round 11 has 34 zombies solo and 89 with four players (`_zm.gsc:3844`).
-- The blood of every kill runs a short way along the path to the box that is awake, and to the library gate once all 4 are full. It follows the paths between clearings, never straight through a wall.
+- Pitch black. The flashlight goes out at the entrance and comes back in the hall. Everything else is close to pitch black (Johnny). Light comes from zombie eyes, kills, finished boxes and gunfire.
+- Soul boxes: each game picks 4 of the 8 clearings at random, and a random order. One box is awake at a time; the next one appears when it is full (Johnny). Zombies killed near a box fill it: 10 kills solo, 13, 17 and 20 with two, three and four players. For scale, round 11 has 34 zombies solo and 89 with four players (`_zm.gsc:3844`).
+- Boxes stand in slightly difficult spots (Johnny), not in the middle of a clearing: for example a tight side pocket or behind a broken wall. Always with room to get out again (Claude).
+- The blood of every kill glows teal where the zombie fell, then fades. It is only a light source to find the way by: no streak, arrow or marker (Johnny, 2026-12-29, replaces the streak).
+- To let that light still lead the right way, more zombies rise on the side of the box that is awake, or of the library gate once all 4 are full (Claude's idea, to be judged by playing).
 - A full box stays lit, so the arena gets brighter as players get on.
 - The break between rounds is very short here, because no zombies means no light.
 - The arena needs a solid roof: Ricky's ravine floor and sky are right above it. Its ceiling hangs about 600 high over the paths and up to 1250 over the clearings (Johnny asked for higher).
@@ -51,7 +53,8 @@ The arena starts as a cave (Johnny, 2026-12-28); ruins and other structures come
 - The downed spot at the top is close to the edge, with no lip to crawl over, so the crawl fits inside the bleed-out time (test, ravine-C3).
 - The arena entrance waits for every living player, downed ones included.
 
-**Zombie spawning** (first draft, to discuss with Johnny before ravine-C5)
+**Zombie spawning** (first version agreed with Johnny on 2026-12-29, he judges it by playing)
+- Ravine: mostly from the front, a few climb down the walls. Arena: they rise from the ground around the players, never right next to one.
 - Stock rounds, counts and health. Cap of 24 regular zombies alive (checked, `level.zombie_ai_limit`).
 - One zone per area through `_zm_zonemgr`; spawn points sit a short run ahead of the players.
 - Paused while all living players are in the drop, and during the boss fight, by clearing the level flag `spawn_zombies` (checked, the round spawner waits on it).
@@ -73,7 +76,7 @@ The arena starts as a cave (Johnny, 2026-12-28); ruins and other structures come
 | Jump gravity | normal first; `player SetPlayerGravity(n)` only if wall-running feels bad | functions checked; test, C2b |
 | Falls | script remembers the last ledge each player touched | test, C3 |
 | Soul boxes | death event callback, distance to the box, a counter per box | test, C4 |
-| Blood that points the way | clearings and paths are a small route map in the layout file; script finds the next clearing and turns the blood effect that way | test, C4 |
+| Zombies rising towards the box | clearings and paths are a small route map in the layout file; script finds the next clearing on the way and prefers risers there | test, C4 |
 | Glowing eyes | `self._eyeglow_fx_override` in `_zm.csc` | checked; look: test, C4 |
 | Glowing blood | death event callback plays a pool effect with a light, fades in 10 s, oldest removed past the cap | callback checked; cap starts at 8 on top of the 4 box lights: test, C4 |
 | Flashlight | spot-light effect on each player's gun | no stock one found; Ricky built one that follows the player's aim (`map/ravine/flashlight.*`): use it in the ravine and hall, forced off in the arena, C4 |

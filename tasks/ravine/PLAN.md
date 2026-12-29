@@ -1,7 +1,21 @@
 # Ravine map: build plan
 
-Design: [ARCHITECTURE.md](ARCHITECTURE.md). **Status 2026-12-28: C1 and C2 built, next is C2b. Ricky makes the ravine, we make the drop and everything below it.** The order below is agreed; zombie spawns and the boss get a talk with Johnny before they are built.
+Design: [ARCHITECTURE.md](ARCHITECTURE.md). **Status 2026-12-29: C1, C2 and C2b built. An unattended night run comes next, see Autonomy. Ricky makes the ravine, we make the drop and everything below it.** The boss gets a talk with Johnny before it is built.
 One chunk is one session. Tick it only when its **Done when** passes in the real game, commit on a branch, clear, next.
+
+## Autonomy
+- scope: this repo, branch `feat/drop-and-arena`; never `main`. Leave Ricky's work alone: nothing in `map/ravine/`, and no change to the shape or look of the ravine in `mapgen/ravine.py`
+- standing go: commit and push this branch, install the map in the game, open a pull request to `main` at the end. No merge, no Workshop upload, no new spending
+- order: F1, C4 and C9a side by side, C3, C5, C6, C7, then Finish. Script work goes to helpers in their own worktrees while the game tests something else
+- models: First Mate Opus 5.6, crew Sonnet; Fable never
+- stop when: F1, C4, C9a, C3, C5, C6 and C7 are ticked or parked, `python tests/run.py` says `failed: none`, and Finish is done
+- caps: three failed tries at the same problem, then write it in `tasks/ravine/BLOCKED.md` and go to the next chunk. Commit after every step that works in the game, so stopping early leaves a working map
+- one game: take the `gpu` and `cpu` leases (`fleet\lease.mjs`, with `--local "the game needs this screen"`) before a build or game test and give them back after. Check that the foam mod is not using the game
+- screen: Windows turns it off after 15 minutes. Keep it awake with a small background script that asks Windows for it (`SetThreadExecutionState`) and stop that at the end. Do not change the power settings
+- ping me for: being blocked with nothing else left to do, and done
+- milestones: none
+- cloud: not for this run
+- **Finish:** merge `origin/main` into the branch (tried on 2026-12-29, no conflicts), all tests, full build, one filmed run from landing zone to boss door, that build left installed, pull request, one Gemini review, whiteboard and day log. Morning report in chat: what works, what was not tested, films, every choice Claude made alone
 
 ## Phase 1: the skeleton
 - [x] **ravine-C1 One-command build.** Project folders, generator, `tools/build.py`, `tools/play.py`, one grey box room.
@@ -11,24 +25,27 @@ One chunk is one session. Tick it only when its **Done when** passes in the real
   - Out: zombies, rounds, prices, wall-running, darkness, fog, sound, boss.
   - For now the pit has a simple ramp down, the flip is an open doorway and all barriers stand open. A developer jump goes to each area.
   - Done when: a filmed walk from the landing zone to the boss room with no gaps or stuck spots, plus one picture per area and a top-down picture for Johnny.
-- [ ] **ravine-C2b Redraw the lower half in grey.** Needs C2. Design: "The drop" and "The dark arena" in ARCHITECTURE.md.
+- [x] **ravine-C2b Redraw the lower half in grey.** Needs C2. Design: "The drop" and "The dark arena" in ARCHITECTURE.md.
   - First: turn on wall-running in a test strip and measure how far a run carries, how much height it loses, and how wide a jump between walls can be. These numbers set the length and number of runs.
   - Then: ravine at Ricky's sizes, folded crack with ledges, ruins arena under the ravine with 8 clearings and a roof, hall and boss room after it.
   - Out: fall rules, soul boxes, darkness, zombies.
   - Done when: a filmed wall-run from the cliff edge to the bottom, a filmed walk from there to the boss room with no stuck spots, and a picture from above and from the side.
-- [ ] **Gate 1: Johnny walks the new skeleton.** Sizes, distances and order get fixed here, in the layout file.
+- [ ] **Gate 1: Johnny walks the new skeleton.** Sizes, distances and order get fixed here, in the layout file. Moved to the morning after the night run (Johnny: go ahead anyway), so every size and number must stay easy to change there.
+- [ ] **ravine-F1 Study the film first.** Watch the drop, the dark arena, the library and the demon room in the reference clips (ids in the private `decisions.md`, stills in `refs/`), frame by frame where a building shows.
+  - Out: a section "What the film shows" in ARCHITECTURE.md: for each of our areas the shapes, proportions, materials, colours and light, what the film does not show, and what we build from it. In words only, no pictures.
+  - Done when: every shape C9a builds points to a line there with its clip and time, and anything invented is marked as ours.
 - [ ] **ravine-R1 Ricky's ravine joins our map.** By his pull request. Can run beside our chunks.
   - In: his rock, ground, fog, night light and flashlight inside `zm_ravine`, his end rock pile gone, stopping at the agreed cliff edge.
   - Done when: a filmed walk from the landing zone over the cliff edge with no gap, and our areas still work.
 
 ## Phase 2: make it work, still grey
-- [ ] **ravine-C3 The drop.** Marked walls, wall-run on and off, ledges in order, fall rules, crawl over the edge, arena entrance. Needs Gate 1.
+- [ ] **ravine-C3 The drop.** Marked walls, wall-run on and off, ledges in order, fall rules, crawl over the edge, arena entrance.
   - Done when: filmed run top to bottom; skipping a ledge counts as a fall; a solo fall gives 1 health; a two-player fall downs (second player is a bot); a downed player can crawl in, land unhurt and be revived in time; the entrance opens only with all living players on the bottom ledge; wall-run is off outside the drop.
   - If wall-running feels bad: lower gravity in the drop.
-- [ ] **ravine-C4 The dark arena.** Darkness, eyes, blood that points the way, 4 random soul boxes, library gate, flashlight off, short round breaks, light cap. Needs Gate 1.
-  - Done when: filmed with 24 zombies; the first zombie is visible before any kill; from every clearing the blood leads to the box that is awake and never into a wall; two games give different boxes and a different order; the gate opens at the fourth box and not before; frame rate meets the limit; the chosen numbers are in the layout file.
-- [ ] **Talk with Johnny: zombie spawns.** Where they come from, how many, how fast, in each ravine stage and in the dark arena.
-- [ ] **ravine-C5 Ravine rounds.** Zones, spawn points, two barriers, first perks and guns, pit gate after round 10. Needs the talk.
+- [ ] **ravine-C4 The dark arena.** Nearly pitch black, eyes, blood that glows where a zombie dies, 4 random soul boxes in slightly difficult spots, zombies rising from the ground, library gate, flashlight off, short round breaks, light cap. Take out the blood streak and the work lamps.
+  - Done when: filmed with 24 real zombies; the first zombie is visible before any kill; away from eyes, blood, full boxes and gunfire the picture is black or nearly so; nothing in the arena is an arrow or marker; no zombie rises right next to a player or gets stuck; every box spot can be reached and left again with zombies around; two games give different boxes and a different order; the gate opens at the fourth box and not before; frame rate meets the limit; the chosen numbers are in the layout file.
+- [x] **Talk with Johnny: zombie spawns.** Agreed as a first version, see "Zombie spawning" in ARCHITECTURE.md. He judges them by playing.
+- [ ] **ravine-C5 Ravine rounds.** Zones, spawn points, two barriers, first perks and guns, pit gate after round 10. Gameplay only, in our grey stand-in ravine: spawn points and rules go in files of their own, so Ricky's ravine can slide in underneath.
   - Done when: rounds 1 to 10 run with no stuck zombies; the gate opens when round 10 ends and not before; frame rate meets the limit.
 - [ ] **ravine-C6 Join the rules up.** Spawn pauses, arena cleared by the soul boxes, teleporter, respawns. Needs C3, C4, C5.
   - Done when: a filmed game from landing zone to boss door; a dead player comes back in the right area; nobody can get stranded.
@@ -38,7 +55,11 @@ One chunk is one session. Tick it only when its **Done when** passes in the real
 
 ## Phase 3: make it look like the film
 - [ ] **ravine-C8 Ravine look, finishing.** Rock, fog and night light come with R1. Left: bright far end, wrecks, tank headlights in stage 3. Needs Gate 2 and R1.
-- [ ] **ravine-C9 Lower areas look.** Walls of the drop, ruins and black arena floor, soul boxes, bookshelves and teal crystals, statues and round floor carving. Needs Gate 2.
+- [ ] **ravine-C9a Lower areas get the film's architecture.** Shapes of the drop walls, the arena ruins, the library hall and the boss room, built from F1. Needs F1.
+  - In: shape and proportion, plain stock materials and colours that fit. The arena keeps its size, clearings and paths, which Johnny called fine. The boss room gets its building, not its boss.
+  - Out: Games Workshop logos and symbols, film pictures or sound, the final look.
+  - Done when: a filmed walk with no stuck spots, the drop test still passes, and each area's picture was compared with its stills in `refs/` with the differences written down for Johnny.
+- [ ] **ravine-C9 Lower areas look, finishing.** Final materials after Johnny has seen C9a. Walls of the drop, ruins and black arena floor, soul boxes, bookshelves and teal crystals, statues and round floor carving. Needs Gate 2.
 - [ ] **ravine-C10 Sound.** Wind, whispers, distant thuds, boss music. Stock or own sounds only. Needs C8, C9.
   - Done when (C8 to C10): stills side by side with `refs/`, Johnny says yes, frame rate still meets the limit.
 
