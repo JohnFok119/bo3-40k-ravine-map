@@ -91,6 +91,14 @@ def wall(start, side, image):
     crown += np.maximum(z - 12, 0) * (0.053 + 0.013 * noise(x / 18, z / 95, side))
     rise = np.clip((z - 5) / 11, 0, 1)
     depth = toe * (1 - rise) + (crown - bank(x, side)) * rise
+    # A recessed upper wall catches sky light behind the staggered rock fins.
+    upper = np.clip((z - 6) / 6, 0, 1)
+    depth += upper * 4.2 * np.exp(-((x - 51) / 7.5) ** 4)
+    fins = (23, 41, 61) if side == 1 else (17, 45, 66)
+    for center in fins:
+        spine = strike - center + 0.48 * noise(x / 2, z / 5, side + 18)
+        overhang = np.exp(-(spine / 2.3) ** 4 - ((z - 10) / 6) ** 4)
+        depth -= 3.2 * overhang * np.clip((z - 6) / 2.5, 0, 1)
     if side == 1:
         depth -= 3.7 * np.exp(-((x - 73) / 6) ** 4 - ((z - 11) / 3.5) ** 4)
     depth = np.maximum(depth, np.where(z < 6, 0.08, -bank(x, side) + 1.35))
@@ -190,7 +198,71 @@ def outcrop_collision(geometry):
     return facet(p, triangles[first])
 
 
-def generate():
+def silhouette():
+    """Standing figure for comparing contrast at three distances in the tour."""
+    parts = []
+
+    def loft(rows):
+        z, x, y, rx, ry = np.array(rows).T[:, :, None]
+        angle = np.arange(16) * np.pi / 8
+        vertices = np.stack(
+            (x + rx * np.cos(angle), y + ry * np.sin(angle), z + 0 * angle), -1
+        ).reshape(-1, 3)
+        a = np.arange(len(vertices) - 16)
+        b = a - a % 16 + (a + 1) % 16
+        sides = np.stack((a, b, b + 16, a, b + 16, a + 16), -1).reshape(-1, 3)
+        cap = np.array([(0, i, i + 1) for i in range(1, 15)])
+        faces = np.vstack((sides, cap[:, ::-1], cap + len(vertices) - 16))
+        parts.append(facet(vertices, faces, scale=1))
+
+    loft(
+        [
+            (0.81, 0, 0, 0.12, 0.16),
+            (0.95, 0, 0, 0.16, 0.20),
+            (1.1, 0, 0, 0.13, 0.17),
+            (1.32, -0.025, 0, 0.17, 0.23),
+            (1.48, -0.05, 0, 0.14, 0.25),
+            (1.56, -0.08, 0, 0.10, 0.11),
+        ]
+    )
+    loft(
+        [
+            (1.49, -0.09, 0, 0.085, 0.08),
+            (1.57, -0.14, 0, 0.10, 0.09),
+            (1.68, -0.145, 0, 0.125, 0.105),
+            (1.76, -0.13, 0, 0.10, 0.09),
+            (1.80, -0.12, 0, 0.045, 0.04),
+        ]
+    )
+    for side in (-1, 1):
+        step = 0.14 * side
+        loft(
+            [
+                (0, step - 0.055, 0.18 * side, 0.158, 0.074),
+                (0.08, step - 0.055, 0.18 * side, 0.16, 0.075),
+                (0.17, step, 0.18 * side, 0.075, 0.068),
+                (0.35, step, 0.165 * side, 0.095, 0.09),
+                (0.51, step * 0.55 - 0.06, 0.15 * side, 0.088, 0.084),
+                (0.83, step * 0.2, 0.112 * side, 0.13, 0.108),
+                (0.97, 0, 0.10 * side, 0.11, 0.095),
+            ]
+        )
+        loft(
+            [
+                (0.73, -0.22 + step, 0.30 * side, 0.046, 0.038),
+                (0.84, -0.20 + step, 0.31 * side, 0.065, 0.05),
+                (0.94, -0.17 + step, 0.32 * side, 0.048, 0.042),
+                (1.09, -0.075 + step, 0.32 * side, 0.076, 0.07),
+                (1.18, step * 0.8, 0.31 * side, 0.075, 0.07),
+                (1.40, -0.04, 0.255 * side, 0.10, 0.091),
+                (1.49, -0.05, 0.22 * side, 0.09, 0.075),
+                (1.52, -0.05, 0.21 * side, 0.05, 0.04),
+            ]
+        )
+    return join(parts)
+
+
+def generate(tour=False):
     WORK.mkdir(parents=True, exist_ok=True)
     models, instances = {}, []
     collision = []
@@ -210,6 +282,8 @@ def generate():
         instances.append((name, origin, yaw, scale))
 
     stone, sand = relief('shale'), relief('dust')
+    if tour:
+        save('figure', 'matte', silhouette())
     scan = outcrop()
     save('outcrop', 'outcrop', scan, outcrop_collision(scan))
     for start in range(0, 160, 16):

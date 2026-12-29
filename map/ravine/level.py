@@ -95,24 +95,18 @@ def make_map(template):
         fields = dict(ssi='cut_moon', ssi1='cut_moon') if kind == 'volume_sun' else {}
         add(kind, base=stock(kind), brushes=[box(lo, hi, mat)], **fields)
 
-    add(
-        'volume_worldfog',
-        brushes=[box((-192, -896, -32), (6592, 896, SKY_HEIGHT - 64), 'fog')],
-        fsi='cut_haze',
-        fsi_1='cut_haze',
-        fsi_2='cut_haze',
-        fsi_3='cut_haze',
-        fsi_4='cut_haze',
-        fogtime=0.25,
-        AUTO_PRIORITY=1,
-        DISABLE_FOG=0,
-        ENABLE_SUN_FOG=1,
-        LIGHTSTATE_1=1,
-        LIGHTSTATE_2=1,
-        BANK_1=1,
-        BANK_2=1,
-        spawnflags=14851,
-    )
+    fog_flags = 1 | 2 | 2048 | 4096 | 8192
+    for kind, material, preset, flags in (
+        ('volume_worldfog', 'fog', 'cut_haze', dict(DISABLE_FOG=0, ENABLE_SUN_FOG=0, spawnflags=fog_flags)),
+        ('volume_litfog', 'litfog_volume', 'cut_scatter',
+         dict(ENABLE_SUN=1, ENABLE_LIGHTS=0, ENABLE_PROBE_LOOKUP=1, spawnflags=fog_flags | 32 | 128)),
+    ):
+        add(
+            kind, brushes=[box((-192, -896, -32), (6592, 896, SKY_HEIGHT - 64), material)],
+            fsi=preset, fsi_1=preset, fsi_2=preset, fsi_3=preset, fsi_4=preset,
+            fogtime=0.25, AUTO_PRIORITY=1, LIGHTSTATE_1=1, LIGHTSTATE_2=1, BANK_1=1, BANK_2=1,
+            **flags,
+        )
     add('info_player_start', (320, 0, 40), angles='0 0 0')
     add(
         'script_struct',
@@ -150,8 +144,10 @@ def make_map(template):
         )
         add('script_struct', (x, y + s * 88, 160), base=riser, angles=f'0 {-s*90} 0')
 
-    for m in (12, 29, 46, 63, 84, 110, 135, 154):
-        add('reflection_probe', (m * UNITS, 0, 96), base=stock('reflection_probe'), radius=760)
+    for m in range(8, 160, 16):
+        add('reflection_probe', (m * UNITS, 0, 160), base=stock('reflection_probe'),
+            volumetric=1, size_min='400 352 192', size_max='400 352 640',
+            blend_mins='144 96 32', blend_maxs='144 96 240', grid_density=32)
     scene = json.loads((WORK / 'scene.json').read_text())
     offsets = json.loads((WORK / 'origins.json').read_text())
     for name, p, yaw, scale in scene['instances']:
@@ -178,6 +174,8 @@ def assemble(tools, review=None):
         if rel.endswith('.zone'):
             text = text.replace('xmodel,skybox_default_day', f'xmodel,{SKYBOX}')
             text += '\nfx,cut/flashlight\n'
+            if review == 'tour':
+                text += 'xmodel,cut_figure\n'
         if rel.endswith(('.gsc', '.csc')):
             anchor = 'zm_usermap::main();'
             if text.count(anchor) != 1:
