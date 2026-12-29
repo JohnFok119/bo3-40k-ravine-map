@@ -86,7 +86,16 @@ class RavineTests(unittest.TestCase):
                     self.assertLess(rim.max() * UNITS, SKY_HEIGHT - 64)
                     crown = p[p[:, 2] > 20, 1] * s
                     self.assertGreaterEqual(crown.min(), 1.35 - 1e-6)
-                    self.assertLess(np.median(crown), 6)
+                    self.assertGreater((p[-65:, 1] * s).min(), 8)
+
+    def test_open_sky_backlight(self):
+        source = (STAGE / MAP).read_text()
+        self.assertNotIn('"classname" "volume_litfog"', source)
+        self.assertNotIn('"classname" "light"', source)
+        self.assertIn('"ENABLE_SUN_FOG" "1"', source)
+        gdt = (STAGE / 'source_data/zm_cut.gdt').read_text()
+        self.assertIn('"sunfog" "1"', gdt)
+        self.assertIn('"skyboxmodel" "skybox_default_night"', gdt)
 
     def test_package(self):
         if not (WORK / 'zm_cut.zip').exists():

@@ -112,15 +112,17 @@ def convert():
     scene = json.loads((WORK / 'scene.json').read_text())
     gdt = list(surfaces())
     gdt.append(asset(
-        'haze', 'fog', type='fog', worldfog=1, basedist=154, halfdist=265,
-        baseheight=64, halfheight=150, skyhalfheightoffset=280, worldfogskysize=65000,
-        fogcolor='0.79 0.73 0.34 1', fogintensity=0.23, fogopacity=0.995,
-        sunfog=0, litfog=0, atmospherefog=0, probebakeworldfogdensityscaler=0.1,
+        'haze', 'fog', type='fog', worldfog=1, basedist=210, halfdist=310,
+        baseheight=64, halfheight=185, skyhalfheightoffset=145, worldfogskysize=65000,
+        fogcolor='0.79 0.73 0.34 1', fogintensity=0.049, fogopacity=0.995,
+        sunfog=1, sunfogcolor='0.93 0.86 0.43 1', sunfogopacity=0.99, sunfogintensity=0.40,
+        sunfoginner=0, sunfogouter=48, sunpitchoffset=0, sunyawoffset=0,
+        litfog=0, atmospherefog=0, probebakeworldfogdensityscaler=0.1,
     ))
     gdt.append(asset(
         'moon', 'ssi', type='ssi', skyboxmodel=SKYBOX, bounceCount=4,
-        colorSRGB='0.74 0.83 1 1', dynamicShadow=1, enablesun=1, ev=6, evcmp=0.5,
-        evmax=6.5, evmin=5.5, penumbra_inches=5, pitch=117, yaw=155, stops=-0.85,
+        colorSRGB='0.74 0.83 1 1', dynamicShadow=1, enablesun=1, ev=6, evcmp=-0.35,
+        evmax=6.5, evmin=5.5, penumbra_inches=5, pitch=164, yaw=0, stops=-2.2,
     ))
     origins = {}
     for name, material in scene['models'].items():

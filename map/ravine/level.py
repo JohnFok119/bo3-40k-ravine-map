@@ -84,7 +84,7 @@ def make_map(template):
     add(
         'worldspawn', base=stock('worldspawn'), brushes=geometry(),
         skyboxmodel=SKYBOX, ssi='cut_moon', wsi='default_night', fsi='cut_haze',
-        sky_intensity_factor0=1, sky_intensity_factor1=1,
+        sky_intensity_factor0=2.8, sky_intensity_factor1=2.8,
     )
     for kind, mat, lo, hi in [
         ('volume_sun', 'sun_volume', (-192, -896, -32), (6592, 896, SKY_HEIGHT - 64)),
@@ -106,7 +106,7 @@ def make_map(template):
         fogtime=0.25,
         AUTO_PRIORITY=1,
         DISABLE_FOG=0,
-        ENABLE_SUN_FOG=0,
+        ENABLE_SUN_FOG=1,
         LIGHTSTATE_1=1,
         LIGHTSTATE_2=1,
         BANK_1=1,
@@ -152,23 +152,6 @@ def make_map(template):
 
     for m in (12, 29, 46, 63, 84, 110, 135, 154):
         add('reflection_probe', (m * UNITS, 0, 96), base=stock('reflection_probe'), radius=760)
-        add(
-            'light',
-            (m * UNITS, -32, 480),
-            PRIMARY_TYPE='PRIMARY_SPOT',
-            angles='90 0 0',
-            _color='0.76 0.81 0.64',
-            radius=880,
-            stops=5 if m in (46, 84) else 1.5,
-            fov_outer=72,
-            bulbRadius=5,
-            lightingstate1=1,
-            ENABLE_FALLOFF=1,
-            falloffdistance=12,
-            client_server='ClientSide',
-            spawnflags=68,
-            **{'def': 'white_light'},
-        )
     scene = json.loads((WORK / 'scene.json').read_text())
     offsets = json.loads((WORK / 'origins.json').read_text())
     for name, p, yaw, scale in scene['instances']:

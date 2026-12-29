@@ -88,6 +88,7 @@ def wall(start, side, image):
     seam = noise(strike / 6.5, z / 68, side + 9)
     buttress = np.clip((abs(seam) - 0.06) * 5, 0, 1)
     crown = 5.1 - 2.4 * buttress + 1.45 * face + 1.1 * noise(x / 12, z / 50, side + 3)
+    crown += np.maximum(z - 12, 0) * (0.053 + 0.013 * noise(x / 18, z / 95, side))
     rise = np.clip((z - 5) / 11, 0, 1)
     depth = toe * (1 - rise) + (crown - bank(x, side)) * rise
     if side == 1:

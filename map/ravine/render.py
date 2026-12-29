@@ -95,13 +95,12 @@ scatter.inputs['Anisotropy'].default_value = 0.28
 tree.links.new(scatter.outputs[0], tree.nodes['Material Output'].inputs['Volume'])
 volume.data.materials.append(mist)
 volume.display_type = 'WIRE'
-for x in [12, 29, 46, 63, 84, 110, 135, 154]:
-    bpy.ops.object.light_add(type='AREA', location=(x, -0.8, 12))
-    lamp = bpy.context.object.data
-    lamp.shape = 'DISK'
-    lamp.size = 3
-    lamp.color = (0.76, 0.81, 0.64)
-    lamp.energy = 420 if x in (46, 84) else 105
+bpy.ops.object.light_add(type='SUN')
+moon = bpy.context.object
+moon.rotation_euler = Vector((-1, 0, -0.287)).to_track_quat('-Z', 'Y').to_euler()
+moon.data.angle = math.radians(8)
+moon.data.energy = 0.32
+moon.data.color = (0.91, 0.83, 0.54)
 
 bpy.ops.object.camera_add()
 cam = scene.camera = bpy.context.object

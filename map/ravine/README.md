@@ -6,7 +6,7 @@
 
 For a solo environment review, add `--review walk` to the build command to pause zombie spawns. Use `--review tour` for one camera pass before free movement. Omit the option for normal rounds. Once installed, launch through Steam with `+set fs_game usermaps +devmap zm_cut`.
 
-The Cut takes place on a very dark night. The `cut_moon` lighting profile and local pools of cool light pick out the floor and the edges of the cliffs. The `cut_haze` world fog stays yellow-green at eye height and thins overhead.
+Moonlight and directional haze backlight the open ravine. The path stays in deep shadow, with no local lamps or overhead spotlights. The `cut_haze` world fog stays yellow-green at eye height and thins overhead.
 
 ## Build and check
 

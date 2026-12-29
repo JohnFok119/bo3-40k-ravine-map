@@ -2,11 +2,11 @@
 
 A 160-metre desert ravine at night for Black Ops III Zombies. Fractured shale walls rise roughly 240 metres above the floor, leaving a narrow opening for moonlight. Four elevated shelves and five ground entrances feed a single lane through dense yellow-green fog.
 
-[Night walkthrough](review/The-Cut-Night.mp4) · [Earlier daylight pass](review/The-Cut.mp4) · [Clear cliff study](review/Cliff-study.mp4) · [Map notes and references](map/ravine/README.md) · [Interactive plan](map/ravine/plan.html)
+[Open ravine walkthrough](review/The-Cut-Backlight.mp4) · [First night pass](review/The-Cut-Night.mp4) · [Earlier daylight pass](review/The-Cut.mp4) · [Clear cliff study](review/Cliff-study.mp4) · [Map notes and references](map/ravine/README.md) · [Interactive plan](map/ravine/plan.html)
 
-![Moonlit ravine and low yellow-green fog in BO3](review/Night.jpg)
+![Distant backlight in the open ravine in BO3](review/Backlight.jpg)
 
-All three recordings follow the same route at player height. The night pass looks higher up the new walls. Download the MP4s to compare the opening overhead, the first two drop ledges and the narrow passage into the basin. The recordings are silent. Zombie spawns were paused for the survey. Enemy landing positions and eye visibility still need a combat pass.
+All four recordings follow the same route at player height. The night pass looks higher up the new walls. Download the MP4s to compare the opening overhead, the first two drop ledges and the narrow passage into the basin. The recordings are silent. Zombie spawns were paused for the survey. Enemy landing positions and eye visibility still need a combat pass.
 
 ## Run locally
 
