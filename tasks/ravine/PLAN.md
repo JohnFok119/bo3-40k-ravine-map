@@ -29,7 +29,7 @@ One chunk is one session. Tick it only when its **Done when** passes in the real
 - [ ] **Gate 2: Johnny plays it to the boss door**, once solo and once with a friend. Fix numbers here, not later.
 
 ## Phase 3: make it look like the film
-- [ ] **ravine-C8 Ravine look.** Proposed: start from Ricky's rock, fog and night light (`origin/feat/the-cut-ravine`, `map/ravine/`), which already run in the game. Rock walls, yellow-green fog, bright far end, wrecks, tank headlights in stage 3. Needs Gate 2.
+- [ ] **ravine-C8 Ravine look.** Proposed: start from Ricky's rock, fog and night light (`map/ravine/`), which already run in the game. Rock walls, yellow-green fog, bright far end, wrecks, tank headlights in stage 3. Needs Gate 2.
 - [ ] **ravine-C9 Lower areas look.** Pit wall, black arena floor, bookshelves and teal crystals, statues and round floor carving. Needs Gate 2.
 - [ ] **ravine-C10 Sound.** Wind, whispers, distant thuds, boss music. Stock or own sounds only. Needs C8, C9.
   - Done when (C8 to C10): stills side by side with `refs/`, Johnny says yes, frame rate still meets the limit.

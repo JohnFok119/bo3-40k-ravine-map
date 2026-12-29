@@ -17,7 +17,7 @@ Labels used below: **checked** = read in the installed Mod Tools on 2026-12-28. 
 | 6 | Library hall | dark arena cleared | boss door: every living player in the circle for 5 s | 1800 x 320, 1200 high |
 | 7 | Boss room | boss door, locks behind | boss dead: victory ending, match over (Johnny) | radius 1200 |
 
-The whole map is one straight line running east (Johnny, 2026-12-28: longer and more linear, as in Ricky's branch `feat/the-cut-ravine`). The ravine is 9600 long and 1150 wide on average. Its outline is Ricky's width table, 1.5 times as long and 2.5 times as wide as his map, because Johnny found 600 way too narrow. Nothing blocks the view down the ravine any more: fog has to hide the far end and keep the frame rate up (test, ravine-C8). Players may stay in the ravine past round 10.
+The whole map is one straight line running east (Johnny, 2026-12-28: longer and more linear, as in Ricky's map in `map/ravine/`). The ravine is 9600 long and 1150 wide on average. Its outline is Ricky's width table, 1.5 times as long and 2.5 times as wide as his map, because Johnny found 600 way too narrow. Nothing blocks the view down the ravine any more: fog has to hide the far end and keep the frame rate up (test, ravine-C8). Players may stay in the ravine past round 10.
 
 ## Rules
 
@@ -54,7 +54,7 @@ The whole map is one straight line running east (Johnny, 2026-12-28: longer and 
 | The flip | roll the view, fade to black, move players to the dark arena | view roll: test, C3; fallback is shake plus fade |
 | Glowing eyes | `self._eyeglow_fx_override` in `_zm.csc` | checked; look: test, C4 |
 | Glowing blood | death event callback plays a pool effect with a light, fades in 10 s, oldest removed past the cap | callback checked; cap starts at 8: test, C4 |
-| Flashlight | spot-light effect on each player's gun | no stock one found; Ricky built one that follows the player's aim (`origin/feat/the-cut-ravine`, `map/ravine/flashlight.*`): try it first, C4 |
+| Flashlight | spot-light effect on each player's gun | no stock one found; Ricky built one that follows the player's aim (`map/ravine/flashlight.*`): try it first, C4 |
 | Boss | the real demon, no stand-in; to discuss with Johnny when the map stands | open |
 
 - Shadows: the tools' `FX_Lights.pdf` warns that effect lights have shadows always live or off, and live ones use up the shadow budget fast. So blood pools never cast shadows; only the flashlight may.

@@ -68,7 +68,7 @@ def ring(x, y, radius, sides):
 
 
 # --- 1 to 3, the ravine ---------------------------------------------------------------------------------------------
-# One straight canyon running east, after Ricky's "The Cut" (branch feat/the-cut-ravine, map/ravine/terrain.py). PROFILE is
+# One straight canyon running east, after Ricky's "The Cut" (map/ravine/terrain.py). PROFILE is
 # his table: metres along the canyon, metres wide. The scale is ours: 1.5 times as long and 2.5 times as wide as his 40
 # units per metre, because Johnny found 600 wide far too narrow and Ricky's canyon is 320 to 640.
 ALONG, ACROSS = 60, 100  # units per metre of the table

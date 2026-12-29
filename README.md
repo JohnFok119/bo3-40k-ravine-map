@@ -10,6 +10,11 @@ A 160-metre desert ravine at night for Black Ops III Zombies. Fractured shale wa
 
 Double-tap **Use** to toggle the flashlight. The 360° recording shows two turns from the same position, first with the beam off and then with it on. Both turns pause facing back toward the entrance. The recordings are silent. Zombie spawns were paused for the survey. Enemy landing positions and eye visibility still need a combat pass.
 
+## Two maps in this repository
+
+- **The Cut** (`zm_cut`, in `map/ravine/`): the ravine with its rock, fog, night light and flashlight. This page describes it.
+- **The full map** (`zm_ravine`, in `mapgen/`, `usermap/` and `tools/`): ravine, pit, dark arena, library hall and boss room, still in flat colours. See the [design](tasks/ravine/ARCHITECTURE.md) and [build plan](tasks/ravine/PLAN.md). The plan is to bring the look of The Cut into it.
+
 ## Run locally
 
 Use Windows, Python 3.12, Black Ops III, and the Treyarch Mod Tools installed through Steam. From the repository root in PowerShell run
