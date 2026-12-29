@@ -4,10 +4,8 @@ import unittest
 import zipfile
 
 import numpy as np
-from PIL import Image
 
 from assets import MODELS, STAGE, xm
-from dust import CANOPY, LAYERS, WISP, emitters
 from level import MAP, SKY_HEIGHT, USERMAP, geometry
 from terrain import DROPS, ENTRIES, UNITS, WORK
 
@@ -92,13 +90,38 @@ class RavineTests(unittest.TestCase):
 
     def test_open_sky_backlight(self):
         source = (STAGE / MAP).read_text()
-        self.assertNotIn('"classname" "volume_litfog"', source)
         self.assertNotIn('"classname" "light"', source)
         self.assertIn('"ENABLE_SUN_FOG" "0"', source)
         self.assertNotIn('"ENABLE_SUN_FOG" "1"', source)
         gdt = (STAGE / 'source_data/zm_cut.gdt').read_text()
         self.assertIn('"skyboxmodel" "skybox_default_night"', gdt)
         self.assertIn('"enablesun" "1"', gdt)
+
+    def test_native_scattering(self):
+        source = (STAGE / MAP).read_text()
+        entities = re.split(r'// entity \d+', source)
+        for kind, preset, material in [('worldfog', 'cut_haze', 'fog'), ('litfog', 'cut_scatter', 'litfog_volume')]:
+            (volume,) = [entity for entity in entities if f'"classname" "volume_{kind}"' in entity]
+            fields = dict(re.findall(r'"(\w+)" "([^"]+)"', volume))
+            for suffix in ('', '_1', '_2', '_3', '_4'):
+                self.assertEqual(fields['fsi' + suffix], preset)
+            self.assertEqual(volume.count(f') {material} '), 6)
+            flags = int(fields['spawnflags'])
+            self.assertEqual(flags & (256 | 512), 0)
+            if kind == 'litfog':
+                self.assertEqual(flags & (32 | 64 | 128), 32)
+                self.assertEqual(fields['ENABLE_SUN'], '1')
+                self.assertEqual(fields['ENABLE_LIGHTS'], '0')
+        gdt = (STAGE / 'source_data/zm_cut.gdt').read_text()
+        scatter = gdt.split('"cut_scatter" ( "fog.gdf" )', 1)[1].split('}', 1)[0]
+        self.assertIn('"litfog" "1"', scatter)
+        self.assertIn('"sunfog" "0"', scatter)
+        self.assertIn('"basedist" "0"', scatter)
+        base = STAGE / USERMAP
+        client = (base / 'scripts/zm/zm_cut.csc').read_text()
+        zone = (base / 'zone_source/zm_cut.zone').read_text()
+        for item in ('cut/canopy', 'cut/wisp', 'cut_airborne'):
+            self.assertNotIn(item, zone + client + gdt)
 
     def test_surrounding_haze(self):
         gdt = (STAGE / 'source_data/zm_cut.gdt').read_text()
@@ -110,34 +133,6 @@ class RavineTests(unittest.TestCase):
         self.assertGreaterEqual(float(fog['fogintensity']), 0.05)
         self.assertLessEqual(float(fog['fogintensity']), 0.07)
         self.assertEqual(fog['sunfog'], '0')
-
-    def test_airborne_dust(self):
-        base = STAGE / USERMAP
-        client = (base / 'scripts/zm/zm_cut.csc').read_text()
-        zone = (base / 'zone_source/zm_cut.zone').read_text().splitlines()
-        for layer in LAYERS:
-            stations = [(x, y, z) for kind, x, y, z in emitters() if kind == layer]
-            fx = f'cut/{layer.name}'
-            self.assertIn(f'fx,{fx}', zone)
-            self.assertIn(f'#precache( "client_fx", "{fx}" );', client)
-            self.assertEqual(client.count(f'PlayFX( client, "{fx}",'), len(stations))
-            source = (base / f'fx/{fx}.efx').read_text()
-            self.assertIn('runRelToWorld', source)
-            self.assertIn('"cut_airborne"', source)
-            self.assertNotIn('dynamicLight', source)
-            self.assertGreater(layer.fall_speed, 0)
-            self.assertLess(layer.interval, layer.lifetime)
-            self.assertLess(max(np.diff([0, *sorted(x for x, _, _ in stations), 160])), 12)
-            for _, _, z in stations:
-                self.assertGreater(z - layer.fall_speed * (layer.lifetime + 900) / 1000, 2)
-        self.assertGreater(CANOPY.opacity, WISP.opacity)
-        self.assertGreater(WISP.fall_speed, CANOPY.fall_speed)
-        with Image.open(STAGE / 'texture_assets/cut/cut_airborne_c.tif') as im:
-            rgba = np.array(im)
-            alpha = rgba[:, :, 3]
-            self.assertFalse(alpha[[0, -1], :].any() or alpha[:, [0, -1]].any())
-            self.assertFalse(rgba[alpha == 0, :3].any())
-            self.assertGreater(alpha.max(), 128)
 
     def test_player_flashlight(self):
         base = STAGE / USERMAP

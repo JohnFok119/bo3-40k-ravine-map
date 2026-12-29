@@ -2,11 +2,11 @@
 
 A 160-metre desert ravine at night for Black Ops III Zombies. Fractured shale walls rise roughly 240 metres above the floor, leaving a narrow opening for moonlight. Four elevated shelves and five ground entrances feed a single lane that disappears into yellow-green haze.
 
-[Watch the overhead dust pass](review/The-Cut-Dust.mp4) · [Map notes and references](map/ravine/README.md) · [Interactive plan](map/ravine/plan.html)
+[Watch the native volumetric lighting pass](review/The-Cut-Volumetric.mp4) · [Map notes and references](map/ravine/README.md) · [Interactive plan](map/ravine/plan.html)
 
-![Dust drifting between the cliffs with the flashlight off](review/Dust.jpg)
+![Looking down the ravine with volumetric moonlight and the flashlight off](review/Volumetric.jpg)
 
-The BO3 recording shows a walk down the lane, two full turns with the flashlight off and on, then a look up at the drifting dust. Double-tap **Use** to toggle the flashlight. The tour runs with zombie spawns paused and returns control at the entrance. Enemy landing positions and eye visibility still need a combat pass.
+The map uses BO3's native volumetric lighting for directional moonlight. Double-tap **Use** to toggle the flashlight. The tour runs with zombie spawns paused and returns control at the entrance. Enemy landing positions and eye visibility still need a combat pass.
 
 ## Earlier passes
 

@@ -5,7 +5,6 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageOps
 
-from dust import dust_mask
 from terrain import HERE, MATERIALS, SCANS, UNITS, WORK
 
 sys.path.insert(0, str(HERE.parents[1] / '.build'))
@@ -107,28 +106,11 @@ def surfaces():
         )
 
 
-def airborne_texture():
-    alpha = dust_mask()
-    emission = alpha.point(lambda value: 255 * (value / 255) ** (1 / 2.2))
-    Image.merge('RGBA', (emission, emission, emission, alpha)).save(IMAGES / 'cut_airborne_c.tif')
-
-
 def convert():
     for folder in (MODELS, IMAGES, STAGE / 'source_data'):
         folder.mkdir(parents=True, exist_ok=True)
     scene = json.loads((WORK / 'scene.json').read_text())
     gdt = list(surfaces())
-    airborne_texture()
-    gdt.append(asset(
-        'airborne_c', 'image', baseImage=r'texture_assets\cut\cut_airborne_c.tif',
-        semantic='effectMap', imageType='Texture', type='image', coreSemantic='sRGB3chAlpha',
-        compressionMethod='compressed high color', colorSRGB=0, streamable=0, clampU=1, clampV=1,
-    ))
-    gdt.append(asset(
-        'airborne', 'material', template='material.template', materialCategory='Effect',
-        materialType='effect_lit_emissive_blend', surfaceType='<none>', scaleRGB=0.5,
-        colorMap='cut_airborne_c', alphaRevealMap='$white_reveal',
-    ))
     gdt.append(asset(
         'haze', 'fog', type='fog', worldfog=1, basedist=0, halfdist=680,
         baseheight=64, halfheight=185, skyhalfheightoffset=145, worldfogskysize=65000,
@@ -136,9 +118,18 @@ def convert():
         sunfog=0, litfog=0, atmospherefog=0, probebakeworldfogdensityscaler=0.1,
     ))
     gdt.append(asset(
+        'scatter', 'fog', type='fog', litfog=1, worldfog=0, sunfog=0, atmospherefog=0,
+        basedist=0, halfdist=1400, baseheight=0, halfheight=900,
+        densityscaler=0.7, albedo=1, distribution=0.32, extcolor='0 0 0 1',
+        fogcolor='0.85 0.78 0.45 1', fogintensity=1, fogopacity=1,
+        suncoloroverridenenabled=1, suncoloroverride='1 0.89 0.48 1',
+        sunintensityscale=5.45, maxlitsunfogdistance=2400, maxlitomnispotfogdistance=1500,
+        probecontributionscaler=0, probebakelitfogdensityscaler=0,
+    ))
+    gdt.append(asset(
         'moon', 'ssi', type='ssi', skyboxmodel=SKYBOX, bounceCount=4,
         colorSRGB='0.87 0.84 0.73 1', dynamicShadow=1, enablesun=1, ev=6, evcmp=-0.35,
-        evmax=6.5, evmin=5.5, penumbra_inches=12, pitch=164, yaw=0, stops=-4.2,
+        evmax=6.5, evmin=5.5, penumbra_inches=12, pitch=143, yaw=4.35, stops=-3.5,
     ))
     origins = {}
     for name, material in scene['models'].items():

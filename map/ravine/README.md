@@ -6,7 +6,7 @@
 
 For a solo environment review, add `--review walk` to the build command to pause zombie spawns. Use `--review tour` for one camera pass before free movement. Omit the option for normal rounds. Once installed, launch through Steam with `+set fs_game usermaps +devmap zm_cut`.
 
-Yellow-green world fog surrounds the player and reaches half density at 17 m. The night sky and directional moonlight provide the backlight. Overlapping particles along the route give the dust overhead a soft glow. Smaller wisps drift down the walls. Both layers use fixed world positions and fade before reaching the floor. With the flashlight off, check the cliff silhouettes for hard edges in the dust and watch for a circular glow as the player turns.
+Yellow-green world fog surrounds the player and reaches half density at 17 m. A separate `volume_litfog` uses `cut_scatter` for native volumetric moonlight. It covers the whole lane and excludes local lights. Enable Volumetric Lighting in BO3 to evaluate this pass. Look for separation between overlapping cliff edges, a dark foreground and a continuous fade into the distance in both directions.
 
 Double-tap **Use** within 400 ms to toggle the flashlight. It starts off at spawn and follows the local player's aim. A single press or hold still works for interactions. The tour stops at the 32 m mark and makes two full turns, first with the light off and then with it on. Each turn pauses facing the entrance. The camera then looks up with the light off, advances to 52.5 m and returns control at the entrance.
 
