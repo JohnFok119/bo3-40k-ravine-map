@@ -1,0 +1,12 @@
+refs/
+.lavish/
+.playwright-mcp/
+
+# Made by the tools
+.venv/
+__pycache__/
+*.py[cod]
+out/
+
+# Secrets
+.env
