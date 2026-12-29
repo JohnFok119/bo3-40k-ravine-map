@@ -13,6 +13,7 @@ sound,zm_ravine
 
 scriptparsetree,scripts/zm/zm_ravine.gsc
 scriptparsetree,scripts/zm/zm_ravine.csc
+scriptparsetree,scripts/zm/zm_giant_cleanup_mgr.gsc
 scriptparsetree,scripts/zm/ravine/dev.gsc
 scriptparsetree,scripts/zm/ravine/drop.gsc
 scriptparsetree,scripts/zm/ravine/arena.gsc
