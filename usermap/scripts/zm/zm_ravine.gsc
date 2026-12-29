@@ -39,6 +39,7 @@
 #using scripts\zm\ravine\arena;
 #using scripts\zm\ravine\dev;
 #using scripts\zm\ravine\drop;
+#using scripts\zm\ravine\spawns;
 
 function main()
 {
@@ -55,6 +56,7 @@ function main()
 	// Zombies below this height count as fallen out of the world and are killed. The stock -1000 is above our arena.
 	level.zombie_vars[ "below_world_check" ] = -3000;
 
+	ravine_spawns::main();
 	level thread ravine_drop::main();
 	level thread ravine_arena::main();
 	level thread ravine_dev::main();

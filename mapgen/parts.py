@@ -37,6 +37,15 @@ COLOURS = {
 # is to be run on needs such a paint; every other paint has no surface type.
 SURFACES = {'grip': 'rock'}
 
+# Real materials: the Mod Tools' own, copied under our name with our tint. Name: (file in texture_assets, material, tint,
+# size of one tile in units). The copy has no surface type, so nobody can wall-run on it; SURFACES may give it one.
+STONES = {
+    'earth': ('t7_dirt.gdt', 't7_dirt_rocky_01', (.62, .50, .34), 256),
+    'slab': ('t7_concrete.gdt', 't7_concrete_bare_dark_01_wet', (.55, .58, .66), 256),
+    'ruin': ('t7_concrete.gdt', 't7_concrete_bare_weathered_01', (.50, .50, .58), 256),
+    'pillar': ('t7_concrete.gdt', 't7_concrete_wall_weathered_01_wet', (.62, .64, .74), 256),
+}
+
 
 @dataclass(frozen=True)
 class Cell:
@@ -89,6 +98,14 @@ class Light:
     radius: float = 1400
     stops: float = 18     # brightness, each step doubles it
     colour: tuple = (1, .95, .85)
+
+
+@dataclass(frozen=True)
+class Thing:
+    """Something the game's scripts work with: its keys as in Radiant (a place under 'origin' as (x, y, z)) and the solids it is
+    made of, if any. The area of each solid is its paint, or the name of a stock material such as 'trigger' or 'clip'."""
+    keys: dict
+    solids: tuple = ()    # of Rock
 
 
 @dataclass(frozen=True)

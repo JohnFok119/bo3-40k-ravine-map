@@ -193,11 +193,13 @@ class Writer:
         self.lines += [f'// entity {self.count}', '{', f'guid "{self.guid(self.count)}"']
         self.lines += [f'"{k}" "{v}"' for k, v in keys.items()]
         for i, brush in enumerate(brushes):
-            name = material or (brush.paint if brush.paint in ('sky', 'clip_player') else f'{L.NAME}_{brush.paint}')
+            ours = brush.paint in L.COLOURS or brush.paint in L.STONES
+            name = material or (f'{L.NAME}_{brush.paint}' if ours else brush.paint)
+            tile = L.STONES[brush.paint][3] if brush.paint in L.STONES else 128
             self.lines += [f'// brush {i}', '{', f' guid "{self.guid((self.count, i))}"']
             for face in brush.planes():
                 points = ' '.join('( '+' '.join(map(number, p))+' )' for p in face)
-                self.lines.append(f' {points} {name} 128 128 0 0 0 0 lightmap_gray 16384 16384 0 0 0 0')
+                self.lines.append(f' {points} {name} {tile} {tile} 0 0 0 0 lightmap_gray 16384 16384 0 0 0 0')
             self.lines.append('}')
         self.lines.append('}')
         self.count += 1
@@ -289,6 +291,9 @@ def build():
                     'client_server': 'ClientSide', 'def_tile': '1 1', 'excludeDedicated': 'Off', 'shadowUpdate': 'Never',
                     'shadowmapScale': 1, 'volumetricSampleCount': 8, 'animmode': 'loop', 'animscale': 1, 'spawnflags': 66,
                     **{f'lightingstate{i}': 1 for i in range(1, 5)}})
+    for thing in L.THINGS:
+        keys = {k: place(v) if k == 'origin' else v for k, v in thing.keys.items()}
+        out.entity(keys, [Brush(s.outline, s.low, s.high, s.area) for s in thing.solids])
     views = [(v.name, v.eye, look(v.eye, v.target)) for v in L.VIEWS]+([('top', top, '89.9 90 0')] if top else [])
     for i, (name, eye, angles) in enumerate(views):
         out.entity({'classname': 'script_struct', 'targetname': 'ravine_view', 'script_int': i, 'script_noteworthy': name,

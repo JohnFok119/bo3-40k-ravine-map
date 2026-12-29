@@ -40,10 +40,27 @@ def paints(source):
     return '{\n'+''.join(f'\t"{NAME}_{paint}" ( "material.gdf" )\n\t{{{body(paint, rgb)}}}\n' for paint, rgb in layout.COLOURS.items())+'}\n'
 
 
+def stones():
+    """Our copies of stock materials: only the tint and the surface type differ."""
+    out = ''
+    for name, (file, material, tint, _) in layout.STONES.items():
+        source = (TOOLS/'texture_assets'/file).read_text(encoding='latin-1')
+        entry = re.search(rf'"{material}" \( "material\.gdf" \)\s*\{{([^{{}}]*)\}}', source)
+        if not entry:
+            raise ValueError(f'No material {material} in {file}')
+        body = entry[1]
+        for key, value in (('colorTint', ' '.join(map(str, tint))+' 1'), ('surfaceType', layout.SURFACES.get(name, '<none>'))):
+            body, n = re.subn(rf'"{key}" "[^"]*"', f'"{key}" "{value}"', body)
+            if n != 1:
+                raise ValueError(f'{material} has {n} times {key}')
+        out += f'\t"{NAME}_{name}" ( "material.gdf" )\n\t{{{body}}}\n'
+    return out
+
+
 def files():
     """Everything that goes into the Mod Tools folder, by its path there."""
     data = {f'map_source/zm/{NAME}.map': build_map.build().replace('\n', '\r\n').encode('ascii'),
-            f'source_data/{NAME}.gdt': paints((TOOLS/'texture_assets/code.gdt').read_text(encoding='latin-1')).encode('latin-1')}
+            f'source_data/{NAME}.gdt': (paints((TOOLS/'texture_assets/code.gdt').read_text(encoding='latin-1'))[:-2]+stones()+'}\n').encode('latin-1')}
     for path in (ROOT/'usermap').rglob('*'):
         if path.is_file():
             data[f'usermaps/{NAME}/{path.relative_to(ROOT/"usermap").as_posix()}'] = path.read_bytes()
