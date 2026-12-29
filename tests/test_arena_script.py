@@ -122,6 +122,11 @@ class ArenaEffects(unittest.TestCase):
             self.assertIn('PRIMARY_NOSHADOWMAP 1', self.effect(name))
             self.assertNotIn('PRIMARY_NOSHADOWMAP 0', self.effect(name))
 
+    def test_nothing_is_drawn_as_a_line(self):
+        # A line is drawn along the way it moves. Ours stand still, so as lines the zombies' eyes could not be seen at all.
+        for path in (FX/'ravine').glob('*.efx'):
+            self.assertIsNone(re.search(r'(?m)^\tline\s*$', path.read_text(encoding='latin-1')), path.name)
+
     def test_brackets_close(self):
         for path in (FX/'ravine').glob('*.efx'):
             text = path.read_text(encoding='latin-1')

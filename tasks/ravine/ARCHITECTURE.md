@@ -84,6 +84,15 @@ Studied on 2026-12-29 (ravine-F1). Clips: **P** = `FoCW8lxTPBU` (pit and dark ar
 - **Ours:** the round outer wall (radius 1200), needed to keep players in; kept dark. The stairs down from the hall.
 - **We build:** B1 to B8 from plain solids. The statue is a rough stand-in of blocks and slopes with the film's outline. No symbols from the film or the game.
 
+### Ours next to the film (2026-12-29, ravine-C9a)
+
+| Area | Close to the film | Still different |
+|---|---|---|
+| Drop | stacked plates at the edge, brown earth walls that get darker, light only from above | no yellow haze in the mouth; the sky at the top is plain white until R1; marked strips and ledges are ours |
+| Arena | cracked dark slabs, nearly black, orange for a moment from fire, teal from blood | our ruins and roof can just be made out, the film shows nothing at all; the floor has less wet shine; the blood is a round glow, not ragged splashes |
+| Hall | pillar and bookcase bays, a table with a crystal in each, tall toothed door, violet from above | about twice as bright; crystals are flat teal, the film's are nearly white with a soft glow; no slanting shafts of light and no haze; tables hold blocks, not books; pillars have no carving |
+| Boss room | rings on the floor, winged statue with the slanted sword, square pillars with figures, two crystals on each side | walls can be seen, in the film they are lost in haze; statue and figures are blocks and slopes; the lower swirl plate is plain rings |
+
 ## Rules
 
 **Level flags, in order:** `barrier_a`, `barrier_b`, `pit_open`, `descent_done`, `dark_cleared`, `boss_started`, `boss_dead`. One script owns each flag. Nothing goes back to an earlier state.
@@ -93,7 +102,8 @@ Studied on 2026-12-29 (ravine-F1). Clips: **P** = `FoCW8lxTPBU` (pit and dark ar
 - Two or more connected: back to the top and downed.
 - Why solo differs: without Quick Revive, `_zm.gsc` ends a solo match on a down (checked, `solo_death`).
 - A downed player can crawl over the edge and drop to the bottom ledge, where the others revive them (Johnny). `player_damage_override` in `_zm.gsc` returns 0 damage in last stand, falls included (checked). So the fall trigger sends a standing player back up and sets a downed player on the bottom ledge.
-- The downed spot at the top is close to the edge, with no lip to crawl over, so the crawl fits inside the bleed-out time (test, ravine-C3).
+- The downed spot at the top is close to the edge, with no lip to crawl over, so the crawl fits inside the bleed-out time (tested: 4 to 6 seconds of 45).
+- The game itself stops a crawling player before an edge, so `drop.gsc` rolls a downed player over it who keeps pushing forward within 45 units for half a second.
 - The arena entrance waits for every living player, downed ones included.
 
 **Zombie spawning** (first version agreed with Johnny on 2026-12-29, he judges it by playing)
@@ -115,14 +125,14 @@ Studied on 2026-12-29 (ravine-F1). Clips: **P** = `FoCW8lxTPBU` (pit and dark ar
 
 | Part | Approach | State |
 |---|---|---|
-| Wall-run | `player AllowWallRun(true)` inside the pit volume, false outside | function checked; feel in zombies: test, C2b |
-| Jump gravity | normal first; `player SetPlayerGravity(n)` only if wall-running feels bad | functions checked; test, C2b |
-| Falls | script remembers the last ledge each player touched | test, C3 |
-| Soul boxes | death event callback, distance to the box, a counter per box | test, C4 |
-| Zombies rising towards the box | clearings and paths are a small route map in the layout file; script finds the next clearing on the way and prefers risers there | test, C4 |
-| Glowing eyes | `self._eyeglow_fx_override` in `_zm.csc` | checked; look: test, C4 |
-| Glowing blood | death event callback plays a pool effect with a light, fades in 10 s, oldest removed past the cap | callback checked; cap starts at 8 on top of the 4 box lights: test, C4 |
-| Flashlight | spot-light effect on each player's gun | no stock one found; Ricky built one that follows the player's aim (`map/ravine/flashlight.*`): use it in the ravine and hall, forced off in the arena, C4 |
+| Wall-run | `player AllowWallRun(true)` inside the pit volume, false outside | works (filmed run, C3) |
+| Jump gravity | normal first; `player SetPlayerGravity(n)` only if wall-running feels bad | not needed so far; Johnny judges the feel |
+| Falls | script remembers the last ledge each player touched | works (`tools/fall_test.py`) |
+| Soul boxes | death event callback, distance to the box, a counter per box | works (`tools/arena_test.py`) |
+| Zombies rising towards the box | clearings and paths are a small route map in the layout file; script finds the next clearing on the way and prefers risers there | works |
+| Glowing eyes | `self._eyeglow_fx_override` in `_zm.csc` | works; the stock orange eyes are off in the arena |
+| Glowing blood | death event callback plays a pool effect with a light, fades in 10 s, oldest removed past the cap | works; cap 8 on top of the 4 box lights |
+| Flashlight | spot-light effect on each player's gun | no stock one found; Ricky built one that follows the player's aim (`map/ravine/flashlight.*`): used in the ravine and hall, forced off in the arena |
 | Boss | the real demon, no stand-in; to discuss with Johnny when the map stands | open |
 
 - Shadows: the tools' `FX_Lights.pdf` warns that effect lights have shadows always live or off, and live ones use up the shadow budget fast. So blood pools never cast shadows; only the flashlight may.
@@ -155,6 +165,9 @@ Build commands. Program names and most flags checked in `modlauncher.exe`; full 
 2. `radiant_modtools.exe -ledSilent +medium +localprobes +forceclean +recompute <map>`
 3. `linker_modtools.exe -language english -modsource zm_ravine`
 
+- Zombies can only walk where the walkable floor grows from a seed: a `node_pathnode` or player start within 14 units of the floor. An area without one gets no walkable floor at all, so `build_map.py` puts nodes in every area.
+- Darkness: each closed room has a `volume_exposure` with a fixed brightness, so the eye does not adapt and turn black into grey. The numbers are `DEEP_LIGHT` and `HALL_EV` in `mapgen/parts.py`, higher is darker.
+- Client fields are registered in a script's `REGISTER_SYSTEM` start function; later is an error when the map loads.
 - Start from the Mod Tools' own template `rex\templates\ZM Mod Level`.
 - `tools/play.py` starts from `bo3-zerk-foam-mod\tools\game.py`, which already launches, films and closes the game.
 - Developer jump: hold Use and tap Melee to go to the next area. The game ignores made-up settings on its command line (checked), so tests are started with key presses too. It is off in the build other people play.

@@ -225,8 +225,7 @@ function downed_in_drop()
 		self roll_over_edge();
 		return;
 	}
-	// The second half also covers the way into the arena, west of the ledge and level with it.
-	if ( Abs( self.origin[ 2 ] - bottom.origin[ 2 ] ) < LEDGE_REACH && self.origin[ 0 ] <= bottom.origin[ 0 ] + bottom.radius + 16 )
+	if ( self at_bottom() )
 	{
 		self.ravine_ledge = last;
 		return;
@@ -261,8 +260,19 @@ function roll_over_edge()
 	self SetVelocity( ( 140, 0, 120 ) );
 }
 
+// The last ledge, and the way into the arena west of it and level with it: a fast last run ends against the closed entrance.
+function at_bottom()
+{
+	bottom = level.ravine_ledges[ level.ravine_ledges.size - 1 ];
+	return Abs( self.origin[ 2 ] - bottom.origin[ 2 ] ) < LEDGE_REACH && self.origin[ 0 ] <= bottom.origin[ 0 ] + bottom.radius + 16;
+}
+
 function ledge_here()
 {
+	if ( self at_bottom() )
+	{
+		return level.ravine_ledges.size - 1;
+	}
 	foreach ( i, ledge in level.ravine_ledges )
 	{
 		if ( Abs( self.origin[ 0 ] - ledge.origin[ 0 ] ) <= ledge.radius + 16 && Abs( self.origin[ 2 ] - ledge.origin[ 2 ] ) < LEDGE_REACH )

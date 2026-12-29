@@ -291,14 +291,14 @@ iwfx 3
 	spotLightStartRadius 36;
 	spotLightEndRadius 196;
 	alphaDissolve 1;
-	zFeather 1;
+	zFeather 0;
 	falloffBeginAngle 65;
 	falloffEndAngle 85;
 	billboardPivot 0 0;
 	levelOfDetail 0;
-	line
+	billboardSprite
 	{
-		"gfx_light_orb_hot_em_i512"
+		"gfx_light_incandescent_hot_em_i2048"
 	};
 }
 {
@@ -572,12 +572,12 @@ iwfx 3
 	spotLightStartRadius 36;
 	spotLightEndRadius 196;
 	alphaDissolve 1;
-	zFeather 1;
+	zFeather 0;
 	falloffBeginAngle 65;
 	falloffEndAngle 85;
 	billboardPivot 0 0;
 	levelOfDetail 0;
-	line
+	billboardSprite
 	{
 		"gfx_light_orb_hot_em_i512"
 	};
@@ -853,14 +853,14 @@ iwfx 3
 	spotLightStartRadius 36;
 	spotLightEndRadius 196;
 	alphaDissolve 1;
-	zFeather 1;
+	zFeather 0;
 	falloffBeginAngle 65;
 	falloffEndAngle 85;
 	billboardPivot 0 0;
 	levelOfDetail 0;
-	line
+	billboardSprite
 	{
-		"gfx_light_orb_hot_em_i512"
+		"gfx_light_incandescent_hot_em_i2048"
 	};
 }
 {
@@ -1134,12 +1134,12 @@ iwfx 3
 	spotLightStartRadius 36;
 	spotLightEndRadius 196;
 	alphaDissolve 1;
-	zFeather 1;
+	zFeather 0;
 	falloffBeginAngle 65;
 	falloffEndAngle 85;
 	billboardPivot 0 0;
 	levelOfDetail 0;
-	line
+	billboardSprite
 	{
 		"gfx_light_orb_hot_em_i512"
 	};

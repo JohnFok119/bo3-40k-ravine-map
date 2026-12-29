@@ -927,7 +927,7 @@ iwfx 3
 	falloffEndAngle 85;
 	billboardPivot 0 0;
 	levelOfDetail 0;
-	line
+	billboardSprite
 	{
 		"gfx_light_orb_hot_em_i512"
 	};
