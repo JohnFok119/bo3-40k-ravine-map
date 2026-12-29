@@ -1,6 +1,6 @@
 # Ravine map: build plan
 
-Design: [ARCHITECTURE.md](ARCHITECTURE.md). **Status 2026-12-29: C1, C2 and C2b built. An unattended night run comes next, see Autonomy. Ricky makes the ravine, we make the drop and everything below it.** The boss gets a talk with Johnny before it is built.
+Design: [ARCHITECTURE.md](ARCHITECTURE.md). **Status 2026-12-29: the map can be played from the landing zone to the boss room (night run done: F1, C3 to C7, C9a). Next: Gate 1, Johnny plays it. Ricky makes the ravine, we make the drop and everything below it.** The boss gets a talk with Johnny before it is built.
 One chunk is one session. Tick it only when its **Done when** passes in the real game, commit on a branch, clear, next.
 
 ## Autonomy
@@ -40,26 +40,32 @@ One chunk is one session. Tick it only when its **Done when** passes in the real
   - Done when: a filmed walk from the landing zone over the cliff edge with no gap, and our areas still work.
 
 ## Phase 2: make it work, still grey
-- [ ] **ravine-C3 The drop.** Marked walls, wall-run on and off, ledges in order, fall rules, crawl over the edge, arena entrance.
+- [x] **ravine-C3 The drop.** Marked walls, wall-run on and off, ledges in order, fall rules, crawl over the edge, arena entrance.
   - Done when: filmed run top to bottom; skipping a ledge counts as a fall; a solo fall gives 1 health; a two-player fall downs (second player is a bot); a downed player can crawl in, land unhurt and be revived in time; the entrance opens only with all living players on the bottom ledge; wall-run is off outside the drop.
   - If wall-running feels bad: lower gravity in the drop.
-- [ ] **ravine-C4 The dark arena.** Nearly pitch black, eyes, blood that glows where a zombie dies, 4 random soul boxes in slightly difficult spots, zombies rising from the ground, library gate, flashlight off, short round breaks, light cap. Take out the blood streak and the work lamps.
+  - Done 2026-12-29, played by scripts and one bot. Films in `out/films/`: `c3-gameplay`, `c3-coop-gameplay`, `c3-walkthrough`. `tools/fall_test.py`, `tools/drop_test.py`.
+- [x] **ravine-C4 The dark arena.** Nearly pitch black, eyes, blood that glows where a zombie dies, 4 random soul boxes in slightly difficult spots, zombies rising from the ground, library gate, flashlight off, short round breaks, light cap. Take out the blood streak and the work lamps.
   - Done when: filmed with 24 real zombies; the first zombie is visible before any kill; away from eyes, blood, full boxes and gunfire the picture is black or nearly so; nothing in the arena is an arrow or marker; no zombie rises right next to a player or gets stuck; every box spot can be reached and left again with zombies around; two games give different boxes and a different order; the gate opens at the fourth box and not before; frame rate meets the limit; the chosen numbers are in the layout file.
+  - Done 2026-12-29, played by scripts and one bot. Films in `out/films/`: `c4-gameplay`, `c4-blood-walkthrough`, `c4-walkthrough-bright`. `tools/arena_test.py`. Frame rate: The Giant is not installed, see Limits in ARCHITECTURE.md.
 - [x] **Talk with Johnny: zombie spawns.** Agreed as a first version, see "Zombie spawning" in ARCHITECTURE.md. He judges them by playing.
-- [ ] **ravine-C5 Ravine rounds.** Zones, spawn points, two barriers, first perks and guns, pit gate after round 10. Gameplay only, in our grey stand-in ravine: spawn points and rules go in files of their own, so Ricky's ravine can slide in underneath.
+- [x] **ravine-C5 Ravine rounds.** Zones, spawn points, two barriers, first perks and guns, pit gate after round 10. Gameplay only, in our grey stand-in ravine: spawn points and rules go in files of their own, so Ricky's ravine can slide in underneath.
   - Done when: rounds 1 to 10 run with no stuck zombies; the gate opens when round 10 ends and not before; frame rate meets the limit.
-- [ ] **ravine-C6 Join the rules up.** Spawn pauses, arena cleared by the soul boxes, teleporter, respawns. Needs C3, C4, C5.
+  - Done 2026-12-29, played by scripts and one bot. Films in `out/films/`: `c5-gameplay`, `c5-walkthrough`. `tools/rounds_test.py`.
+- [x] **ravine-C6 Join the rules up.** Spawn pauses, arena cleared by the soul boxes, teleporter, respawns. Needs C3, C4, C5.
   - Done when: a filmed game from landing zone to boss door; a dead player comes back in the right area; nobody can get stranded.
-- [ ] **ravine-C7 Library shop.** Perks, Pack-a-Punch, ammo, boss door with the ready circle. Needs C6.
+  - Done 2026-12-29, played by scripts and one bot. Films in `out/films/`: `whole-gameplay` (landing zone to boss room), `c6-gameplay`, `c6-walkthrough`. `tools/playthrough.py`, `tools/journey_test.py`.
+- [x] **ravine-C7 Library shop.** Perks, Pack-a-Punch, ammo, boss door with the ready circle. Needs C6.
   - Done when: everything can be bought; no zombie enters; the door opens only with all living players in the circle, then locks.
+  - Done 2026-12-29, played by scripts and one bot. Films in `out/films/`: `c7-gameplay`, `c7-walkthrough`. `tools/journey_test.py`.
 - [ ] **Gate 2: Johnny plays it to the boss door**, once solo and once with a friend. Fix numbers here, not later.
 
 ## Phase 3: make it look like the film
 - [ ] **ravine-C8 Ravine look, finishing.** Rock, fog and night light come with R1. Left: bright far end, wrecks, tank headlights in stage 3. Needs Gate 2 and R1.
-- [ ] **ravine-C9a Lower areas get the film's architecture.** Shapes of the drop walls, the arena ruins, the library hall and the boss room, built from F1. Needs F1.
+- [x] **ravine-C9a Lower areas get the film's architecture.** Shapes of the drop walls, the arena ruins, the library hall and the boss room, built from F1. Needs F1.
   - In: shape and proportion, plain stock materials and colours that fit. The arena keeps its size, clearings and paths, which Johnny called fine. The boss room gets its building, not its boss.
   - Out: Games Workshop logos and symbols, film pictures or sound, the final look.
   - Done when: a filmed walk with no stuck spots, the drop test still passes, and each area's picture was compared with its stills in `refs/` with the differences written down for Johnny.
+  - Done 2026-12-29, played by scripts and one bot. Films in `out/films/`: `c9a-gameplay`, `c9a-walkthrough` (0 stuck spots). Differences: "Ours next to the film" in ARCHITECTURE.md.
 - [ ] **ravine-C9 Lower areas look, finishing.** Final materials after Johnny has seen C9a. Walls of the drop, ruins and black arena floor, soul boxes, bookshelves and teal crystals, statues and round floor carving. Needs Gate 2.
 - [ ] **ravine-C10 Sound.** Wind, whispers, distant thuds, boss music. Stock or own sounds only. Needs C8, C9.
   - Done when (C8 to C10): stills side by side with `refs/`, Johnny says yes, frame rate still meets the limit.

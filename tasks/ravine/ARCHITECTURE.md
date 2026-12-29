@@ -119,6 +119,8 @@ Studied on 2026-12-29 (ravine-F1). Clips: **P** = `FoCW8lxTPBU` (pit and dark ar
 - No power switch: perks are on from the start.
 - Teleporter: two way between dark arena exit and landing zone once `dark_cleared`.
 
+**Setting players down:** the stock game downs two standing players whose middles are within 18 units. Every script that moves players uses `apart.gsc`, which gives each a corner of their own.
+
 **Respawn:** players who died come back at round start in the furthest area the living group has reached, never behind a one-way step.
 
 ## How each special part works
@@ -152,7 +154,7 @@ mapgen/layout.py      puts the area files together
 mapgen/build_map.py   layout -> map_source/zm/zm_ravine.map
 prefabs/              hand-made parts from Radiant
 usermap/              scripts/zm/zm_ravine.gsc + .csc, zone file, sound list
-  scripts/zm/ravine/  rounds, spawns, drop, arena, flashlight, hall, journey (respawn, teleporter): one file per job
+  scripts/zm/ravine/  rounds, spawns, drop, arena, flashlight, hall, journey (respawn, teleporter), apart (sets players down): one file per job
 tools/build.py        generate, copy into the Mod Tools, compile, light, link
 tools/play.py         launch, walk the map, take pictures, film, read the error log
 tools/playthrough.py  plays the whole map by itself, zombies and shopping included, and films it
