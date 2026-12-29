@@ -17,6 +17,7 @@ scriptparsetree,scripts/zm/ravine/dev.gsc
 scriptparsetree,scripts/zm/ravine/drop.gsc
 scriptparsetree,scripts/zm/ravine/arena.gsc
 scriptparsetree,scripts/zm/ravine/spawns.gsc
+scriptparsetree,scripts/zm/ravine/rounds.gsc
 
 // Dark arena placeholders, see scripts/zm/ravine/arena.gsc
 xmodel,p7_crate_wood_01_short

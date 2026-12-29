@@ -12,6 +12,8 @@
 
 #using scripts\zm\_zm_zonemgr;
 
+#using scripts\zm\ravine\rounds;
+
 #namespace ravine_dev;
 
 function main()
@@ -62,6 +64,7 @@ function next_area( zone )
 
 function jump_to( spot )
 {
+	ravine_rounds::open_up_to( spot.script_noteworthy ); // or the game kills a player in a closed area
 	self SetVelocity( ( 0, 0, 0 ) );
 	self SetOrigin( spot.origin );
 	self SetPlayerAngles( spot.angles );
@@ -126,6 +129,7 @@ function walk()
 	self endon( "disconnect" );
 	path = in_order( "ravine_walk" );
 	stuck = 0;
+	ravine_rounds::open_up_to( "boss" ); // the walk goes everywhere
 	IPrintLnBold( "TEST walk" );
 	moving = ( 0, 0, 0 );
 	while ( Length( ( moving[0], moving[1], 0 ) ) < 50 ) // sideways only: the start keys make the player hop
