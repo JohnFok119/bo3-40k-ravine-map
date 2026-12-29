@@ -12,7 +12,7 @@ import layout as L
 HALF = 15        # a player is 30 wide
 STEP = 18        # tallest step a player walks up without jumping
 SOLIDS = B.solids()
-STAGES = [L.LANDING, L.WRECKAGE, L.CLIFF]
+RAVINE = [c for c in L.CELLS if c.area in ('landing', 'wreckage', 'cliff') and c.outline != L.PIT_LIP]
 
 
 def spread(brush, x, y):
@@ -33,38 +33,6 @@ def columns(x, y):
     return [s for s in (spread(b, x, y) for b in SOLIDS) if s]
 
 
-def inside_part(a, b, outline, slack=1.0):
-    """The stretch of the line a-b inside an outline, as two fractions, or None."""
-    start, end = 0.0, 1.0
-    for p, q in zip(outline, outline[1:]+outline[:1]):
-        size = math.dist(p, q)
-        n = ((p[1]-q[1])/size, (q[0]-p[0])/size)  # points into the room
-        da, db = ((v[0]-p[0])*n[0]+(v[1]-p[1])*n[1]+slack for v in (a, b))
-        if da < 0 and db < 0:
-            return None
-        if da < 0:
-            start = max(start, da/(da-db))
-        elif db < 0:
-            end = min(end, da/(da-db))
-    return (start, end) if start <= end else None
-
-
-def sees(eye, point, rooms):
-    """True when the straight line from eye to point stays inside the given floor outlines."""
-    reach = 0.0
-    for start, end in sorted(filter(None, (inside_part(eye, point, r) for r in rooms))):
-        if start > reach+1e-9:
-            return False
-        reach = max(reach, end)
-    return reach >= 1-1e-9
-
-
-def spots(outline, step):
-    xs, ys = zip(*outline)
-    return [(x, y) for x in range(int(min(xs))+step//2, int(max(xs)), step) for y in range(int(min(ys))+step//2, int(max(ys)), step)
-            if B.inside((x, y), outline, 5)]
-
-
 class Rooms(unittest.TestCase):
     def test_outlines_bulge_outward_and_run_counter_clockwise(self):
         for cell in L.CELLS:
@@ -81,16 +49,37 @@ class Rooms(unittest.TestCase):
     def test_sizes_agreed_with_johnny(self):
         def sides(outline):
             return sorted({round(math.dist(a, b)) for a, b in zip(outline, outline[1:]+outline[:1])})
-        for stage in STAGES:
-            for side in sides(stage):
-                self.assertAlmostEqual(side, 1200, delta=2)
-        self.assertEqual({c.top-c.floor for c in L.CELLS if c.area in ('landing', 'wreckage', 'cliff')}, {1800})
+        self.assertEqual({c.top-c.floor for c in RAVINE}, {4800})
         xs, ys = zip(*L.PIT)
         self.assertEqual((max(xs)-min(xs), max(ys)-min(ys), L.DEEP), (900, 900, -1500))
         self.assertEqual(sides(L.ARENA), [2000])
         self.assertEqual(sides(L.HALL), [320, 1800])
         self.assertEqual([c.top-c.floor for c in L.CELLS if c.outline == L.HALL], [1200])
         self.assertAlmostEqual(max(x for x, _ in L.BOSS)-min(x for x, _ in L.BOSS), 2400, delta=2)
+
+
+class Ravine(unittest.TestCase):
+    def test_one_long_straight_canyon(self):
+        xs = [x for c in RAVINE for x, _ in c.outline]
+        self.assertEqual((min(xs), max(xs)), (0, 9600))
+        for c in RAVINE:  # the middle line never leaves a narrow strip, so the way ahead is always straight on
+            for x in {x for x, _ in c.outline}:
+                ys = [y for px, y in c.outline if px == x]
+                self.assertLess(abs(sum(ys)/2), 100)
+
+    def test_wide_enough(self):
+        """Johnny, 2026-12-28: 600 was far too narrow."""
+        area = sum(B.area2(list(c.outline))/2 for c in RAVINE)
+        self.assertGreater(area/9600, 1100)
+        for c in RAVINE:
+            for x in {x for x, _ in c.outline}:
+                ys = [y for px, y in c.outline if px == x]
+                self.assertGreaterEqual(max(ys)-min(ys), 799)
+
+    def test_every_later_room_is_on_the_same_line(self):
+        for room in (L.PIT, L.ARENA, L.HALL, L.BOSS):
+            ys = [y for _, y in room]
+            self.assertAlmostEqual((min(ys)+max(ys))/2, 0, delta=1)
 
 
 class Walls(unittest.TestCase):
@@ -113,17 +102,6 @@ class Walls(unittest.TestCase):
                     rooms = [(c.floor, c.top) for c in L.CELLS if B.inside((x, y), list(c.outline), -.1)]
                     for z in range(int(cell.floor)+1, int(cell.top), 20):
                         self.assertTrue(any(lo-.1 <= z <= hi+.1 for lo, hi in solid+rooms), (cell.area, round(x), round(y), z))
-
-    def test_no_spot_sees_two_full_stages(self):
-        ravine = [c.outline for c in L.CELLS if c.area in ('landing', 'wreckage', 'cliff')]
-        targets = [spots(s, 200) for s in STAGES]
-        worst = 0
-        for room in ravine:
-            for eye in spots(room, 80):
-                seen = sorted(sum(sees(eye, p, ravine) for p in t)/len(t) for t in targets)
-                worst = max(worst, seen[-2])
-        print(f'\nmost of a second stage visible from any spot: {worst:.0%}')
-        self.assertLess(worst, .75)
 
 
 class Walking(unittest.TestCase):

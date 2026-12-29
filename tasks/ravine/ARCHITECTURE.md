@@ -9,15 +9,15 @@ Labels used below: **checked** = read in the installed Mod Tools on 2026-12-28. 
 
 | # | Area | Opens when | Closes / leads on | Start size (1 unit = 1 inch) |
 |---|---|---|---|---|
-| 1 | Landing zone | game start | barrier A (buy) | 1200 x 1200, walls 1800 high |
-| 2 | Wreckage | barrier A bought | barrier B (buy) | 1200 x 1200 |
-| 3 | Cliff edge | barrier B bought | pit gate, opens when round 10 ends | 1200 x 1200 |
+| 1 | Landing zone | game start | barrier A (buy) | 2700 long, 1000 to 1400 wide, walls 4800 high |
+| 2 | Wreckage | barrier A bought | barrier B (buy) | 2520 long, 800 to 1000 wide, narrowest at its end |
+| 3 | Cliff edge | barrier B bought | pit gate, opens when round 10 ends | 4380 long, 800 to 1600 wide |
 | 4 | Pit | pit gate | flip, when every living player is on the bottom ledge | start 900 across, 1500 deep; tuned in ravine-C3 |
 | 5 | Dark arena | the flip | two full rounds survived, then hall door and teleporter open | 2000 x 2000 |
 | 6 | Library hall | dark arena cleared | boss door: every living player in the circle for 5 s | 1800 x 320, 1200 high |
 | 7 | Boss room | boss door, locks behind | boss dead: victory ending, match over (Johnny) | radius 1200 |
 
-Ravine stages are 1200 wide (Johnny, 2026-12-28: 600 was way too narrow). They meet in a gap 480 wide with two bends, so no spot sees two full stages. Players may stay in the ravine past round 10.
+The whole map is one straight line running east (Johnny, 2026-12-28: longer and more linear, as in Ricky's branch `feat/the-cut-ravine`). The ravine is 9600 long and 1150 wide on average. Its outline is Ricky's width table, 1.5 times as long and 2.5 times as wide as his map, because Johnny found 600 way too narrow. Nothing blocks the view down the ravine any more: fog has to hide the far end and keep the frame rate up (test, ravine-C8). Players may stay in the ravine past round 10.
 
 ## Rules
 
@@ -54,7 +54,7 @@ Ravine stages are 1200 wide (Johnny, 2026-12-28: 600 was way too narrow). They m
 | The flip | roll the view, fade to black, move players to the dark arena | view roll: test, C3; fallback is shake plus fade |
 | Glowing eyes | `self._eyeglow_fx_override` in `_zm.csc` | checked; look: test, C4 |
 | Glowing blood | death event callback plays a pool effect with a light, fades in 10 s, oldest removed past the cap | callback checked; cap starts at 8: test, C4 |
-| Flashlight | spot-light effect on each player's gun | no stock one found: test, C4 |
+| Flashlight | spot-light effect on each player's gun | no stock one found; Ricky built one that follows the player's aim (`origin/feat/the-cut-ravine`, `map/ravine/flashlight.*`): try it first, C4 |
 | Boss | the real demon, no stand-in; to discuss with Johnny when the map stands | open |
 
 - Shadows: the tools' `FX_Lights.pdf` warns that effect lights have shadows always live or off, and live ones use up the shadow budget fast. So blood pools never cast shadows; only the flashlight may.

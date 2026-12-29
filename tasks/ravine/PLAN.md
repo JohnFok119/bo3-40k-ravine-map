@@ -11,7 +11,7 @@ One chunk is one session. Tick it only when its **Done when** passes in the real
   - Out: zombies, rounds, prices, wall-running, darkness, fog, sound, boss.
   - For now the pit has a simple ramp down, the flip is an open doorway and all barriers stand open. A developer jump goes to each area.
   - Done when: a filmed walk from the landing zone to the boss room with no gaps or stuck spots, plus one picture per area and a top-down picture for Johnny.
-- [ ] **Gate 1: Johnny walks the skeleton.** Sizes, distances and order get fixed here, in the layout file. Ravine width already changed from 600 to 1200 at his word.
+- [ ] **Gate 1: Johnny walks the skeleton.** Sizes, distances and order get fixed here, in the layout file. Changed at his word so far: ravine wider, then one long straight canyon after Ricky's `feat/the-cut-ravine`.
 
 ## Phase 2: make it work, still grey
 - [ ] **ravine-C3 The pit.** Marked walls, wall-run, low gravity, fall rules, crawl over the edge, flip. Needs Gate 1.
@@ -29,7 +29,7 @@ One chunk is one session. Tick it only when its **Done when** passes in the real
 - [ ] **Gate 2: Johnny plays it to the boss door**, once solo and once with a friend. Fix numbers here, not later.
 
 ## Phase 3: make it look like the film
-- [ ] **ravine-C8 Ravine look.** Rock walls, yellow-green fog, bright far end, wrecks, tank headlights in stage 3. Needs Gate 2.
+- [ ] **ravine-C8 Ravine look.** Proposed: start from Ricky's rock, fog and night light (`origin/feat/the-cut-ravine`, `map/ravine/`), which already run in the game. Rock walls, yellow-green fog, bright far end, wrecks, tank headlights in stage 3. Needs Gate 2.
 - [ ] **ravine-C9 Lower areas look.** Pit wall, black arena floor, bookshelves and teal crystals, statues and round floor carving. Needs Gate 2.
 - [ ] **ravine-C10 Sound.** Wind, whispers, distant thuds, boss music. Stock or own sounds only. Needs C8, C9.
   - Done when (C8 to C10): stills side by side with `refs/`, Johnny says yes, frame rate still meets the limit.
