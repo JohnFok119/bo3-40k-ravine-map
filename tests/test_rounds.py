@@ -165,7 +165,16 @@ class Script(unittest.TestCase):
         self.assertIn('#using scripts\\zm\\ravine\\rounds;', START)
         self.assertIn('ravine_rounds::main();', START)
         self.assertLess(START.index('level thread ravine_arena::main();'), START.index('ravine_rounds::main();'))
-        self.assertLess(START.index('level.dog_rounds_allowed = 0;'), START.index('zm_usermap::main();\n\n'))
+
+    def test_dog_rounds_every_five(self):
+        """Johnny, 2026-12-29. The stock script starts them, so ours has to speak first."""
+        dogs = (SCRIPTS/'ravine'/'dogs.gsc').read_text(encoding='utf-8')
+        self.assertRegex(dogs, r'#define DOG_ROUND_EVERY\s+5\b')
+        self.assertIn('level.dog_rounds_allowed = 1;', dogs)
+        self.assertLess(START.index('ravine_dogs::main();'), START.index('zm_usermap::main();\n\n'))
+        self.assertIn('scriptparsetree,scripts/zm/ravine/dogs.gsc', ZONE.split())
+        dog, = things('actor_spawner_zm_factory_zombie_dog')
+        self.assertEqual(dog.keys['script_noteworthy'], 'zombie_dog_spawner')
 
     def test_the_zones_open_in_the_order_of_the_flags(self):
         chain = re.findall(r'add_adjacent_zone\( "(\w+)_zone", "(\w+)_zone", "(\w+)" \)', SCRIPT)

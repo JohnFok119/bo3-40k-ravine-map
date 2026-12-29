@@ -64,6 +64,13 @@ ZOMBIE = Thing({'classname': 'actor_spawner_zm_factory_zombie', 'origin': (600, 
                 'sm_active_count_min': 3, 'spawnflags': 19})
 
 
+# The dog it copies in dog rounds (ravine/dogs.gsc); the values are The Giant's (zm_giant_nodes.map).
+DOG = Thing({'classname': 'actor_spawner_zm_factory_zombie_dog', 'origin': (700, 0, 40), 'angles': '0 0 0', 'count': 9999,
+             'export': 2, 'model': 'zombie_wolf', 'script_noteworthy': 'zombie_dog_spawner', 'targetname': 'special_dog_spawner',
+             'script_forcespawn': 1, 'SPAWNER': 1, 'MAKEROOM': 1, 'ALERTONSPAWN': 0, 'engageMaxDist': 768, 'engageMinDist': 256,
+             'script_dropammo': 1, 'sm_active_count_max': 3, 'sm_active_count_min': 3, 'spawnflags': 3})
+
+
 def face(x, side):
     """y of the canyon wall at x; side 1 is north, -1 south. Read from the rooms, so it is exactly the wall in the map."""
     for cell in ravine.CELLS:
@@ -223,4 +230,4 @@ def hall_machines(spots):
         yield prefab(f'{CORE}{MACHINES[name]}.map', (x, y), z, looks, facing)
 
 
-THINGS = [ZOMBIE, *_barriers(), *_spawns(), *_shops(), *hall_machines(getattr(lower, 'PERK_SPOTS', {}))]
+THINGS = [ZOMBIE, DOG, *_barriers(), *_spawns(), *_shops(), *hall_machines(getattr(lower, 'PERK_SPOTS', {}))]

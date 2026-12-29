@@ -15,11 +15,12 @@ from parts import ARENA_TOP, ARENA_X, ARENA_Y, CRACK_Y, DEEP, GATE_Y, Block, Cel
 
 CELLS = [Cell('arena', rect(ARENA_X[0], ARENA_Y[0], ARENA_X[1], ARENA_Y[1]), DEEP, ARENA_TOP, roof=True)]
 SLOPES = []
-# Name: middle of the clearing. 'entrance' is just inside the drop, 'gate' just before the library, the others may hold a box.
+# Name: middle of the clearing. 'entrance' is just inside the drop, 'gate' just before the library, the others may hold a box, right on that spot.
 CLEARINGS = {'entrance': (5980, -25), 'c1': (5500, 1180), 'c2': (5320, -1280), 'c3': (4720, 40), 'c4': (4300, 1520),
              'c5': (4250, -1330), 'c6': (3780, 620), 'c7': (2980, 1380), 'c8': (3150, -1180), 'gate': (2820, 0)}
+# Every clearing with a box has 3 to 5 ways in, from different sides (Johnny, 2026-12-29).
 PATHS = [('entrance', 'c1'), ('entrance', 'c2'), ('entrance', 'c3'), ('c1', 'c4'), ('c1', 'c3'), ('c2', 'c5'), ('c2', 'c3'),
-         ('c3', 'c6'), ('c4', 'c7'), ('c5', 'c3'), ('c5', 'c8'), ('c6', 'c7'), ('c6', 'c8'), ('c7', 'gate'), ('c8', 'gate')]
+         ('c3', 'c6'), ('c4', 'c6'), ('c4', 'c7'), ('c5', 'c3'), ('c5', 'c8'), ('c6', 'c7'), ('c6', 'c8'), ('c7', 'gate'), ('c8', 'gate')]
 
 SEED = 40
 # Usual distance from the middle of a clearing to its rock. Different sizes so no two feel alike.
@@ -152,43 +153,6 @@ def reached(full):
     return seen
 
 
-def pockets(full):
-    """A side pocket for the soul box of each clearing: two by two squares taken out of the masonry, with a broken piece of wall
-    in the middle of its mouth, so there is a way round it on both sides. Returns the box spots and those pieces."""
-    spots, walls = {}, []
-    sides = {(1, 0): ((2, 0), (2, 1)), (-1, 0): ((-1, 0), (-1, 1)), (0, 1): ((0, 2), (1, 2)), (0, -1): ((0, -1), (1, -1))}
-    open_ground = reached(full)
-    for name, middle in CLEARINGS.items():
-        if name in ('entrance', 'gate'):
-            continue
-        best = None
-        for i in range(1, ACROSS-2):
-            for j in range(1, UP-2):
-                x, y = corner(i+1, j+1)
-                away = math.dist((x, y), middle)
-                mine = {(i, j), (i+1, j), (i, j+1), (i+1, j+1)}
-                if away > 760 or not mine <= full or min(CLEARINGS, key=lambda c: math.dist((x, y), CLEARINGS[c])) != name:
-                    continue
-                for way, mouth in sides.items():
-                    if not all((i+a, j+b) in open_ground for a, b in mouth):
-                        continue
-                    shut = sum((i+a, j+b) in full for other, cells in sides.items() if other != way for a, b in cells)
-                    score = shut*200-away
-                    if best is None or score > best[0]:
-                        best = score, (i, j), way, mine
-        if best is None:
-            raise ValueError(f'No room for a pocket beside {name}')
-        _, (i, j), (wx, wy), mine = best
-        full -= mine
-        open_ground |= mine
-        x, y = corner(i+1, j+1)
-        spots[name] = (x-wx*(STONE-34), y-wy*(STONE-34), round(math.degrees(math.atan2(wy, wx))))
-        cx, cy = x+wx*(STONE-22), y+wy*(STONE-22)
-        half = (20, 48) if wx else (48, 20)
-        walls.append(Rock('ruin', rect(cx-half[0], cy-half[1], cx+half[0], cy+half[1]), DEEP, DEEP+130))
-    return spots, walls
-
-
 def masonry(full):
     """Joins the squares into long straight pieces, each with a height of its own. Those at the outer wall reach the roof."""
     rng, left, out = Random(f'{SEED}/masonry'), set(full), []
@@ -285,8 +249,7 @@ def rubble(full, open_ground, count=34):
         x += STONE/2+di*rng.uniform(20, 45)+dj*rng.uniform(-40, 40)
         y += STONE/2+dj*rng.uniform(20, 45)+di*rng.uniform(-40, 40)
         long = rng.uniform(24, 46)
-        if (any(math.dist((x, y), other) < 260 for other in used) or any(math.dist((x, y), s[:2]) < 300 for s in BOX_SPOTS.values())
-                or not free(x-long, y-long, x+long, y+long)):
+        if any(math.dist((x, y), other) < 260 for other in used) or not free(x-long, y-long, x+long, y+long):
             continue
         used.append((x, y))
         if len(used) % 3:
@@ -304,18 +267,15 @@ def carve():
     """All the straight solids of the ruins, the free-form ones, and the mesh its roof was made from."""
     field, mesh = cave(), ceiling()
     full = squares(field)
-    spots, walls = pockets(full)
     open_ground = reached(full)
     full |= {(i, j) for i in range(ACROSS) for j in range(UP)}-open_ground     # nobody can get there, so no hollow places
-    BOX_SPOTS.update(spots)
     pieces = masonry(full)
     hanging = [Rock('ruin', tuple(p[:2] for p in trio), tuple(p[2] for p in trio), ARENA_TOP) for trio in mesh
                if width([p[:2] for p in trio]) >= 16]
-    return ([rock for rock, _ in pieces]+walls+hanging,
+    return ([rock for rock, _ in pieces]+hanging,
             pilasters(pieces, full, open_ground)+rubble(full, open_ground), mesh)
 
 
-BOX_SPOTS = {}      # where the soul box of each clearing stands: x, y and the way it faces
 ROCKS, SHAPES, MESH = carve()
 
 

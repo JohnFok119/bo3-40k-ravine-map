@@ -8,6 +8,7 @@
 #using scripts\shared\ai\zombie_utility;
 #using scripts\shared\array_shared;
 #using scripts\shared\flag_shared;
+#using scripts\shared\util_shared;
 
 #using scripts\zm\_zm_spawner;
 
@@ -153,6 +154,12 @@ function fetch_left_behind()
 		if ( IsAlive( zombie ) && !in_arena( zombie.origin ) )
 		{
 			level.zombie_total++;
+			if ( IsDefined( zombie.animname ) && zombie.animname == "zombie_dog" )
+			{
+				zombie util::stop_magic_bullet_shield(); // a dog that is still to appear has one
+				zombie Kill(); // its stock script needs a death, and takes it away itself
+				continue;
+			}
 			zombie zombie_utility::reset_attack_spot();
 			zombie Delete();
 		}

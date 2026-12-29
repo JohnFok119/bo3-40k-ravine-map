@@ -38,6 +38,7 @@
 #using scripts\zm\ravine\apart;
 #using scripts\zm\ravine\arena;
 #using scripts\zm\ravine\dev;
+#using scripts\zm\ravine\dogs;
 #using scripts\zm\ravine\drop;
 #using scripts\zm\ravine\hall;
 #using scripts\zm\ravine\journey;
@@ -46,7 +47,7 @@
 
 function main()
 {
-	level.dog_rounds_allowed = 0; // regular zombies only; zm_usermap turns dogs on if nobody says
+	ravine_dogs::main(); // first: zm_usermap starts the dog rounds
 	zm_usermap::main();
 
 	level._zombie_custom_add_weapons = &custom_add_weapons;

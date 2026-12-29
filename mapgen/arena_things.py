@@ -20,9 +20,8 @@ DYNAMIC_PATH = 1                # spawnflags: the script may cut and join the zo
 
 
 def box_spots():
-    """Name: (x, y, yaw). A clearing's middle where arena.py names no spot."""
-    given = getattr(arena, 'BOX_SPOTS', {})
-    return {name: given.get(name, (*arena.CLEARINGS[name], 0)) for name in BOX_NAMES}
+    """Name: (x, y, yaw). In the middle of the clearing, with a way in from every side (Johnny, 2026-12-29)."""
+    return {name: (*arena.CLEARINGS[name], 0) for name in BOX_NAMES}
 
 
 def at_body_height(low, high):

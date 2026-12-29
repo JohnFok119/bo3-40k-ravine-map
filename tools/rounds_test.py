@@ -25,7 +25,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument('do', choices=['build', 'run'])
     p.add_argument('--steps', default='')
-    p.add_argument('--seconds', type=int, default=480)  # loading, then at most 6 minutes of game
+    p.add_argument('--seconds', type=int, default=620)  # loading, then at most 8 minutes of game
     p.add_argument('--film', type=Path)
     a = p.parse_args()
     if a.do == 'run':

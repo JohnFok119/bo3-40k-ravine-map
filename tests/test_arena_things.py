@@ -62,10 +62,13 @@ class Boxes(unittest.TestCase):
         for thing in named('arena_box'):
             self.assertEqual(at(thing), spots[thing.keys['script_noteworthy']][:2])
 
-    def test_arena_spots_are_used_when_given(self):
-        with mock.patch.object(A, 'BOX_SPOTS', {'c1': (1, 2, 3)}, create=True):
-            self.assertEqual(T.box_spots()['c1'], (1, 2, 3))
-            self.assertEqual(T.box_spots()['c2'], (*A.CLEARINGS['c2'], 0))
+    def test_in_the_middle_of_a_room_with_three_to_five_ways_in(self):
+        """Johnny, 2026-12-29: a box is not tucked into a wall; there is open floor on every side of it."""
+        for name, spot in T.box_spots().items():
+            middle = A.CLEARINGS[name]
+            self.assertEqual(spot[:2], middle)
+            self.assertTrue(3 <= sum(name in path for path in A.PATHS) <= 5, name)
+            self.assertGreaterEqual(min(T.from_outline(middle, o) for o in T.obstacles()), 350, name)
 
     def test_solids_can_cut_paths(self):
         for thing in (*named('arena_box_clip'), *named('library_gate')):

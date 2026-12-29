@@ -43,14 +43,32 @@ function choose( spots )
 	}
 	if ( ruled.size > 0 )
 	{
-		player = array::random( ruled );
-		spot = [[ rule_for( player ) ]]( spots, player );
+		spot = by_rule( spots, array::random( ruled ) );
 		if ( IsDefined( spot ) )
 		{
 			return spot;
 		}
 	}
 	return away_from( spots, living );
+}
+
+function by_rule( spots, player )
+{
+	return [[ rule_for( player ) ]]( spots, player );
+}
+
+// The same, for an enemy that hunts this one player. Used for the dogs.
+function choose_for( spots, player )
+{
+	if ( IsDefined( player ) && IsDefined( rule_for( player ) ) )
+	{
+		spot = by_rule( spots, player );
+		if ( IsDefined( spot ) )
+		{
+			return spot;
+		}
+	}
+	return choose( spots );
 }
 
 function rule_for( player )

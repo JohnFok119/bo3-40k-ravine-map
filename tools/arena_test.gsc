@@ -16,7 +16,7 @@
 #define STUCK_MOVE		50
 #define STUCK_MORE		15     // seconds more before it counts
 #define STUCK_APART		150    // a zombie this close to the player may well stand still
-#define STAND_OFF		90     // the player stands this far from the box, towards the middle of its clearing
+#define STAND_OFF		110    // the player stands this far from the box, on the side of the arena's middle
 #define NO_DEATH_MS		25000  // no zombie came near the box for this long: pretend a kill, and say so
 
 #namespace arena_test;
@@ -141,14 +141,18 @@ function fill_boxes()
 	{
 		turn = level.ravine_arena_turn;
 		box = level.ravine_arena_boxes[ turn ];
-		to = level.ravine_arena_clearings[ box.name ].origin - box.origin;
+		to = level.ravine_arena_clearings[ "c3" ].origin - box.origin; // towards the middle of the arena
+		if ( Length( to ) < 100 )
+		{
+			to = level.ravine_arena_clearings[ "c6" ].origin - box.origin;
+		}
 		if ( turn )
 		{
 			self leave_the_crowd();
 		}
-		// Beside the box with the clearing in view, so the film shows who comes and what lies there.
+		// The box in view with its whole room behind it, so the film shows from where they come.
 		self stand( box.origin + VectorNormalize( ( to[ 0 ], to[ 1 ], 0 ) ) * STAND_OFF );
-		self SetPlayerAngles( ( 8, VectorToAngles( to )[ 1 ], 0 ) );
+		self SetPlayerAngles( ( 8, VectorToAngles( ( 0 - to[ 0 ], 0 - to[ 1 ], 0 ) )[ 1 ], 0 ) );
 		say( "box " + ( turn + 1 ) + " " + box.name + " awake at " + box.origin );
 		kills = 0;
 		last = GetTime();

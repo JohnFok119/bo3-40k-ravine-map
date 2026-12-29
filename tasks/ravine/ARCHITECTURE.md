@@ -30,10 +30,10 @@ The arena started as a cave (Johnny, 2026-12-28). The lower areas now get the fi
 - Ledges count in order. Landing on a ledge or the bottom without touching the one before is a fall, or falling would be the fastest way down.
 
 ### The dark arena
-- Ruins, neither a maze nor an empty floor (Johnny): about 8 clearings joined by wide paths, broken walls and statues between them. Every clearing has room to run circles round zombies and at least two ways out. No dead ends.
+- Ruins, neither a maze nor an empty floor (Johnny): about 8 clearings joined by wide paths, broken walls and statues between them. Every clearing has room to run circles round zombies and at least two ways out, those with a box 3 to 5. No dead ends.
 - Pitch black. The flashlight goes out at the entrance and comes back in the hall. Everything else is close to pitch black (Johnny). Light comes from zombie eyes, kills, finished boxes and gunfire.
 - Soul boxes: each game picks 4 of the 8 clearings at random, and a random order. One box is awake at a time; the next one appears when it is full (Johnny). Zombies killed near a box fill it: 10 kills solo, 13, 17 and 20 with two, three and four players. For scale, round 11 has 34 zombies solo and 89 with four players (`_zm.gsc:3844`).
-- Boxes stand in slightly difficult spots (Johnny), not in the middle of a clearing: for example a tight side pocket or behind a broken wall. Always with room to get out again (Claude).
+- Each box stands in the middle of its clearing, with open floor on every side and 3 to 5 ways in (Johnny, 2026-12-29, after playing; it replaces the side pockets, which felt cornered).
 - The blood of every kill glows teal where the zombie fell, then fades. It is only a light source to find the way by: no streak, arrow or marker (Johnny, 2026-12-29, replaces the streak).
 - To let that light still lead the right way, more zombies rise on the side of the box that is awake, or of the library gate once all 4 are full (Claude's idea, to be judged by playing).
 - A full box stays lit, so the arena gets brighter as players get on.
@@ -109,6 +109,7 @@ Studied on 2026-12-29 (ravine-F1). Clips: **P** = `FoCW8lxTPBU` (pit and dark ar
 **Zombie spawning** (first version agreed with Johnny on 2026-12-29, he judges it by playing)
 - Ravine: mostly from the front, a few climb down the walls. Arena: they rise from the ground around the players, never right next to one.
 - Stock rounds, counts and health. Cap of 24 regular zombies alive (checked, `level.zombie_ai_limit`).
+- Dog rounds: 5, 10, 15 and so on (Johnny, 2026-12-29), with the stock dogs, counts, health and max ammo at the end. Round 10 is one, so the pit gate opens after dogs. Dogs appear by the same rules as zombies, and in the arena they fill the boxes and leave glowing blood too (Claude).
 - One zone per area through `_zm_zonemgr`; spawn points sit a short run ahead of the players.
 - Paused while all living players are in the drop, and during the boss fight, by clearing the level flag `spawn_zombies` (checked, the round spawner waits on it).
 - No spawners in the drop or the hall. The boss script spawns its own helpers, at most 12.

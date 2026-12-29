@@ -20,6 +20,7 @@
 #define KILLS_PER_STAGE		6
 #define STAGE_LIMIT			45000	// ms; a stage that takes longer is left, and that is reported
 #define BOX_LIMIT			120000
+#define BESIDE_BOX			110		// where to stand to fill a box
 #define TEST_LIMIT			800		// seconds
 #define FIRST_PART			__PART__	// 0 landing, 1 wreckage, 2 cliff, 3 drop, 4 arena, 5 hall
 
@@ -116,8 +117,6 @@ function run()
 // Every place a zombie comes from has to lie on the floor the game lets zombies walk on.
 function check_floor()
 {
-	level.routes = [];
-//__ROUTES__
 	good = 0;
 	spots = ArrayCombine( struct::get_array( "riser_location", "script_noteworthy" ), struct::get_array( "arena_clearing", "targetname" ), false, false );
 	foreach ( spot in spots )
@@ -223,11 +222,6 @@ function dark_arena()
 		box = level.ravine_arena_boxes[ turn ];
 		note( "box " + ( turn + 1 ) + " is " + box.name );
 		here = self travel( here );
-		way = level.routes[ box.name ];
-		for ( i = 0; i < way.size; i++ )
-		{
-			self go_to( way[ i ], 7000 );
-		}
 		began = GetTime();
 		while ( level.ravine_arena_turn == turn && GetTime() - began < BOX_LIMIT )
 		{
@@ -250,11 +244,6 @@ function dark_arena()
 			return;
 		}
 		here = box.name;
-		for ( i = way.size - 2; i >= 0; i-- ) // out again the same way
-		{
-			self go_to( way[ i ], 7000 );
-		}
-		self go_to( level.ravine_arena_clearings[ here ].origin, 7000 );
 	}
 	self travel( here );
 	note( "library gate open " + level flag::get( "dark_cleared" ) );
@@ -282,9 +271,18 @@ function travel( here )
 			}
 		}
 		here = best;
-		self go_to( level.ravine_arena_clearings[ here ].origin, 9000 );
+		self go_to( beside_box( here ), 9000 );
 	}
 	return here;
+}
+
+// A box may stand in the middle of a clearing, so the way leads past it on the side the player comes from.
+function beside_box( name )
+{
+	middle = level.ravine_arena_clearings[ name ].origin;
+	away = self.origin - middle;
+	aside = VectorNormalize( ( away[ 0 ], away[ 1 ], 0 ) );
+	return middle + aside * BESIDE_BOX;
 }
 
 function hall()
@@ -363,6 +361,36 @@ function follow_ravine_to( x )
 
 // Walks there by itself and shoots what stands in the way. Reports it when it had to be put there.
 function go_to( spot, limit )
+{
+	self go_round_boxes( spot, limit );
+	self walk_to( spot, limit );
+}
+
+// If a soul box stands in the straight way to the spot, past its side first.
+function go_round_boxes( spot, limit )
+{
+	if ( !IsDefined( level.ravine_arena_boxes ) )
+	{
+		return;
+	}
+	way = spot - self.origin;
+	far = Length( ( way[ 0 ], way[ 1 ], 0 ) );
+	ahead = VectorNormalize( ( way[ 0 ], way[ 1 ], 0 ) );
+	left = ( 0 - ahead[ 1 ], ahead[ 0 ], 0 );
+	foreach ( box in level.ravine_arena_boxes )
+	{
+		to = box.origin - self.origin;
+		off = VectorDot( to, left );
+		along = VectorDot( to, ahead );
+		if ( along > 0 && along < far && Abs( off ) < 60 && Abs( to[ 2 ] ) < 100 )
+		{
+			self walk_to( box.origin - left * ( off > 0 ? BESIDE_BOX : 0 - BESIDE_BOX ), limit );
+			return;
+		}
+	}
+}
+
+function walk_to( spot, limit )
 {
 	self SetMoveSpeedScale( 1 );
 	began = GetTime();

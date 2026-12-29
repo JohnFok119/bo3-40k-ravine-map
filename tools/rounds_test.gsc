@@ -21,7 +21,7 @@
 #define KILL_NEAR		200		// killed once this close and risen for KILL_NEAR_AFTER, else KILL_AFTER after rising
 #define KILL_NEAR_AFTER	2000
 #define KILL_AFTER		12000
-#define GIVE_UP			340		// seconds
+#define GIVE_UP			480		// seconds
 
 #namespace rounds_test;
 
@@ -62,6 +62,7 @@ function run()
 		ended = level.round_number;
 		level.test_total += level.test_spawned;
 		log_line( "round " + ended + " spawned " + level.test_spawned + " killed " + level.test_killed + " front " + level.test_front
+			+ " dogs " + level.test_dogs
 			+ " behind " + level.test_behind + " wall " + level.test_wall + " walls down " + level.test_down
 			+ " closest " + Int( level.test_closest ) + " stuck " + level.test_stuck + " " + gate_state() );
 		reset_round();
@@ -130,6 +131,7 @@ function buy_barrier( flag_name )
 function reset_round()
 {
 	level.test_spawned = 0;
+	level.test_dogs = 0;
 	level.test_killed = 0;
 	level.test_front = 0;
 	level.test_behind = 0;
@@ -172,6 +174,11 @@ function watch_zombie( zombie )
 	{
 		zombie.test_seen = true;
 		level.test_spawned++;
+	}
+	if ( IsDefined( zombie.animname ) && zombie.animname == "zombie_dog" )
+	{
+		self watch_dog( zombie );
+		return;
 	}
 	if ( !IsDefined( zombie.spawn_point ) )
 	{
@@ -234,6 +241,32 @@ function watch_zombie( zombie )
 	if ( ( age >= KILL_NEAR_AFTER && apart < KILL_NEAR ) || age >= KILL_AFTER )
 	{
 		zombie DoDamage( zombie.health + 666, zombie.origin, self );
+	}
+}
+
+// Killed once it has come close; one that does not come within KILL_AFTER is stuck.
+function watch_dog( dog )
+{
+	if ( dog.ignoreme ) // hidden until it is let loose
+	{
+		return;
+	}
+	if ( !IsDefined( dog.test_loose ) )
+	{
+		dog.test_loose = GetTime();
+		level.test_dogs++;
+	}
+	apart = Distance( dog.origin, self.origin );
+	late = GetTime() - dog.test_loose >= KILL_AFTER;
+	if ( late )
+	{
+		level.test_stuck++;
+		log_line( "stuck dog round " + level.round_number + " at " + dog.origin );
+	}
+	if ( late || apart < AT_PLAYER )
+	{
+		level.test_killed++;
+		dog DoDamage( dog.health + 666, dog.origin, self );
 	}
 }
 
