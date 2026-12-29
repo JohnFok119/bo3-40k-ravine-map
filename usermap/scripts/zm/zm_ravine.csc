@@ -32,6 +32,7 @@
 function main()
 {
 	zm_usermap::main();
+	SetDvar( "wallrun_enabled", 1 ); // for the drop, see ravine/drop.gsc; Treyarch's maps set it on this side as well
 	zm_weapons::load_weapon_spec_from_table( "gamedata/weapons/zm/zm_levelcommon_weapons.csv", 1 );
 	util::waitforclient( 0 );
 }

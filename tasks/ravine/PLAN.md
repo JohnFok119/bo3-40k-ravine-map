@@ -26,7 +26,7 @@ One chunk is one session. Tick it only when its **Done when** passes in the real
   - Done when: filmed run top to bottom; skipping a ledge counts as a fall; a solo fall gives 1 health; a two-player fall downs (second player is a bot); a downed player can crawl in, land unhurt and be revived in time; the entrance opens only with all living players on the bottom ledge; wall-run is off outside the drop.
   - If wall-running feels bad: lower gravity in the drop.
 - [ ] **ravine-C4 The dark arena.** Darkness, eyes, blood that points the way, 4 random soul boxes, library gate, flashlight off, short round breaks, light cap. Needs Gate 1.
-  - Done when: filmed with 24 zombies; the first zombie is visible before any kill; from every clearing the blood leads to the nearest unfinished box and never into a wall; two games give different boxes; the gate opens at the fourth box and not before; frame rate meets the limit; the chosen numbers are in the layout file.
+  - Done when: filmed with 24 zombies; the first zombie is visible before any kill; from every clearing the blood leads to the box that is awake and never into a wall; two games give different boxes and a different order; the gate opens at the fourth box and not before; frame rate meets the limit; the chosen numbers are in the layout file.
 - [ ] **Talk with Johnny: zombie spawns.** Where they come from, how many, how fast, in each ravine stage and in the dark arena.
 - [ ] **ravine-C5 Ravine rounds.** Zones, spawn points, two barriers, first perks and guns, pit gate after round 10. Needs the talk.
   - Done when: rounds 1 to 10 run with no stuck zombies; the gate opens when round 10 ends and not before; frame rate meets the limit.

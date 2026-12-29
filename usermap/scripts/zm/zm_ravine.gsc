@@ -38,6 +38,7 @@
 
 #using scripts\zm\ravine\arena;
 #using scripts\zm\ravine\dev;
+#using scripts\zm\ravine\drop;
 
 function main()
 {
@@ -51,6 +52,10 @@ function main()
 	level thread zm_zonemgr::manage_zones( Array( "landing_zone", "wreckage_zone", "cliff_zone", "pit_zone", "arena_zone", "hall_zone", "boss_zone" ) );
 	level.pathdist_type = PATHDIST_ORIGINAL;
 
+	// Zombies below this height count as fallen out of the world and are killed. The stock -1000 is above our arena.
+	level.zombie_vars[ "below_world_check" ] = -3000;
+
+	level thread ravine_drop::main();
 	level thread ravine_arena::main();
 	level thread ravine_dev::main();
 }

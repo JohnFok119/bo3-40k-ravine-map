@@ -14,22 +14,28 @@ PLAYER = 72        # standing height
 # --- where the areas meet. Change one of these only together with everybody who works on a neighbouring area. ---
 RAVINE_TOP = 4800           # height of the grey ravine walls; Ricky's go up to about 9600
 EDGE_X = 6400               # the cliff edge: the ravine ends and the drop begins, floor height 0
-EDGE_Y = (-205, 155)        # south and north side of the ravine there, so the drop is 360 wide
-DEEP = -1500                # floor of the drop's bottom, the dark arena and the library hall
+EDGE_Y = (-205, 155)        # south and north side of the ravine there, so the mouth of the drop is 360 wide
+CRACK_Y = (-145, 95)        # inside, the drop is 240 wide: in the game a player could not jump across 300
+DEEP = -1800                # the drop's last ledge, the floor of the dark arena and the library hall: 4 runs of 450
 ARENA_X = (2400, 6400)      # west and east wall of the dark arena; it lies under the ravine
 ARENA_Y = (-2000, 2000)
-ARENA_TOP = -900            # highest its roof may be; the ravine floor above needs the rest
+ARENA_TOP = -250            # highest its roof may be; the ravine floor above needs the rest
 GATE_Y = (-80, 80)          # the library gate, a doorway 240 high in the arena's west wall
 HALL_X = (500, 2300)
-BOSS_FLOOR = -1800          # lower than the hall, or the room would stick up through the ravine
+BOSS_FLOOR = DEEP-300       # stairs lead down to it
 
 # Flat paint, one colour per area, then one per kind of marker. Red, green, blue from 0 to 1.
 COLOURS = {
     'landing': (.42, .42, .42), 'wreckage': (.50, .40, .28), 'cliff': (.52, .50, .22), 'pit': (.24, .40, .22),
     'arena': (.20, .30, .50), 'hall': (.34, .24, .48), 'boss': (.46, .20, .20),
     'barrier': (.95, .40, .05), 'perk': (.85, .10, .55), 'pap': (.95, .80, .10), 'shop': (.10, .75, .20),
+    'grip': (.72, .62, .44),
     'teleporter': (.15, .45, 1), 'crystal': (.10, .90, .85), 'statue': (.08, .08, .10), 'carving': (.80, .75, .65),
 }
+
+# The game only lets players run on a wall whose material is a real one, so the wall marked 'grip' and no other. Any wall that
+# is to be run on needs such a paint; every other paint has no surface type.
+SURFACES = {'grip': 'rock'}
 
 
 @dataclass(frozen=True)
@@ -66,6 +72,14 @@ class Rock:
     outline: tuple
     low: object
     high: object
+
+
+@dataclass(frozen=True)
+class Strip:
+    """A patch of a straight wall along x that players can run on. y is the face of that wall."""
+    y: float
+    x: tuple
+    z: tuple
 
 
 @dataclass(frozen=True)

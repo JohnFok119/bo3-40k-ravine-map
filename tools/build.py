@@ -31,8 +31,13 @@ def paints(source):
     entry = re.search(r'"testmap_white_240" \( "material\.gdf" \)\s*\{([^{}]*)\}', source)
     if not entry or entry[1].count('"colorTint" ') != 1:
         raise ValueError('The stock material testmap_white_240 is not what it was')
-    body = lambda rgb: re.sub(r'"colorTint" "[^"]*"', f'"colorTint" "{" ".join(map(str, rgb))} 1"', entry[1])
-    return '{\n'+''.join(f'\t"{NAME}_{paint}" ( "material.gdf" )\n\t{{{body(rgb)}}}\n' for paint, rgb in layout.COLOURS.items())+'}\n'
+    if entry[1].count('"surfaceType" "<none>"') != 1:
+        raise ValueError('The stock material testmap_white_240 has a surface type now')
+
+    def body(paint, rgb):
+        text = re.sub(r'"colorTint" "[^"]*"', f'"colorTint" "{" ".join(map(str, rgb))} 1"', entry[1])
+        return text.replace('"surfaceType" "<none>"', f'"surfaceType" "{layout.SURFACES.get(paint, "<none>")}"')
+    return '{\n'+''.join(f'\t"{NAME}_{paint}" ( "material.gdf" )\n\t{{{body(paint, rgb)}}}\n' for paint, rgb in layout.COLOURS.items())+'}\n'
 
 
 def files():

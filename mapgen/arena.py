@@ -8,7 +8,7 @@ a field says how far each spot is into the rock, its edge is traced, and the out
 import math
 from random import Random
 
-from parts import ARENA_TOP, ARENA_X, ARENA_Y, DEEP, EDGE_Y, GATE_Y, Block, Cell, Light, Rock, View, rect
+from parts import ARENA_TOP, ARENA_X, ARENA_Y, CRACK_Y, DEEP, GATE_Y, Block, Cell, Light, Rock, View, rect
 
 CELLS = [Cell('arena', rect(ARENA_X[0], ARENA_Y[0], ARENA_X[1], ARENA_Y[1]), DEEP, ARENA_TOP, roof=True)]
 SLOPES = []
@@ -90,7 +90,7 @@ def cave():
         wall = min(x-ARENA_X[0], ARENA_X[1]-x, y-ARENA_Y[0], ARENA_Y[1]-y)
         shape = max(shape, 100+60*rim(x, y)-wall)
         # The two doorways cut through that skin, and nothing may close up the promised space.
-        doors = min(max(ex-x, y-EDGE_Y[1]-30, EDGE_Y[0]-30-y), max(x-gx, y-GATE_Y[1]-50, GATE_Y[0]-50-y))
+        doors = min(max(ex-x, y-CRACK_Y[1]-20, CRACK_Y[0]-20-y), max(x-gx, y-GATE_Y[1]-50, GATE_Y[0]-50-y))
         core = min(min(math.hypot(x-cx, y-cy) for cx, cy in CLEARINGS.values())-CLEAR,
                    min(along((x, y), CLEARINGS[a], CLEARINGS[b])[2] for a, b in PATHS)-LANE)
         return min(shape, doors, core)
@@ -248,7 +248,7 @@ def walls_of_rock(loops):
 
 
 def ceiling():
-    """A mesh of hanging rock: low over the paths, high over the clearings. Returns its corners and triangles."""
+    """A mesh of hanging rock: about 600 high over the paths, up to 1250 over the clearings. Returns its corners and triangles."""
     rng, bumps = Random(f'{SEED}/roof'), noise('roof', 300)
     rooms = [(CLEARINGS[name], chamber(name)) for name in CLEARINGS]
     across, up = 11, 12
@@ -256,8 +256,8 @@ def ceiling():
 
     def height(x, y):
         into = max(1-math.hypot(x-cx, y-cy)/(radius(math.atan2(y-cy, x-cx))+120) for (cx, cy), radius in rooms)
-        high = 290+260*min(max(into*1.8, 0), 1)+45*bumps(x, y)+rng.uniform(-25, 25)
-        return DEEP+round(min(max(high, 250), 570))
+        high = 620+560*min(max(into*1.8, 0), 1)+90*bumps(x, y)+rng.uniform(-50, 50)
+        return DEEP+round(min(max(high, 500), 1270))
 
     rows = []
     for j in range(up+1):
@@ -342,7 +342,8 @@ ROCKS, MESH = carve()
 
 
 def lamp(x, y, *more):
-    return Light((x, y, round(height_under(MESH, x, y))-110), *more)
+    """Not right under the roof: up there it would hardly reach the floor."""
+    return Light((x, y, min(round(height_under(MESH, x, y))-110, DEEP+520)), *more)
 
 
 def spot(name, towards=None, step=0, up=0):

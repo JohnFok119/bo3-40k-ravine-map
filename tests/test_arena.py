@@ -62,13 +62,13 @@ class CaveSolids(unittest.TestCase):
             for x, y in rock.outline:
                 self.assertTrue(P.ARENA_X[0] <= x <= P.ARENA_X[1] and P.ARENA_Y[0] <= y <= P.ARENA_Y[1], rock)
             low = corners(rock.low, len(rock.outline))
-            self.assertTrue(set(low) == {P.DEEP} or min(low) > P.DEEP+150, rock)
+            self.assertTrue(set(low) == {P.DEEP} or min(low) >= P.DEEP+500, rock)  # Johnny, 2026-12-28: a higher ceiling
 
 
 class CaveDoors(unittest.TestCase):
     def test_entrance_and_gate_are_open(self):
         """The whole width of each doorway, from the wall to the middle of its clearing."""
-        for name, wall, (south, north) in (('entrance', P.ARENA_X[1]-1, P.EDGE_Y), ('gate', P.ARENA_X[0]+1, P.GATE_Y)):
+        for name, wall, (south, north) in (('entrance', P.ARENA_X[1]-1, P.CRACK_Y), ('gate', P.ARENA_X[0]+1, P.GATE_Y)):
             middle = A.CLEARINGS[name][0]
             for i in range(21):
                 x = wall+(middle-wall)*i/20

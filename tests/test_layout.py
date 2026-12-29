@@ -29,8 +29,22 @@ def spread(brush, x, y):
     return at(brush.low), at(brush.high)
 
 
+def tiles(brushes, size=200):
+    """The solids near each spot, so a check at one spot need not look at all of them."""
+    near = {}
+    for b in brushes:
+        xs, ys = zip(*b.outline)
+        for i in range(math.floor((min(xs)-1)/size), math.floor((max(xs)+1)/size)+1):
+            for j in range(math.floor((min(ys)-1)/size), math.floor((max(ys)+1)/size)+1):
+                near.setdefault((i, j), []).append(b)
+    return lambda x, y: near.get((math.floor(x/size), math.floor(y/size)), ())
+
+
+NEAR = tiles(SOLIDS)
+
+
 def columns(x, y):
-    return [s for s in (spread(b, x, y) for b in SOLIDS) if s]
+    return [s for s in (spread(b, x, y) for b in NEAR(x, y)) if s]
 
 
 class Rooms(unittest.TestCase):
@@ -52,9 +66,11 @@ class Rooms(unittest.TestCase):
         def box(area):
             xs, ys = zip(*(p for c in L.CELLS if c.area == area for p in c.outline))
             return max(xs)-min(xs), max(ys)-min(ys)
-        self.assertEqual(box('pit')[1], 360)
+        self.assertEqual(box('pit')[1], 360)     # the mouth, as wide as the ravine
+        self.assertEqual(L.CRACK_Y[1]-L.CRACK_Y[0], 240)
         self.assertEqual(box('arena'), (4000, 4000))
-        self.assertEqual({c.floor for c in L.CELLS if c.area in ('pit', 'arena', 'hall')}, {-1500})
+        self.assertEqual({c.floor for c in L.CELLS if c.area in ('arena', 'hall')}, {L.DEEP})
+        self.assertEqual(L.LEDGES[-1][2], L.DEEP)
         self.assertEqual(L.HALL_X[1]-L.HALL_X[0], 1800)
         self.assertAlmostEqual(max(x for x, _ in L.lower.BOSS)-min(x for x, _ in L.lower.BOSS), 2400, delta=2)
 
@@ -75,6 +91,29 @@ class Ravine(unittest.TestCase):
         self.assertEqual(L.ravine.UNITS, int(re.search(r'^UNITS = (\d+)', text, re.M)[1]))
 
 
+class Drop(unittest.TestCase):
+    def test_every_run_loses_the_same_and_ends_next_to_the_arena(self):
+        heights = [z for *_, z in L.LEDGES]
+        self.assertEqual({a-b for a, b in zip(heights, heights[1:])}, {450})
+        self.assertEqual(L.LEDGES[-1][0]-L.ARENA_X[1], 2*L.WALL)
+
+    def test_ledges_can_be_stood_on(self):
+        for i, (a, b, z) in enumerate(L.LEDGES):
+            for x in (a+20, (a+b)/2, b-20):
+                here = columns(x, sum(L.CRACK_Y)/2)
+                self.assertTrue(any(abs(hi-z) < .1 for _, hi in here), i)
+                self.assertFalse([s for s in here if s[0] < z+3*L.PLAYER and s[1] > z+1], i)
+
+    def test_only_the_marked_strips_can_be_run_on(self):
+        self.assertEqual(L.SURFACES, {'grip': 'rock'})
+        grip = [b for b in SOLIDS if b.paint == 'grip']
+        self.assertEqual(sorted((min(p[0] for p in b.outline), b.low[0]) for b in grip), sorted((s.x[0], s.z[0]) for s in L.STRIPS))
+
+    def test_the_drops_script_knows_where_it_is(self):
+        text = (Path(__file__).parents[1]/'usermap/scripts/zm/ravine/drop.gsc').read_text(encoding='utf-8')
+        self.assertEqual(int(re.search(r'#define DROP_WEST\s+(\d+)', text)[1]), L.EDGE_X)
+
+
 class Arena(unittest.TestCase):
     def test_eight_clearings_with_two_ways_out(self):
         self.assertEqual(sorted(L.CLEARINGS), sorted(['entrance', 'gate', *(f'c{i}' for i in range(1, 9))]))
@@ -85,6 +124,7 @@ class Arena(unittest.TestCase):
         """Johnny, 2026-12-28: no maze. Every path fits several players side by side, all the way, and has headroom."""
         solid = [B.Brush(r.outline, r.low, r.high, '') for r in L.ROCKS]
         solid += [B.Brush(B.block_outline(b), b.at[2], b.at[2]+b.size[2], '') for b in L.BLOCKS]
+        near = tiles(solid)
         for a, b in L.PATHS:
             (ax, ay), (bx, by) = L.CLEARINGS[a], L.CLEARINGS[b]
             size = math.dist((ax, ay), (bx, by))
@@ -92,18 +132,19 @@ class Arena(unittest.TestCase):
             for i in range(int(size//40)+1):
                 for side in (-100, -50, 0, 50, 100):
                     x, y = ax+(bx-ax)*i*40/size+nx*side, ay+(by-ay)*i*40/size+ny*side
-                    for s in solid:
+                    for s in near(x, y):
                         if (z := spread(s, x, y)) and z[1] > L.DEEP+STEP:
                             self.assertGreater(z[0], L.DEEP+2*L.PLAYER, (a, b, round(x), round(y)))
 
     def test_clearings_have_room_to_circle_zombies(self):
+        near = tiles([B.Brush(rock.outline, rock.low, rock.high, '') for rock in L.ROCKS])
         for name in (f'c{i}' for i in range(1, 9)):
             cx, cy = L.CLEARINGS[name]
-            for rock in L.ROCKS:
-                for turn in range(0, 360, 10):
-                    for r in range(0, 351, 50):
-                        x, y = cx+r*math.cos(math.radians(turn)), cy+r*math.sin(math.radians(turn))
-                        if z := spread(B.Brush(rock.outline, rock.low, rock.high, ''), x, y):
+            for turn in range(0, 360, 10):
+                for r in range(0, 351, 50):
+                    x, y = cx+r*math.cos(math.radians(turn)), cy+r*math.sin(math.radians(turn))
+                    for rock in near(x, y):
+                        if z := spread(rock, x, y):
                             self.assertTrue(z[0] > L.DEEP+2*L.PLAYER or z[1] <= L.DEEP+STEP, (name, round(x), round(y)))
 
 

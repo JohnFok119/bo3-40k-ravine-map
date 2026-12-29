@@ -137,6 +137,7 @@ function walk()
 	{
 		if ( IsDefined( path[ i ].script_noteworthy ) ) // the way here cannot be walked, such as the drop
 		{
+			self.ravine_ledge = level.ravine_ledges.size - 1; // or the drop would count this as a fall
 			self SetVelocity( ( 0, 0, 0 ) );
 			self SetOrigin( path[ i ].origin + ( 0, 0, 8 ) );
 			WAIT_SERVER_FRAME;
@@ -147,7 +148,7 @@ function walk()
 		{
 			to = path[ i ].origin - self.origin;
 			left = Length( ( to[0], to[1], 0 ) );
-			if ( left < 30 )
+			if ( left < 60 ) // a soul box may stand on the spot itself
 			{
 				if ( Abs( to[2] ) > 40 )
 				{

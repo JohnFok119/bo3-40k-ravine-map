@@ -12,7 +12,7 @@ Labels used below: **checked** = read in the installed Mod Tools on 2026-12-28. 
 | 1 | Landing zone | game start | barrier A (buy) | 1800 long, 400 to 560 wide |
 | 2 | Wreckage | barrier A bought | barrier B (buy) | 1680 long, 320 to 400 wide, narrowest at its end |
 | 3 | Cliff edge | barrier B bought | pit gate, opens when round 10 ends | 2920 long, 320 to 640 wide, 360 at the edge |
-| 4 | The drop | pit gate | arena entrance, opens when every living player is on the bottom ledge | crack 360 wide, 1500 deep, 4 runs; length of a run comes from ravine-C2b |
+| 4 | The drop | pit gate | arena entrance, opens when every living player is on the bottom ledge | mouth 360 wide, crack 240 wide inside, 1800 deep, 4 runs of 1150 long and 450 down |
 | 5 | Dark arena (ruins) | arena entrance | all 4 soul boxes full, then library gate and teleporter open | 4000 x 4000, under the ravine |
 | 6 | Library hall | dark arena cleared | boss door: every living player in the circle for 5 s | 1800 x 320, 1200 high |
 | 7 | Boss room | boss door, locks behind | boss dead: victory ending, match over (Johnny) | radius 1200 |
@@ -24,16 +24,19 @@ The arena starts as a cave (Johnny, 2026-12-28); ruins and other structures come
 ### The drop
 - A narrow crack. Players wall-run along one side, jump to the other side lower down, and so on. No fake gravity and no screen roll (Johnny).
 - It folds: at each ledge players turn round, so the runs lie above each other and take little ground (Johnny). An even number of runs, so the last one heads back west and the arena lies under the ravine.
+- Measured in the game: a wall-run stays level, so all height is lost in the jump across, 180 to 405 for a 240 wide crack. A crack 300 wide could not be crossed. Every run is: jump to the north wall, run, jump across, land lower on the south wall, step off onto the next ledge.
+- Every run must start on the north wall. The south strip lets go of a player who has not been there since the last ledge, or a whole run could be done without crossing.
+- The crack goes on 300 below the last ledge, so falling is never the way out.
 - Ledges count in order. Landing on a ledge or the bottom without touching the one before is a fall, or falling would be the fastest way down.
 
 ### The dark arena
 - Ruins, neither a maze nor an empty floor (Johnny): about 8 clearings joined by wide paths, broken walls and statues between them. Every clearing has room to run circles round zombies and at least two ways out. No dead ends.
 - Pitch black. The flashlight goes out at the entrance and comes back in the hall. Light comes from zombie eyes, kills, finished boxes and gunfire.
-- Soul boxes: each game picks 4 of the 8 clearings at random. Zombies killed near a box fill it: 10 kills solo, 13, 17 and 20 with two, three and four players. For scale, round 11 has 34 zombies solo and 89 with four players (`_zm.gsc:3844`).
-- The blood of every kill runs a short way along the path to the nearest unfinished box, and to the library gate once all 4 are full. It follows the paths between clearings, never straight through a wall.
+- Soul boxes: each game picks 4 of the 8 clearings at random, and a random order. One box is awake at a time; the next one appears when it is full (Johnny: random order; one at a time is Claude's reading). Zombies killed near a box fill it: 10 kills solo, 13, 17 and 20 with two, three and four players. For scale, round 11 has 34 zombies solo and 89 with four players (`_zm.gsc:3844`).
+- The blood of every kill runs a short way along the path to the box that is awake, and to the library gate once all 4 are full. It follows the paths between clearings, never straight through a wall.
 - A full box stays lit, so the arena gets brighter as players get on.
 - The break between rounds is very short here, because no zombies means no light.
-- The arena needs a solid roof: Ricky's ravine floor and sky are right above it.
+- The arena needs a solid roof: Ricky's ravine floor and sky are right above it. Its ceiling hangs about 600 high over the paths and up to 1250 over the clearings (Johnny asked for higher).
 - The numbers here are first guesses by Claude, tuned in ravine-C4.
 
 ## Rules
@@ -77,7 +80,7 @@ The arena starts as a cave (Johnny, 2026-12-28); ruins and other structures come
 | Boss | the real demon, no stand-in; to discuss with Johnny when the map stands | open |
 
 - Shadows: the tools' `FX_Lights.pdf` warns that effect lights have shadows always live or off, and live ones use up the shadow budget fast. So blood pools never cast shadows; only the flashlight may.
-- Wall-run surface: material `clip_ai_wallrun` exists (checked) but its name says AI. C2b finds how players are limited to the marked walls.
+- Wall-run surface (measured): the game only allows it on a material with a surface type. The paint `grip` has "rock", all others "<none>"; `mapgen/drop.py` lists the strips. Real wall textures have a surface type of their own, so the look chunk must keep every other wall of the drop without one, or cover it with an unseen `clip_player` wall.
 - Boss facts for that talk: the Mod Tools ship only two zombie types and a dog as `aitype` (checked). The Margwa and Panzersoldat scripts are there without models.
 
 ## How the map is made

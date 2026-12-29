@@ -14,6 +14,7 @@ sound,zm_ravine
 scriptparsetree,scripts/zm/zm_ravine.gsc
 scriptparsetree,scripts/zm/zm_ravine.csc
 scriptparsetree,scripts/zm/ravine/dev.gsc
+scriptparsetree,scripts/zm/ravine/drop.gsc
 scriptparsetree,scripts/zm/ravine/arena.gsc
 
 // Dark arena placeholders, see scripts/zm/ravine/arena.gsc

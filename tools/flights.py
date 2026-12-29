@@ -31,24 +31,15 @@ def markers():
         yield B.Brush(L.ring(x, y+ASIDE, 130, 16), L.DEEP, L.DEEP+6, paint.get(name, 'crystal'), 'marker')
 
 
-def planned_drop(x0, x1, y0, y1):
-    """The plan until ravine-C3 builds it: white ledges, and strips where players run, pink on the far wall, green on the near one."""
-    down = -L.DEEP/4
-    for i in range(4):
-        start, end = (x0+160, x1-160) if i % 2 == 0 else (x1-160, x0+160)
-        for j in range(3):
-            a, b = ((start+(end-start)*(j+f)/3, -down*(i+(j+f)/3)+60) for f in (.12, .88))
-            (xa, za), (xb, zb) = sorted((a, b))
-            y = y1-12 if j % 2 == 0 else y0
-            yield B.Brush(L.rect(xa, y, xb, y+12), [za-22, zb-22, zb-22, za-22], [za+22, zb+22, zb+22, za+22],
-                          'perk' if j % 2 == 0 else 'shop', 'planned run')
-        z = -down*(i+1)
-        if i < 3:
-            yield B.Brush(L.rect(x1-150, y0, x1, y1) if i % 2 == 0 else L.rect(x0, y0, x0+150, y1), z-20, z, 'carving', 'planned ledge')
+def south_strips():
+    """The copy has no south wall, so the strips on it are shown as thin plates, in another colour than those on the north wall."""
+    for s in L.STRIPS:
+        if s.y == L.CRACK_Y[0]:
+            yield B.Brush(L.rect(s.x[0], s.y+ASIDE, s.x[1], s.y+ASIDE+6), *s.z, 'crystal', 'south strip')
 
 
 def open_copy():
-    x0, x1, y0, y1 = L.EDGE_X, max(x for c in L.drop.CELLS for x, _ in c.outline), *L.EDGE_Y
+    x0, x1, y0, y1 = L.EDGE_X, L.drop.FAR, *L.EDGE_Y
     for b in B.solids():
         xs, ys = zip(*b.outline)
         arena = b.paint == 'arena' and min(b.low) >= L.DEEP-L.WALL and max(xs) <= L.ARENA_X[1]+L.WALL
@@ -59,7 +50,7 @@ def open_copy():
         yield B.Brush([(x, y+ASIDE) for x, y in b.outline], [min(z, cut-20) for z in b.low], [min(z, cut) for z in b.high],
                       'landing' if b.note == 'rock' else b.paint, 'copy')
     yield from markers()
-    yield from planned_drop(x0, x1, y0+ASIDE, y1+ASIDE)
+    yield from south_strips()
 
 
 def smooth(points, speed):
@@ -101,11 +92,11 @@ def whole():
 
 
 def drop():
-    x = sum(p[0] for p in L.drop.CELLS[0].outline)/4
+    x = (L.EDGE_X+L.drop.FAR)/2
     y = sum(L.EDGE_Y)/2+ASIDE
-    path = smooth([(x-1500, y-1500, 500), (x-500, y-1700, 200), (x, y-1500, -300), (x+100, y-1200, -900),
-                   (x-100, y-1300, -1250), (x, y-2300, -700)], 260)
-    return [(p, (x, y, max(min(p[2]-150, 0), -1350) if i < len(path)*.8 else -750)) for i, p in enumerate(path)]
+    path = smooth([(x-1500, y-1500, 500), (x-500, y-1700, 200), (x, y-1500, -400), (x+100, y-1200, -1100),
+                   (x-100, y-1300, -1550), (x, y-2700, -900)], 260)
+    return [(p, (x, y, max(min(p[2]-150, 0), -1650) if i < len(path)*.8 else -900)) for i, p in enumerate(path)]
 
 
 # blood: the way through the arena again, with a pretended kill every second and a half
@@ -133,7 +124,7 @@ def install(steps):
     copy = list(open_copy())
     B.solids = lambda: solids()+copy
     B.build = lambda: add_flights(text())
-    script = (ROOT/'tools/flights.gsc').read_text(encoding='utf-8').replace('__STEP__', str(STEP))
+    script = (ROOT/'tools/flights.gsc').read_text(encoding='utf-8').replace('__STEP__', str(STEP)).replace('__DEEP__', str(L.DEEP))
     build.files = lambda: testmap.files(files(), 'flights', script, L.NAME)
     sys.argv = ['build.py']+(['--steps', steps] if steps else [])
     build.main()

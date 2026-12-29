@@ -1,6 +1,5 @@
 """Checks the dark arena script without the game. Its route rule is copied here and tried on the real layout."""
 import heapq
-import itertools
 import math
 import re
 import sys
@@ -76,12 +75,11 @@ def shortest(start, end):
     raise AssertionError(f'no way from {start} to {end}')
 
 
-CHOICES = [c for n in range(1, 5) for c in itertools.combinations(MAY_HOLD_A_BOX, n)]  # boxes that are still open
+CHOICES = [(name,) for name in MAY_HOLD_A_BOX]  # one box is awake at a time
 
 
 class ArenaRoute(unittest.TestCase):
     def test_walking_distances_are_the_shortest(self):
-        self.assertEqual(sum(len(c) == 4 for c in CHOICES), 70)
         for open_boxes in [('gate',), *CHOICES]:
             to_go = walk_distances(open_boxes)
             for start in L.CLEARINGS:

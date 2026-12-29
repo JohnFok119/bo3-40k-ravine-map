@@ -1,4 +1,5 @@
 // The dark arena: four soul boxes, blood that points the way to them, and the gate to the library hall.
+// The boxes stand in random clearings and wake up one at a time in a random order; the blood leads to the one awake.
 // The clearings and the paths between them are structs written by mapgen/build_map.py.
 // To test without zombies, call ravine_arena::fake_kill( origin ) once the level flag "descent_done" is set.
 #using scripts\codescripts\struct;
@@ -20,8 +21,8 @@
 #define ARENA_EAST			6400
 #define ARENA_SOUTH			-2000
 #define ARENA_NORTH			2000
-#define ARENA_FLOOR			-1500
-#define ARENA_ROOF			-900
+#define ARENA_FLOOR			-1800
+#define ARENA_ROOF			-250
 #define ARENA_MARGIN		32
 
 #define ROUND_PAUSE			2
@@ -77,13 +78,15 @@ function start_arena()
 		level.ravine_arena_clearings[ spot.script_noteworthy ] = spot;
 	}
 
-	// Never the entrance or the gate.
+	// Shuffled, so both the places and the order differ every game. Never the entrance or the gate.
 	names = array::randomize( Array( "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8" ) );
 	level.ravine_arena_boxes = [];
 	for ( i = 0; i < ARENA_BOXES; i++ )
 	{
-		level.ravine_arena_boxes[ names[ i ] ] = new_box( level.ravine_arena_clearings[ names[ i ] ].origin );
+		level.ravine_arena_boxes[ i ] = new_box( names[ i ] );
 	}
+	level.ravine_arena_turn = 0;
+	box_show_empty( box_awake() );
 	level.ravine_arena_pools = [];
 
 	// No zombies means no light, so the break between rounds is very short in here.
@@ -124,49 +127,49 @@ function in_arena( origin )
 
 // ------------------------------------------------------------------------------------------------- soul boxes
 
-function new_box( origin )
+function new_box( name )
 {
 	box = SpawnStruct();
-	box.origin = origin;
+	box.name = name;
+	box.origin = level.ravine_arena_clearings[ name ].origin;
 	box.kills = 0;
-	box.full = false;
-	box_show_empty( box );
 	return box;
+}
+
+// The one box that takes kills now. Undefined once all are full.
+function box_awake()
+{
+	return level.ravine_arena_boxes[ level.ravine_arena_turn ];
 }
 
 function fill_box( origin )
 {
-	nearest = undefined;
-	best = BOX_REACH * BOX_REACH;
-	foreach ( box in level.ravine_arena_boxes )
-	{
-		if ( !box.full && Abs( origin[ 2 ] - box.origin[ 2 ] ) <= BOX_HEIGHT && Distance2DSquared( origin, box.origin ) <= best )
-		{
-			nearest = box;
-			best = Distance2DSquared( origin, box.origin );
-		}
-	}
-	if ( !IsDefined( nearest ) )
+	box = box_awake();
+	if ( !IsDefined( box ) || Abs( origin[ 2 ] - box.origin[ 2 ] ) > BOX_HEIGHT || Distance2D( origin, box.origin ) > BOX_REACH )
 	{
 		return;
 	}
 
 	// Fixed by the players connected at the first kill, so a box never changes its mind half way.
-	if ( !IsDefined( nearest.need ) )
+	if ( !IsDefined( box.need ) )
 	{
-		nearest.need = kills_needed( GetPlayers().size );
+		box.need = kills_needed( GetPlayers().size );
 	}
-	nearest.kills++;
-	if ( nearest.kills < nearest.need )
+	box.kills++;
+	if ( box.kills < box.need )
 	{
-		box_show_progress( nearest );
+		box_show_progress( box );
 		return;
 	}
 
-	nearest.full = true;
-	box_show_full( nearest );
-	PlaySoundAtPosition( SOUND_BOX_FULL, nearest.origin );
-	if ( all_full() )
+	box_show_full( box );
+	PlaySoundAtPosition( SOUND_BOX_FULL, box.origin );
+	level.ravine_arena_turn++;
+	if ( IsDefined( box_awake() ) )
+	{
+		box_show_empty( box_awake() );
+	}
+	else
 	{
 		clear_arena();
 	}
@@ -187,18 +190,6 @@ function kills_needed( players )
 		return NEED_THREE_PLAYERS;
 	}
 	return NEED_FOUR_PLAYERS;
-}
-
-function all_full()
-{
-	foreach ( box in level.ravine_arena_boxes )
-	{
-		if ( !box.full )
-		{
-			return false;
-		}
-	}
-	return true;
 }
 
 function clear_arena()
@@ -235,8 +226,8 @@ function box_show_full( box )
 
 // ------------------------------------------------------------------------------------------------- the way
 
-// The point the blood aims at: of all clearings in a straight, open line from here, the one on the shortest walk to a box
-// that still wants kills, or to the gate. Looking for an open line keeps the blood from pointing into rock.
+// The point the blood aims at: of all clearings in a straight, open line from here, the one on the shortest walk to the box
+// that is awake, or to the gate. Looking for an open line keeps the blood from pointing into rock.
 function next_step( origin )
 {
 	to_go = walk_distances();
@@ -285,21 +276,12 @@ function nearest_clearing( origin )
 	return nearest;
 }
 
-// How far each clearing is, walking along the paths, from the nearest place the blood should lead to.
+// How far each clearing is, walking along the paths, from the place the blood should lead to.
 function walk_distances()
 {
 	to_go = [];
-	foreach ( name, box in level.ravine_arena_boxes )
-	{
-		if ( !box.full )
-		{
-			to_go[ name ] = 0;
-		}
-	}
-	if ( to_go.size == 0 )
-	{
-		to_go[ "gate" ] = 0;
-	}
+	box = box_awake();
+	to_go[ ( IsDefined( box ) ? box.name : "gate" ) ] = 0;
 
 	shorter = true;
 	while ( shorter )

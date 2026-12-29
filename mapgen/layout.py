@@ -13,6 +13,7 @@ def _all(name):
 
 
 CELLS, BLOCKS, SLOPES, ROCKS, LIGHTS, VIEWS = map(_all, ('CELLS', 'BLOCKS', 'SLOPES', 'ROCKS', 'LIGHTS', 'VIEWS'))
+STRIPS, LEDGES = drop.STRIPS, drop.LEDGES
 CARVING, TOP_VIEW, START, START_ANGLE = lower.CARVING, ravine.TOP_VIEW, ravine.START, ravine.START_ANGLE
 JUMPS = {name: spot for area in AREAS for name, spot in area.JUMPS.items()}
 WALKS = [ravine.WALK, [*drop.WALK, *arena.WALK, *lower.WALK]]  # the drop itself cannot be walked, so the filmed walk skips it

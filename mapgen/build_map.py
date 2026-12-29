@@ -120,6 +120,24 @@ def walls(cell, cells):
     return out
 
 
+def cut_strips(brushes, strips):
+    """Gives a patch of a wall its own paint: the wall is cut into the patch and the pieces around it."""
+    for strip in strips:
+        for wall in brushes:
+            xs, ys = zip(*wall.outline)
+            x0, x1, y0, y1, low, high = min(xs), max(xs), min(ys), max(ys), wall.low[0], wall.high[0]
+            if (wall.note.endswith('wall') and strip.y in (y0, y1) and x0 <= strip.x[0] and strip.x[1] <= x1
+                    and low <= strip.z[0] and strip.z[1] <= high):
+                break
+        else:
+            raise ValueError(f'No wall holds all of {strip}')
+        piece = lambda a, b, c, d, paint: Brush(L.rect(a, y0, b, y1), c, d, paint, wall.note)
+        pieces = [(x0, x1, low, strip.z[0], wall.paint), (x0, x1, strip.z[1], high, wall.paint),
+                  (x0, strip.x[0], *strip.z, wall.paint), (strip.x[1], x1, *strip.z, wall.paint), (*strip.x, *strip.z, 'grip')]
+        brushes.remove(wall)
+        brushes += [piece(*p) for p in pieces if p[1]-p[0] >= 1 and p[3]-p[2] >= 1]
+
+
 def block_outline(block):
     a, (w, d, _), (x, y, _) = math.radians(block.turn), block.size, block.at
     return [(x+u*math.cos(a)-v*math.sin(a), y+u*math.sin(a)+v*math.cos(a))
@@ -135,6 +153,7 @@ def solids():
         if cell.roof:
             out.append(Brush(outline, cell.top, cell.top+L.WALL, cell.area, f'{cell.area} roof'))
         out += walls(cell, L.CELLS)
+    cut_strips(out, L.STRIPS)
     for rock in L.ROCKS:
         out.append(Brush(rock.outline, rock.low, rock.high, rock.area, 'rock'))
     for slope in L.SLOPES:
@@ -258,6 +277,10 @@ def build():
         ways = [b if a == name else a for a, b in L.PATHS if name in (a, b)]
         out.entity({'classname': 'script_struct', 'targetname': 'arena_clearing', 'script_noteworthy': name,
                     'script_string': ' '.join(ways), 'origin': place((x, y, L.DEEP))})
+    # Read by scripts/zm/ravine/drop.gsc. radius: half the ledge's length.
+    for i, (a, b, z) in enumerate(L.LEDGES):
+        out.entity({'classname': 'script_struct', 'targetname': 'drop_ledge', 'script_int': i, 'radius': (b-a)/2,
+                    'origin': place(((a+b)/2, sum(L.CRACK_Y)/2, z))})
     for light in L.LIGHTS:
         out.entity({'classname': 'light', 'PRIMARY_TYPE': 'PRIMARY_OMNI', 'PRIMARY_NOSHADOWMAP': 0, 'def': 'white_light',
                     '_color': ' '.join(map(number, light.colour)), 'origin': place(light.at), 'radius': light.radius,

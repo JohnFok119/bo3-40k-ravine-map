@@ -66,7 +66,7 @@ function run()
 			if ( first.script_noteworthy == "blood" && i % 6 == 0 && i + 6 < points.size )
 			{
 				spot = points[ i + 6 ].origin; // where the camera will be in a moment, so the marks lie ahead
-				ravine_arena::fake_kill( ( spot[ 0 ], spot[ 1 ], -1500 ) );
+				ravine_arena::fake_kill( ( spot[ 0 ], spot[ 1 ], __DEEP__ ) );
 				aim = ravine_arena::next_step( spot );
 				full = 0;
 				foreach ( box in level.ravine_arena_boxes )
