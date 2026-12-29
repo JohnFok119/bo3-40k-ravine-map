@@ -25,8 +25,8 @@ def files(data, name, script, map_name):
     return data
 
 
-def play_keys(ready, done, name, seconds, film=None, taps=True, fire=False):
-    """Starts the game and holds forward and sprint, tapping jump and the fire button if asked, from the text ready until the text done.
+def play_keys(ready, done, name, seconds, film=None, taps=True, fire=False, use=False):
+    """Starts the game and holds forward and sprint, tapping jump and the fire button and holding Use again and again if asked, from the text ready until the text done.
     Everything the test script printed goes to out/play/<name>.txt."""
     import play
     play.u.SetProcessDpiAwarenessContext(play.C.c_void_p(-4))
@@ -37,6 +37,12 @@ def play_keys(ready, done, name, seconds, film=None, taps=True, fire=False):
     play.launch(1)
     try:
         while time.time()-began < seconds:
+            if held and use:  # held .7 s, as the game asks for, then let go for a moment
+                phase = (time.time()-began) % 1
+                if phase < .8:
+                    play.key(0x46, True, phase > .1)
+                else:
+                    play.key(0x46, False)
             if held:  # tap jump about nine times a second; the slow checks below run once a second
                 if taps:
                     play.key(0x20, True)
@@ -93,7 +99,7 @@ def play_keys(ready, done, name, seconds, film=None, taps=True, fire=False):
                 result = 'DONE'
                 break
     finally:
-        for code in (play.KEY_W, 0x10, 0x20):
+        for code in (play.KEY_W, 0x10, 0x20, 0x46):
             play.key(code, False)
         if rec:
             rec.stop(gain=1/record.QUIET)

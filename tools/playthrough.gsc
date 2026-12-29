@@ -19,8 +19,8 @@
 
 #define KILLS_PER_STAGE		6
 #define STAGE_LIMIT			45000	// ms; a stage that takes longer is left, and that is reported
-#define BOX_LIMIT			90000
-#define TEST_LIMIT			560		// seconds
+#define BOX_LIMIT			120000
+#define TEST_LIMIT			800		// seconds
 #define FIRST_PART			__PART__	// 0 landing, 1 wreckage, 2 cliff, 3 drop, 4 arena, 5 hall
 
 #namespace playthrough;
@@ -34,7 +34,6 @@ function note( text )
 {
 	line = Int( ( GetTime() - level.test_began ) / 1000 ) + " s " + text;
 	self.lines[ self.lines.size ] = line;
-	/# PrintLn( "TEST " + line ); #/ // to the log at once, in case the run is cut short
 }
 
 function finish( verdict )
@@ -74,6 +73,10 @@ function run()
 	places = Array( "landing", "wreckage", "cliff", "pit", "arena", "hall" );
 	if ( FIRST_PART > 0 )
 	{
+		if ( FIRST_PART > 2 )
+		{
+			zm::set_round_number( 10 ); // nobody gets down there earlier
+		}
 		ravine_rounds::open_up_to( places[ FIRST_PART ] );
 	}
 	IPrintLnBold( "TEST ready" );

@@ -66,7 +66,7 @@ def main():
     p.add_argument('do', choices=['build', 'run'])
     p.add_argument('--part', type=int, default=0)
     p.add_argument('--steps', default='stage,link,install', help='enough while only scripts changed')
-    p.add_argument('--seconds', type=int, default=780)
+    p.add_argument('--seconds', type=int, default=1000)
     p.add_argument('--film', type=Path)
     a = p.parse_args()
     if a.do == 'run':

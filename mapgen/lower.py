@@ -283,7 +283,7 @@ THINGS = [
 ]
 BLOCKS = [
     *posts('Library gate', EAST+50, 0, 160, 90, DEEP),
-    Block('Ammo refill', 'shop', (*AMMO, DEEP), (60, 24, 30)),
+    Block('Ammo refill', 'barrier', (*AMMO, DEEP), (60, 24, 30)),
 ]
 CARVING = None
 VIOLET, TEAL = (.56, .50, .95), (.40, .95, .92)

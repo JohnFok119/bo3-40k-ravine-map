@@ -96,6 +96,12 @@ def whole():
     return out
 
 
+def ravine():
+    """Up the ravine past the shops and both barriers to the pit gate."""
+    path = smooth([(x, y, z+110) for x, y, z in L.WALKS[0] if x < L.EDGE_X-250], 330)
+    return [(p, path[min(i+6, len(path)-1)] if i+1 < len(path) else None) for i, p in enumerate(path)]
+
+
 def lower():
     """Through the library hall and once round the boss room."""
     d, f, bx = L.DEEP, L.BOSS_FLOOR, L.lower.BOSS_X
@@ -117,7 +123,7 @@ def drop():
 
 
 # blood: the way through the arena again, with a pretended kill every second and a half
-FLIGHTS = {'inside': inside, 'whole': whole, 'lower': lower, 'drop': drop, 'blood': inside}
+FLIGHTS = {'ravine': ravine, 'inside': inside, 'whole': whole, 'lower': lower, 'drop': drop, 'blood': inside}
 
 
 def add_flights(text):

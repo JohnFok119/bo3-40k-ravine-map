@@ -29,7 +29,7 @@ BOSS_FLOOR = DEEP-300       # stairs lead down to it
 COLOURS = {
     'landing': (.42, .42, .42), 'wreckage': (.50, .40, .28), 'cliff': (.52, .50, .22), 'pit': (.24, .40, .22),
     'arena': (.20, .30, .50), 'hall': (.34, .24, .48), 'boss': (.46, .20, .20),
-    'barrier': (.95, .40, .05), 'perk': (.85, .10, .55), 'pap': (.95, .80, .10), 'shop': (.10, .75, .20),
+    'perk': (.85, .10, .55), 'pap': (.95, .80, .10), 'shop': (.10, .75, .20),
     'teleporter': (.15, .45, 1), 'crystal': (.10, .90, .85), 'statue': (.08, .08, .10), 'carving': (.80, .75, .65),
 }
 
@@ -49,6 +49,7 @@ STONES = {
     'books': ('t7_wood.gdt', 't7_wood_burned', (1.6, 1.3, 1.1), 200),                       # reads as rows of dark spines
     'shelf': ('t7_wood.gdt', 't7_wood_worn_dark_oak', (.30, .26, .28), 128),
     'stone': ('t7_stone.gdt', 't7_stone_travertine', (.34, .34, .42), 512),                 # the statue and the figures
+    'barrier': ('t7_metal.gdt', 't7_metal_panel_rust_brown', (.9, .8, .75), 256),           # gates and what the players buy open
 }
 # The light of the closed rooms: no sun, and an eye that does not get used to the dark, or black would turn grey.
 # ev is the brightness the picture is set for: higher is darker. Johnny tunes the darkness here.

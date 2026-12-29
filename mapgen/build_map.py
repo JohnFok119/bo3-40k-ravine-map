@@ -363,10 +363,18 @@ def build():
                     'origin': place(eye), 'angles': angles})
 
     # Light and visibility volumes, as in the Mod Tools' template.
-    ground = -L.WALL-8      # the sky's light reaches the ravine and the mouth of the drop, the rooms below have their own
-    for light, a, b in (('default_day', (*low[:2], ground), high), (f'{L.NAME}_deep', low, (*high[:2], ground))):
+    # The sky's light reaches the ravine and down the drop. The dark arena and the rooms behind it have their own.
+    ground, door = -L.WALL-8, L.ARENA_X[1]
+    for light, a, b in (('default_day', (*low[:2], ground), high), ('default_day', (door, *low[1:]), (*high[:2], ground)),
+                        (f'{L.NAME}_deep', low, (door, high[1], ground))):
         out.entity({'classname': 'volume_sun', 'ssi': light, 'grid_density': 32, 'shadowBiasScale': 1, 'shadowSplitDistance': 2000,
                     'ssi1': light, 'streamLighting': 1}, [box(a, b)], 'sun_volume')
+    # The eye must not get used to the dark rooms, or black turns grey. The light areas above cannot promise that (seen in the
+    # game: it depended on where the player came from), this one can. Hall and boss room look best with the normal eye.
+    ev = L.DEEP_LIGHT
+    out.entity({'classname': 'volume_exposure', 'ev': ev['ev'], 'evmin': ev['evmin'], 'evmax': ev['evmax'], 'evcmp': ev['evcmp'],
+                'secondsLerpToDarker': 1, 'secondsLerpToLighter': 1, 'AUTO_PRIORITY': 1, 'BANK_1': 1, 'priority': 1,
+                'spawnflags': 2049}, [box((L.HALL_X[1], *low[1:]), (door, high[1], ground))], 'exposure_volume')
     for i, probe in enumerate(L.PROBES):    # the keys of the Mod Tools' template
         out.entity({'classname': 'reflection_probe', 'origin': place(probe.at), 'radius': probe.radius, 'ao_power': 2, 'ao_range': 16,
                     'ao_strength': 1, 'blend_maxs': '3 3 3', 'blend_mins': '3 3 3', 'box': 1, 'client_server': 'ClientSide',
