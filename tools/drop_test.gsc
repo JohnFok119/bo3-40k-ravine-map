@@ -244,7 +244,6 @@ function fill_boxes()
 		{
 			ravine_arena::fake_kill( level.ravine_arena_boxes[ i + 1 ].origin );
 		}
-		aim = ravine_arena::next_step( box.origin + ( 250, 0, 0 ) );
 		for ( kill = 0; kill < 10; kill++ )
 		{
 			self.lines[ self.lines.size ] = "kill " + ( kill + 1 ) + " turn " + level.ravine_arena_turn + " cleared " + level flag::get( "dark_cleared" );
@@ -252,6 +251,6 @@ function fill_boxes()
 			wait 0.05;
 		}
 		self.lines[ self.lines.size ] = "box " + box.name + " kills " + box.kills + " turn " + level.ravine_arena_turn + " cleared "
-			+ level flag::get( "dark_cleared" ) + " blood beside it pointed to " + aim + " box at " + box.origin;
+			+ level flag::get( "dark_cleared" ) + " box at " + box.origin;
 	}
 }
