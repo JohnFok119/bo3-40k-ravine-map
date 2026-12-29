@@ -69,6 +69,27 @@ The [linked moment at 0:37](https://www.youtube.com/watch?v=ncauRK9f75Q&t=37s) f
 
 The lower centre of the 1:36 thumbnail reads about `#191306`, compared with `#1B1609` in the pinch study. These are median screen colours sampled across the middle half of the frame, 80–93% down. Use them to compare the shadows. Set final exposure in game with the player moving and the weapon in view.
 
+### Fog and silhouette study
+
+The [march at 0:08](https://www.youtube.com/watch?v=ncauRK9f75Q&t=8s) shows a high opening. By [1:36](https://www.youtube.com/watch?v=ncauRK9f75Q&t=96s), pale air extends down behind the figures. The nearest ledge stays dark, the group reads in silhouette and the cliff behind them loses contrast. The [native BO3 pass](../../review/The-Cut-Volumetric.mp4) at 0:07 has a dark strip in the middle of the approach with brighter shafts on either side. Facing the entrance at 0:16, the shafts almost disappear.
+
+| View | Brightest upper strip | Foreground |
+| --- | ---: | ---: |
+| March, 1:36 | 110 | 20 |
+| BO3, 32 m forward | 54 | 27 |
+| BO3, 32 m looking back | 39 | 26 |
+| Earlier bright BO3 trial, forward | 125 | 50 |
+
+These are approximate screen values from storyboard thumbnails and gameplay stills, on a 0–255 scale. Compare the relative pattern within each image. Cameras, grading and compression differ. Take the median Rec. 709 luma of each of 40 equal-width strips across the band 18–28% down the picture. Report the highest median. Sample foreground luma at 26–47% across and 73–84% down to avoid the weapon and HUD.
+
+[Math Roodhuizen’s lighting breakdown](https://www.exp-points.com/math-roodhuizen-the-stylized-wilderness) shows how shadowed foreground shapes frame progressively lighter layers. [Frostbite’s scattering notes](https://media.contentapi.ea.com/content/dam/eacom/frostbite/files/s2016_pbs_frostbite_sky_clouds.pdf#page=10) explain the two controls that matter here. Extinction reduces the contrast of distant surfaces. Scattered light adds brightness along the sightline. BO3’s [volumetric lighting](https://www.nvidia.com/en-us/geforce/news/call-of-duty-black-ops-3-graphics-and-performance-guide/) makes shafts visible. The installed Mod Tools define the directional scatter boost in stops in `deffiles/fog.awi`. The current +5.45 setting scales that contribution by about 44 before exposure. Probe lookup is off in [level.py](level.py) and probe contribution is zero in [assets.py](assets.py).
+
+**Next experiment, untested.** Lock the camera at 32 m, eye height about 1.6 m, looking down 2° at 115° horizontal FOV. At 23% of frame height, the generated wall profiles leave about 14% of frame width open to a point 20 m ahead and 4% to 40 m. This estimate excludes props and fog. Test the haze behind the nearer shelf first.
+
+1. Place equal matte silhouettes 6, 14 and 26 m ahead. Keep the flashlight off. Capture world fog alone, then add diffuse probe scattering alone with the directional term disabled. Check whether the middle figure separates while the far one fades. A uniform lift in the shadows fails this test.
+2. If the middle stays dark, check the baked probe lighting and the opening above the 48–52 m stretch. Test a local change to upper rock occlusion there before raising global brightness. Keep the walkable lane intact.
+3. Add directional scatter in small increments with the camera and moon angle fixed. Check the silhouettes again while moving, facing back and with the flashlight on. Reject an obvious shaft edge, a bright floor or a visible cutoff around the player.
+
 ## First in-game checks
 
 Start with **32–72 m** (X 1280–2880). Stand at 36 m looking forward. The left shelf is 8 m ahead, the right shelf is 20 m ahead and the low entrance is 26 m ahead. This puts all three visibility tests in one view. Test one route at a time before combining them.
