@@ -114,9 +114,9 @@ def convert():
     gdt.append(asset(
         'haze', 'fog', type='fog', worldfog=1, basedist=0, halfdist=370,
         baseheight=64, halfheight=185, skyhalfheightoffset=145, worldfogskysize=65000,
-        fogcolor='0.79 0.73 0.34 1', fogintensity=0.018, fogopacity=0.995,
-        sunfog=1, sunfogcolor='0.93 0.86 0.43 1', sunfogopacity=0.99, sunfogintensity=0.25,
-        sunfoginner=0, sunfogouter=40, sunpitchoffset=0, sunyawoffset=0,
+        fogcolor='0.84 0.78 0.38 1', fogintensity=0.14, fogopacity=0.995,
+        sunfog=1, sunfogcolor='0.93 0.86 0.43 1', sunfogopacity=0.99, sunfogintensity=0.22,
+        sunfoginner=0, sunfogouter=55, sunpitchoffset=0, sunyawoffset=0,
         litfog=0, atmospherefog=0, probebakeworldfogdensityscaler=0.1,
     ))
     gdt.append(asset(

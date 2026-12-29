@@ -4,11 +4,11 @@ A 160-metre desert ravine at night for Black Ops III Zombies. Fractured shale wa
 
 [Open ravine walkthrough](review/The-Cut-Backlight.mp4) · [First night pass](review/The-Cut-Night.mp4) · [Earlier daylight pass](review/The-Cut.mp4) · [Clear cliff study](review/Cliff-study.mp4) · [Map notes and references](map/ravine/README.md) · [Interactive plan](map/ravine/plan.html)
 
-[Flashlight off and on in BO3](review/The-Cut-Flashlight.mp4) · [Previous backlight study](review/Backlight.jpg)
+[360° fog check in BO3](review/The-Cut-360.mp4) · [First flashlight pass](review/The-Cut-Flashlight.mp4) · [Previous backlight study](review/Backlight.jpg)
 
-![Player flashlight in the ravine](review/Flashlight.jpg)
+![Looking back toward the entrance with the flashlight off](review/Looking-Back.jpg)
 
-Double-tap **Use** to toggle the flashlight. The latest recording compares the same view with the beam off and on, then follows the player through the fog. The four earlier walkthroughs cover the full route at player height. The recordings are silent. Zombie spawns were paused for the survey. Enemy landing positions and eye visibility still need a combat pass.
+Double-tap **Use** to toggle the flashlight. The 360° recording shows two turns from the same position, first with the beam off and then with it on. Both turns pause facing back toward the entrance. The recordings are silent. Zombie spawns were paused for the survey. Enemy landing positions and eye visibility still need a combat pass.
 
 ## Run locally
 

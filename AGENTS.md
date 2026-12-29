@@ -4,5 +4,5 @@
 - Run BO3's map compiler from the tools `bin` directory so it finds the navigation settings. Check for a nonempty ground navmesh even on exit code zero.
 - For rigid environment models, Treyarch's `LOD0` bullet collision option stores `High` in the GDT. Literal `LOD0` produced fallback models in a fastfile. Check the linked XModels and bullet report.
 - The Cut is an open ravine at night. Keep the foreground near black with the flashlight off, with distant yellow-green backlight and open sky between towering cliffs. The flashlight follows player aim. Keep overhead spotlights and the broken pulley out of the map. Judge the silhouette from player height in BO3.
-- Keep fog `basedist` at zero. A positive start distance created a visible ring of clear air that followed the player. Check the fog in motion with the flashlight off and on.
+- Keep fog `basedist` at zero to avoid a ring of clear air around the player. World fog must stay visible in every direction. Use directional fog only for the backlight. Verify a full turn facing both ends of the ravine with the flashlight off and on.
 - Cover the playable area with a `volume_worldfog` brush and assign the fog asset to its active lighting states. Setting `fsi` on worldspawn alone left the ravine clear in BO3.
