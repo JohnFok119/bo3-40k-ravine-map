@@ -134,10 +134,10 @@ def hall():
 READY = (WEST+150, 0), 110                               # the circle before the boss door: middle, radius
 AMMO = bay_middle(8), -TABLE_Y+TABLE[1]/2+16
 
-# Where the shops stand: x, y, z and the way the machine is turned; 0 stands against the north wall, 180 against the south one.
+# Where the shops stand: x, y, z and the way the machine looks. Read by rounds.py.
 _BACK = HALF-CASE-26
 _NAMES = ('Juggernog', 'Speed Cola', 'Double Tap', 'Quick Revive', 'Stamin-Up', 'Mule Kick', 'Deadshot', 'Pack-a-Punch')
-PERK_SPOTS = {name: (bay_middle(MACHINE_BAYS[i//2]), (1-2*(i % 2))*_BACK, DEEP, 180*(i % 2)) for i, name in enumerate(_NAMES)}
+PERK_SPOTS = {name: (bay_middle(MACHINE_BAYS[i//2]), (1-2*(i % 2))*_BACK, DEEP, 90 if i % 2 else 270) for i, name in enumerate(_NAMES)}
 
 
 # --- the statue and its room ------------------------------------------------------------------------------------------

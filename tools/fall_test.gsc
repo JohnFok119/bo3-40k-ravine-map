@@ -9,6 +9,7 @@
 
 #using scripts\zm\_zm;
 #using scripts\zm\_zm_laststand;
+#using scripts\zm\ravine\rounds;
 
 #define OUTSIDE		( 6100, -25, 8 ) // on the ravine floor, short of the drop
 #define MOUTH		( 6500, -25, 8 ) // on the top floor of the drop
@@ -30,6 +31,7 @@ function run()
 	level.fall_test_running = true;
 	self endon( "disconnect" );
 	level flag::wait_till( "initial_blackscreen_passed" );
+	ravine_rounds::open_up_to( "pit" ); // a player in a closed area is killed
 	level thread calm();
 	self FreezeControls( true );
 	wait 2;

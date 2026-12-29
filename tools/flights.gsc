@@ -6,6 +6,7 @@
 #insert scripts\shared\shared.gsh;
 
 #using scripts\zm\ravine\arena;
+#using scripts\zm\ravine\rounds;
 
 #namespace flights;
 
@@ -23,6 +24,7 @@ function run()
 {
 	self endon( "disconnect" );
 	level flag::wait_till( "initial_blackscreen_passed" );
+	ravine_rounds::open_up_to( "boss" ); // a player in a closed area is killed
 	self EnableInvulnerability();
 	self DisableWeapons();
 	self HideViewModel();

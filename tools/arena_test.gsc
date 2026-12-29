@@ -7,6 +7,7 @@
 #insert scripts\shared\shared.gsh;
 
 #using scripts\zm\ravine\arena;
+#using scripts\zm\ravine\rounds;
 
 #define FULL_CROWD		24
 #define CROWD_WAIT		70000  // ms to wait for the crowd before the killing starts anyway
@@ -36,6 +37,7 @@ function run()
 	self notify( "arena_test" );
 	self endon( "arena_test" );
 	level flag::wait_till( "initial_blackscreen_passed" );
+	ravine_rounds::open_up_to( "arena" ); // a player in a closed area is killed
 	self EnableInvulnerability();
 	self FreezeControls( true ); // the runner holds the forward key
 	say( "ready" );
