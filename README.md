@@ -31,7 +31,7 @@ Compare the [world fog still](review/World-Fog.jpg) with the [directional haze s
 ## Two maps in this repository
 
 - **The Cut** (`zm_cut`, in `map/ravine/`): the ravine with its rock, fog, night light and flashlight. This page describes it.
-- **The full map** (`zm_ravine`, in `mapgen/`, `usermap/` and `tools/`): ravine, pit, dark arena, library hall and boss room, still in flat colours. See the [design](tasks/ravine/ARCHITECTURE.md) and [build plan](tasks/ravine/PLAN.md). The plan is to bring the look of The Cut into it.
+- **The full map** (`zm_ravine`, in `mapgen/`, `usermap/` and `tools/`): the ravine of The Cut (taken in by `tools/rock.py`), pit, dark arena, library hall and boss room. See the [design](tasks/ravine/ARCHITECTURE.md) and [build plan](tasks/ravine/PLAN.md).
 
 ## Run locally
 

@@ -100,14 +100,15 @@ class Spawns(unittest.TestCase):
             self.assertEqual(len(walls), 2, area)
             for riser in walls:
                 x, y, z = riser.keys['origin']
-                shelf, = [r for r in R.ROCKS if B.inside((x, y), list(r.outline), 20)]
-                self.assertEqual((z, shelf.high), (160, 160))
+                shelf, = [c for c in R.CELLS if B.inside((x, y), list(c.outline), 20)]
+                self.assertEqual((z, shelf.floor), (160, 160))
                 jump = min(things('misc_prefab', model=R.JUMP_DOWN), key=lambda t: math.dist(t.keys['origin'][:2], (x, y)))
-                self.assertAlmostEqual(math.dist(jump.keys['origin'][:2], (x, y)), R.SHELF_DEEP-R.SHELF_RISE, delta=1)
+                self.assertAlmostEqual(math.dist(jump.keys['origin'][:2], (x, y)), R.SHELF_RISE, delta=1)
                 # The prefab goes off its ledge northward when unturned: that must lead away from the wall.
                 way = math.radians(float(jump.keys['angles'].split()[1])+90)
                 lip = jump.keys['origin']
-                self.assertGreater(wall_distance(lip[0]+48*math.cos(way), lip[1]+48*math.sin(way)), wall_distance(*lip[:2]))
+                self.assertLess(wall_distance(*lip[:2]), 1)
+                self.assertAlmostEqual(math.dist((lip[0]+48*math.cos(way), lip[1]+48*math.sin(way)), (x, y)), 48+R.SHELF_RISE, delta=1)
 
     def test_the_game_reads_them_as_risers(self):
         for area in R.ZONES:

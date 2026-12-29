@@ -5,7 +5,7 @@ from math import atan2, cos, degrees, radians, sin
 
 import lower
 import ravine
-from parts import EDGE_X, Rock, Thing, rect
+from parts import EDGE_X, RAVINE_TOP, Cell, Rock, Thing, rect
 
 # --- barriers: x, price in points. The flag is what the zones and the rest of the map wait for. ---
 BARRIERS = {'barrier_a': (1800, 750), 'barrier_b': (3480, 1250)}
@@ -23,10 +23,12 @@ ZONES = {'landing': (0, 1800), 'wreckage': (1800, 3480), 'cliff': (3480, EDGE_X)
 FLOOR_SPOTS = 14            # per zone
 FROM_WALL = 60              # no floor spot closer to a canyon wall
 LANE = 80                   # the two outer rows of floor spots are this far from the walls
-# Shelves zombies climb down from, against a wall: metres along the ravine, side (1 north, -1 south). Ricky's way.
+# Shelves zombies climb down from: metres along the ravine, side (1 north, -1 south). Ricky's way.
 SHELVES = {'landing': ((18, 1), (41, -1)), 'wreckage': ((49, -1), (73, 1)), 'cliff': ((100, 1), (140, -1))}
-SHELF_LONG, SHELF_DEEP, SHELF_HIGH = 160, 128, 160  # 160 high is what the stock jump-down is made for
-SHELF_RISE = 56             # where a zombie rises on a shelf, from the wall
+# Hollows in the rock with their edge in the canyon wall, as in his own map (level.py).
+SHELF_LONG, SHELF_DEEP, SHELF_HIGH = 160, 144, 160  # 160 high is what the stock jump-down is made for
+SHELF_RISE = 88             # where a zombie rises on a shelf, behind its edge
+SHELF_LANDING = 110         # no other zombie comes out of the floor this close below one
 
 # --- shops: metres along the ravine, side ---
 WALL_GUNS = (('ar_marksman', 14, 1), ('shotgun_pump', 25, -1))
@@ -124,23 +126,16 @@ def _barriers():
 
 
 def _shelf(area, m, side):
-    """A solid block against the wall with its back a little in the rock."""
-    (cx, cy), looks = by_wall(m, side, 0)
-    out = cos(radians(looks)), sin(radians(looks))
-    along = -out[1], out[0]
-    # Counter-clockwise seen from above: "along" is a quarter turn left of "out".
-    outline = tuple((round(cx+a*along[0]+d*out[0], 2), round(cy+a*along[1]+d*out[1], 2))
-                    for a, d in ((SHELF_LONG/2, -8), (-SHELF_LONG/2, -8), (-SHELF_LONG/2, SHELF_DEEP), (SHELF_LONG/2, SHELF_DEEP)))
-    if _area(outline) < 0:
-        outline = outline[::-1]
-    return Rock(area, outline, 0, SHELF_HIGH)
+    """A small room behind the canyon wall, its floor SHELF_HIGH up. build_map.py opens the wall between the two."""
+    ends = [m*ravine.UNITS+d for d in (-SHELF_LONG/2, SHELF_LONG/2)]
+    front = [(x, face(x, side)) for x in ends]
+    away = radians(slant(m*ravine.UNITS, side)+90*side)
+    back = [(x+SHELF_DEEP*cos(away), y+SHELF_DEEP*sin(away)) for x, y in front]
+    outline = (*front, *back[::-1]) if side > 0 else (*back, *front[::-1])
+    return Cell(area, outline, SHELF_HIGH, RAVINE_TOP)
 
 
-def _area(points):
-    return sum(a[0]*b[1]-b[0]*a[1] for a, b in zip(points, points[1:]+points[:1]))
-
-
-ROCKS = [_shelf(area, m, side) for area, shelves in SHELVES.items() for m, side in shelves]
+CELLS = [_shelf(area, m, side) for area, shelves in SHELVES.items() for m, side in shelves]
 
 
 def riser(area, spot, angle, **keys):
@@ -172,7 +167,7 @@ def clear(x, y):
         return False
     for shelves in SHELVES.values():
         for m, side in shelves:
-            if abs(x-m*ravine.UNITS) < SHELF_LONG/2+40 and side*(face(x, side)-y) < SHELF_DEEP+40:
+            if abs(x-m*ravine.UNITS) < SHELF_LONG/2+40 and side*(face(x, side)-y) < SHELF_LANDING:
                 return False
     return True
 
@@ -201,10 +196,10 @@ def _spawns():
         for spot in floor_spots(area):
             yield riser(area, spot, 180)
         for m, side in SHELVES[area]:
-            lip, looks = by_wall(m, side, SHELF_DEEP)
+            lip, looks = by_wall(m, side, 0)
             yield prefab(JUMP_DOWN, lip, 0, looks, NORTH_FACING)
             # rounds.gsc knows a shelf spot by script_parameters.
-            yield riser(area, (*by_wall(m, side, SHELF_RISE)[0], SHELF_HIGH), looks, script_parameters='wall')
+            yield riser(area, (*by_wall(m, side, -SHELF_RISE)[0], SHELF_HIGH), looks, script_parameters='wall')
 
 
 def _shops():

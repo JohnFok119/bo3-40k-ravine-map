@@ -88,7 +88,7 @@ Studied on 2026-12-29 (ravine-F1). Clips: **P** = `FoCW8lxTPBU` (pit and dark ar
 
 | Area | Close to the film | Still different |
 |---|---|---|
-| Drop | stacked plates at the edge, brown earth walls that get darker, light only from above | no yellow haze in the mouth; the sky at the top is plain white until R1; marked strips and ledges are ours |
+| Drop | stacked plates at the edge, brown earth walls that get darker, light only from above, Ricky's yellow haze in the mouth | marked strips and ledges are ours |
 | Arena | cracked dark slabs, nearly black, orange for a moment from fire, teal from blood | our ruins and roof can just be made out, the film shows nothing at all; the floor has less wet shine; the blood is a round glow, not ragged splashes |
 | Hall | pillar and bookcase bays, a table with a crystal in each, tall toothed door, violet from above | about twice as bright; crystals are flat teal, the film's are nearly white with a soft glow; no slanting shafts of light and no haze; tables hold blocks, not books; pillars have no carving |
 | Boss room | rings on the floor, winged statue with the slanted sword, square pillars with figures, two crystals on each side | walls can be seen, in the film they are lost in haze; statue and figures are blocks and slopes; the lower swirl plate is plain rings |
@@ -155,8 +155,9 @@ mapgen/layout.py      puts the area files together
 mapgen/build_map.py   layout -> map_source/zm/zm_ravine.map
 prefabs/              hand-made parts from Radiant
 usermap/              scripts/zm/zm_ravine.gsc + .csc, zone file, sound list
-  scripts/zm/ravine/  rounds, spawns, drop, arena, flashlight, hall, journey (respawn, teleporter), apart (sets players down): one file per job
+  scripts/zm/ravine/  rounds, spawns, drop, arena, flashlight, hall, journey (respawn, teleporter), apart (sets players down): one file per job; dogs: when dog rounds come
 tools/build.py        generate, copy into the Mod Tools, compile, light, link
+tools/rock.py         runs Ricky's generator in map/ravine/ for our map: his cliffs, floor, rubble, haze and moonlight
 tools/play.py         launch, walk the map, take pictures, film, read the error log
 tools/playthrough.py  plays the whole map by itself, zombies and shopping included, and films it
 tools/*_test.py       one feature each, on a test build of the map
@@ -169,7 +170,7 @@ Build commands. Program names and most flags checked in `modlauncher.exe`; full 
 3. `linker_modtools.exe -language english -modsource zm_ravine`
 
 - Zombies can only walk where the walkable floor grows from a seed: a `node_pathnode` or player start within 14 units of the floor. An area without one gets no walkable floor at all, so `build_map.py` puts nodes in every area.
-- Darkness: each closed room has a `volume_exposure` with a fixed brightness, so the eye does not adapt and turn black into grey. The numbers are `DEEP_LIGHT` and `HALL_EV` in `mapgen/parts.py`, higher is darker.
+- Darkness: each closed room has a `volume_exposure` with a fixed brightness, so the eye does not adapt and turn black into grey. The numbers are `DEEP_LIGHT` and `HALL_EV` in `mapgen/parts.py`, higher is darker. The drop has four, one per run, together with weaker lamps (`mapgen/drop.py`) and less haze (`DROP_HAZE`): less and less light on the way down (Johnny, 2026-12-29).
 - Client fields are registered in a script's `REGISTER_SYSTEM` start function; later is an error when the map loads.
 - Start from the Mod Tools' own template `rex\templates\ZM Mod Level`.
 - `tools/play.py` starts from `bo3-zerk-foam-mod\tools\game.py`, which already launches, films and closes the game.

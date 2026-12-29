@@ -12,6 +12,7 @@ import layout as L
 EDGE = 1.0      # cell edges closer than this count as touching
 SKY_GAP = 512   # empty space between the outermost wall and the sky box
 SKY = 32
+NIGHT, MOON, HAZE, GLOW = 'skybox_default_night', 'cut_moon', 'cut_haze', 'cut_scatter'   # Ricky's, see map/ravine/README.md
 
 # --- plain geometry -------------------------------------------------------------------------------------------------
 
@@ -285,7 +286,8 @@ def place(point, lift=0):
     return f'{number(point[0])} {number(point[1])} {number(point[2]+lift)}'
 
 
-def build():
+def build(models=()):
+    """models: Ricky's rocks, from tools/rock.py: (model, place, yaw, size)."""
     out, world = Writer(), solids()
     low, high = grid(*bounds(world), SKY_GAP)
     top = getattr(L, 'TOP_VIEW', None)
@@ -298,9 +300,9 @@ def build():
             a[axis], b[axis] = (low[axis]-SKY, low[axis]) if side is low else (high[axis], high[axis]+SKY)
             sky.append(Brush(L.rect(a[0], a[1], b[0], b[1]), a[2], b[2], 'sky', 'sky'))
 
-    out.entity({'classname': 'worldspawn', 'lightingquality': 1024, 'samplescale': 1, 'skyboxmodel': 'skybox_default_day',
-                'ssi': 'default_day', 'wsi': 'default_day', 'fsi': 'default', 'gravity': 800, 'lutmaterial': 'luts_t7_default',
-                'numOmniShadowSlices': 24, 'numSpotShadowSlices': 64, 'sky_intensity_factor0': 1, 'sky_intensity_factor1': 1,
+    out.entity({'classname': 'worldspawn', 'lightingquality': 1024, 'samplescale': 1, 'skyboxmodel': NIGHT,
+                'ssi': MOON, 'wsi': 'default_night', 'fsi': 'default', 'gravity': 800, 'lutmaterial': 'luts_t7_default',
+                'numOmniShadowSlices': 24, 'numSpotShadowSlices': 64, 'sky_intensity_factor0': 2.8, 'sky_intensity_factor1': 2.8,
                 'state_alias_1': 'State 1', 'state_alias_2': 'State 2', 'state_alias_3': 'State 3', 'state_alias_4': 'State 4'},
                world+sky)
     first = L.START[0]
@@ -368,19 +370,43 @@ def build():
     # Whoever looks from one into the other sees both in the light of where they stand. So the dark one starts at the last ledge of
     # the drop: from there the sun was seen on the arena's floor.
     foot, lintel = L.drop.WEST+30, L.DEEP+300
-    for light, a, b in (('default_day', (*low[:2], ground), high), ('default_day', (door, low[1], lintel), (*high[:2], ground)),
-                        ('default_day', (foot, *low[1:]), (*high[:2], lintel)), (f'{L.NAME}_deep', low, (door, high[1], ground)),
+    for light, a, b in ((MOON, (*low[:2], ground), high), (MOON, (door, low[1], lintel), (*high[:2], ground)),
+                        (MOON, (foot, *low[1:]), (*high[:2], lintel)), (f'{L.NAME}_deep', low, (door, high[1], ground)),
                         (f'{L.NAME}_deep', (door, *low[1:]), (foot, high[1], lintel))):
         out.entity({'classname': 'volume_sun', 'ssi': light, 'grid_density': 32, 'shadowBiasScale': 1, 'shadowSplitDistance': 2000,
                     'ssi1': light, 'streamLighting': 1}, [box(a, b)], 'sun_volume')
     # The eye must not get used to the dark rooms, or black turns grey. The light areas above cannot promise that (seen in the
     # game: it depended on where the player came from), these can.
+    # The drop has one for each run: the light, the haze and the eye all go down together with the player.
     split = L.HALL_X[1]
+    floors = [ground, *(z-60 for *_, z in L.LEDGES[1:-1]), low[2]]
     for ev, a, b in ((L.DEEP_LIGHT['ev'], (split, *low[1:]), (door, high[1], ground)), (L.HALL_EV, low, (split, high[1], ground)),
-                     (L.LEDGE_EV, (door, *low[1:]), (foot, high[1], lintel))):
+                     *((ev, (door, low[1], bottom), (*high[:2], top)) for ev, bottom, top in zip(L.DROP_EV, floors[1:], floors))):
         out.entity({'classname': 'volume_exposure', 'ev': ev, 'evmin': ev, 'evmax': ev, 'evcmp': 0, 'secondsLerpToDarker': 1,
                     'secondsLerpToLighter': 1, 'AUTO_PRIORITY': 1, 'BANK_1': 1, 'priority': 1, 'spawnflags': 2049},
                    [box(a, b)], 'exposure_volume')
+    # Ricky's haze, with his settings (map/ravine/level.py): a glow all round and light scattered from the moon. In the drop only a
+    # thinner copy of the first, and none in the closed rooms, or they would never be black.
+    haze = {'fogtime': 1, 'AUTO_PRIORITY': 1, 'LIGHTSTATE_1': 1, 'LIGHTSTATE_2': 1, 'BANK_1': 1, 'BANK_2': 1}
+    flags = 1 | 2 | 2048 | 4096 | 8192
+    everywhere = lambda name: {k: name for k in ('fsi', 'fsi_1', 'fsi_2', 'fsi_3', 'fsi_4')}
+    out.entity({'classname': 'volume_litfog', **everywhere(GLOW), **haze, 'ENABLE_SUN': 1, 'ENABLE_LIGHTS': 0,
+                'ENABLE_PROBE_LOOKUP': 1, 'spawnflags': flags | 32 | 128}, [box((*low[:2], ground), high)], 'litfog_volume')
+    for name, a, b in ((HAZE, (*low[:2], ground), high),
+                       *((f'{L.NAME}_haze_{i}', (door, low[1], bottom), (*high[:2], top))
+                         for i, (bottom, top) in enumerate(zip(floors[1:], floors)))):
+        out.entity({'classname': 'volume_worldfog', **everywhere(name), **haze, 'DISABLE_FOG': 0, 'ENABLE_SUN_FOG': 0,
+                    'spawnflags': flags}, [box(a, b)], 'fog')
+    for name, at, yaw, size in models:
+        out.entity({'classname': 'misc_model', 'origin': place(at), 'angles': f'0 {yaw} 0', 'model': name, 'modelscale': size,
+                    'lightingstate1': 1})
+    # His probes, one every 16 m: the haze takes its light from them.
+    for i in range(8, 160, 16):
+        out.entity({'classname': 'reflection_probe', 'origin': f'{i*L.ravine.UNITS} 0 160', 'radius': 2048, 'ao_power': 2,
+                    'ao_range': 16, 'ao_strength': 1, 'blend_mins': '144 96 32', 'blend_maxs': '144 96 240', 'box': 1,
+                    'client_server': 'ClientSide', 'debugColor': '1 1 1', 'debug_render_index_x': 64, 'exploderFade': 1,
+                    'grid_density': 32, 'high_detail': 1, 'in_play_space': 1, 'name': f'ravine_probe_{i}', 'placement_offset': 72,
+                    'size_min': '400 352 192', 'size_max': '400 352 640', 'volumetric': 1})
     for i, probe in enumerate(L.PROBES):    # the keys of the Mod Tools' template
         out.entity({'classname': 'reflection_probe', 'origin': place(probe.at), 'radius': probe.radius, 'ao_power': 2, 'ao_range': 16,
                     'ao_strength': 1, 'blend_maxs': '3 3 3', 'blend_mins': '3 3 3', 'box': 1, 'client_server': 'ClientSide',

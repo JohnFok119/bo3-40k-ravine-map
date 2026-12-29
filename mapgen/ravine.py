@@ -1,4 +1,5 @@
-"""Areas 1 to 3, the ravine: a grey stand-in at the sizes of Ricky's "The Cut" (map/ravine/terrain.py) until his joins the map."""
+"""Areas 1 to 3, the ravine: the room players move in, at the sizes of Ricky's "The Cut" (map/ravine/terrain.py). What they see is
+his rock, put round it by tools/rock.py."""
 from math import sin
 
 from parts import EDGE_X, EDGE_Y, RAVINE_TOP, Block, Cell, View, posts

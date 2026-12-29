@@ -1,7 +1,7 @@
 >class,zm_mod_level
 >group,modtools
 
-xmodel,skybox_default_day
+xmodel,skybox_default_night
 material,luts_t7_default
 
 // BSP

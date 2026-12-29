@@ -109,6 +109,16 @@ class Drop(unittest.TestCase):
         grip = [b for b in SOLIDS if b.paint == 'grip']
         self.assertEqual(sorted((min(p[0] for p in b.outline), b.low[0]) for b in grip), sorted((s.x[0], s.z[0]) for s in L.STRIPS))
 
+    def test_it_gets_darker_all_the_way_down(self):
+        """Johnny, 2026-12-29: less and less light. Lamps, haze and the fixed brightness (higher is darker) all go one way."""
+        lamps = [light.stops-ev for light, ev in zip(L.drop.LIGHTS, L.DROP_EV)]    # as bright as it looks, in steps of twice
+        self.assertGreaterEqual(min(a-b for a, b in zip(lamps, lamps[1:])), .7)
+        self.assertEqual(list(L.DROP_HAZE), sorted(L.DROP_HAZE, reverse=True))
+        dark = [*L.DROP_EV, L.DEEP_LIGHT['ev']]
+        self.assertEqual(dark, sorted(dark))
+        self.assertEqual(len(lamps), len(L.DROP_EV))
+        self.assertEqual(len(lamps), len(L.DROP_HAZE))
+
     def test_the_drops_script_knows_where_it_is(self):
         text = (Path(__file__).parents[1]/'usermap/scripts/zm/ravine/drop.gsc').read_text(encoding='utf-8')
         self.assertEqual(int(re.search(r'#define DROP_WEST\s+(\d+)', text)[1]), L.EDGE_X)
@@ -222,6 +232,14 @@ class File(unittest.TestCase):
 
     def test_same_layout_same_file(self):
         self.assertEqual(self.text, B.build())
+
+    def test_rickys_rocks_night_and_haze_are_in_the_map(self):
+        text = B.build([('cut_wall_left_0', (1, 2, 3), 180, 1.5)])
+        self.assertIn('"model" "cut_wall_left_0"\n"modelscale" "1.5"', text)
+        self.assertIn('"ssi" "cut_moon"', text)
+        self.assertEqual(text.count('"classname" "volume_litfog"'), 1)
+        self.assertEqual(text.count('"classname" "volume_worldfog"'), 1+len(L.DROP_HAZE))
+        self.assertNotIn('default_day"', text)
 
     def test_every_face_points_into_its_solid(self):
         for brush in SOLIDS:

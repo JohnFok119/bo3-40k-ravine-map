@@ -6,7 +6,7 @@ So every run is: jump to the north wall, run, jump across, land on the south wal
 """
 from random import Random
 
-from parts import CRACK_Y, DEEP, EDGE_X, EDGE_Y, RAVINE_TOP, WALL, Block, Cell, Light, Probe, Rock, Strip, View, lump, rect
+from parts import CRACK_Y, DEEP, EDGE_X, EDGE_Y, RAVINE_TOP, ROCK_TOP, WALL, Block, Cell, Light, Probe, Rock, Strip, View, lump, rect
 
 RUNS = 4
 DOWN = -DEEP//RUNS                      # height lost in one run
@@ -56,22 +56,29 @@ def lip():
 
 
 def ribs():
-    """D3: shallow upright ribs, only high above the first run, where nobody touches the walls."""
+    """D3: shallow upright ribs, only above the first run, where nobody touches the walls."""
     rng = Random('ribs')
     for side, wall in ((1, NORTH), (-1, SOUTH)):
         x = WEST+30
         while x < FAR-60:
             wide, out = rng.uniform(22, 70), rng.uniform(5, 16)
             y = sorted((wall, wall-side*out))
-            yield Rock('earth', rect(round(x), y[0], round(x+wide), y[1]), 260+round(rng.uniform(0, 160)), 1500+round(rng.uniform(0, 900)))
+            yield Rock('earth', rect(round(x), y[0], round(x+wide), y[1]), 260+round(rng.uniform(0, 160)), RAVINE_TOP-round(rng.uniform(20, 120)))
             x += wide+rng.uniform(40, 130)
 
 
-ROCKS, SHAPES = list(ribs()), list(lip())
-# D4: dull yellow at the top, browner and darker with every run, nearly black at the bottom.
+# Ricky's cliffs go on over the drop (tools/rock.py); this closes them off at the far end, deep in the haze.
+END = Rock('cut_shale', rect(FAR+WALL, -1100, FAR+2*WALL, 1100), RAVINE_TOP, ROCK_TOP)
+ROCKS, SHAPES = [*ribs(), END], list(lip())
+# D4: dull yellow at the top, browner and darker with every run, nearly black at the bottom (Johnny, 2026-12-29: less and less
+# light on the way down). One more in the first number is twice the light, one more in DROP_EV
+# (parts.py) is half of it on screen. Together every run has a little over half the light of the one above.
 LIGHTS = [Light(((WEST+EAST)/2, MIDDLE, -DOWN*i-225), 1300, stops, colour) for i, (stops, colour) in enumerate(
-    ((17, (1, .86, .50)), (16, (1, .74, .40)), (15, (.95, .62, .32)), (14, (.85, .50, .28))))]
+    ((12.9, (1, .86, .50)), (12.1, (1, .74, .40)), (11.3, (.95, .62, .32)), (10.6, (.85, .50, .28))))]
+# The last ledge lies in the light area of the arena, where the lamps above do not count. Just enough to see each other.
+LIGHTS.append(Light(((UNDER+WEST)/2, MIDDLE, DEEP+190), 420, 8, (.85, .50, .28)))
 PROBES = [Probe(((WEST+EAST)/2, MIDDLE, -DOWN*i-200), 900) for i in range(RUNS)]+[Probe((UNDER+110, MIDDLE, DEEP+110), 400)]
 JUMPS = {'pit': (EDGE_X+60, MIDDLE, 0, 0)}
 WALK = [(WEST-60, MIDDLE, DEEP), (EDGE_X+40, MIDDLE, DEEP)]
-VIEWS = [View('pit', (UNDER+20, MIDDLE, DEEP+60), (EAST, MIDDLE, -DOWN)), View('pit-2', (EDGE_X+200, MIDDLE, 90), (EAST, MIDDLE, -DOWN))]
+VIEWS = [View('pit', (UNDER+20, MIDDLE, DEEP+60), (EAST, MIDDLE, -DOWN)), View('pit-2', (EDGE_X+200, MIDDLE, 90), (EAST, MIDDLE, -DOWN)),
+         *(View(f'run-{i+1}', ((a+b)/2, MIDDLE, z+60), (WEST if i % 2 else EAST, NORTH, z-60)) for i, (a, b, z) in enumerate(LEDGES[:-1]))]

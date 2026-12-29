@@ -13,7 +13,8 @@ WALL = 64          # thickness of walls and floors
 PLAYER = 72        # standing height
 
 # --- where the areas meet. Change one of these only together with everybody who works on a neighbouring area. ---
-RAVINE_TOP = 4800           # height of the grey ravine walls; Ricky's go up to about 9600
+RAVINE_TOP = 640            # how high the unseen walls of the ravine go, and the drop's earth walls; above is only Ricky's rock
+ROCK_TOP = 10560            # the highest his rock gets
 EDGE_X = 6400               # the cliff edge: the ravine ends and the drop begins, floor height 0
 EDGE_Y = (-205, 155)        # south and north side of the ravine there, so the mouth of the drop is 360 wide
 CRACK_Y = (-145, 95)        # inside, the drop is 240 wide: in the game a player could not jump across 300
@@ -53,12 +54,16 @@ STONES = {
 }
 # The light of the closed rooms: no sun, and an eye that does not get used to the dark, or black would turn grey.
 # ev is the brightness the picture is set for: higher is darker. Johnny tunes the darkness here.
-DEEP_LIGHT = {'enablesun': 0, 'stops': -12, 'ev': 7, 'evmin': 7, 'evmax': 7, 'evcmp': 0}
+DEEP_LIGHT = {'enablesun': 0, 'stops': -12, 'ev': 8, 'evmin': 8, 'evmax': 8, 'evcmp': 0}
 HALL_EV = 7     # the same number for the library hall and the boss room
-LEDGE_EV = 5    # and for the last ledge of the drop, on the way from daylight to black
+# The same for the drop, one number per run from the top, on the way from the moonlit ravine (about 6) to the black arena.
+DROP_EV = 6.3, 6.7, 7.1, 7.5
+# And how much of Ricky's haze is left in each run: it glows, so it has to go for the dark to come. None in the arena.
+DROP_HAZE = .5, .25, .1, .03
 # What each area's own floor, walls and roof are made of; an area that is not named keeps its flat colour.
-FLOOR_OF = {'pit': 'earth', 'arena': 'slab', 'hall': 'polished', 'boss': 'polished'}
-WALL_OF = {'pit': 'earth', 'arena': 'ruin', 'hall': 'ruin', 'boss': 'ruin'}
+# Ricky's rock (tools/rock.py) is what players see of the ravine. Under it lie his ground and walls nobody sees.
+FLOOR_OF = {**dict.fromkeys(('landing', 'wreckage', 'cliff'), 'cut_dust'), 'pit': 'earth', 'arena': 'slab', 'hall': 'polished', 'boss': 'polished'}
+WALL_OF = {**dict.fromkeys(('landing', 'wreckage', 'cliff'), 'clip'), 'pit': 'earth', 'arena': 'ruin', 'hall': 'ruin', 'boss': 'ruin'}
 
 
 @dataclass(frozen=True)

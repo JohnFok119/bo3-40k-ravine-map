@@ -265,7 +265,6 @@ function watch_dog( dog )
 	}
 	if ( late || apart < AT_PLAYER )
 	{
-		level.test_killed++;
 		dog DoDamage( dog.health + 666, dog.origin, self );
 	}
 }

@@ -13,9 +13,10 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT/'mapgen'))
+sys.path[:0] = [str(ROOT/'mapgen'), str(ROOT/'tools')]
 import build_map  # noqa: E402
 import layout  # noqa: E402
+import rock  # noqa: E402
 
 NAME = layout.NAME
 GAME = Path(os.getenv('BO3_GAME', 'D:/SteamLibrary/steamapps/common/Call of Duty Black Ops III'))
@@ -68,10 +69,26 @@ def deep_light():
     return f'\t"{NAME}_deep" ( "ssi.gdf" )\n\t{{{body}}}\n'
 
 
+def thin_haze(source):
+    """Ricky's haze with less glow and less thick, for each run of the drop."""
+    body = re.search(r'"cut_haze" \( "fog\.gdf" \)\s*\{([^{}]*)\}', source)[1]
+    out = ''
+    for i, share in enumerate(layout.DROP_HAZE):
+        text = body
+        for key in ('fogintensity', 'fogopacity'):
+            text, n = re.subn(rf'("{key}") "([\d.]+)"', lambda m: f'{m[1]} "{float(m[2])*share:.4f}"', text)
+            if n != 1:
+                raise ValueError(f'cut_haze has {n} times {key}')
+        out += f'\t"{NAME}_haze_{i}" ( "fog.gdf" )\n\t{{{text}}}\n'
+    return out
+
+
 def files():
     """Everything that goes into the Mod Tools folder, by its path there."""
-    data = {f'map_source/zm/{NAME}.map': build_map.build().replace('\n', '\r\n').encode('ascii'),
-            f'source_data/{NAME}.gdt': (paints((TOOLS/'texture_assets/code.gdt').read_text(encoding='latin-1'))[:-2]+stones()+deep_light()+'}\n').encode('latin-1')}
+    data = rock.files()
+    haze = thin_haze(data['source_data/zm_cut.gdt'].decode())
+    data |= {f'map_source/zm/{NAME}.map': build_map.build(list(rock.models())).replace('\n', '\r\n').encode('ascii'),
+            f'source_data/{NAME}.gdt': (paints((TOOLS/'texture_assets/code.gdt').read_text(encoding='latin-1'))[:-2]+stones()+deep_light()+haze+'}\n').encode('latin-1')}
     for path in (ROOT/'usermap').rglob('*'):
         if path.is_file():
             data[f'usermaps/{NAME}/{path.relative_to(ROOT/"usermap").as_posix()}'] = path.read_bytes()

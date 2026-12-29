@@ -108,7 +108,7 @@ def main():
     if a.do == 'run':
         return testmap.play_keys('TEST dvar', 'TEST wallrun done', 'wallrun', a.seconds, a.film, a.taps)
     map_text, all_files, all_solids, all_paints = B.build, build.files, B.solids, build.paints
-    B.build = lambda: add_trials(map_text())
+    B.build = lambda *a: add_trials(map_text(*a))
     B.solids = lambda: solids(all_solids)
     build.paints = lambda source: paints(all_paints, source)
     build.files = lambda: files(all_files)

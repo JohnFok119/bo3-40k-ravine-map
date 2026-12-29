@@ -146,7 +146,7 @@ def install(steps):
     solids, text, files = B.solids, B.build, build.files
     copy = list(open_copy())
     B.solids = lambda: solids()+copy
-    B.build = lambda: add_flights(text())
+    B.build = lambda *a: add_flights(text(*a))
     script = (ROOT/'tools/flights.gsc').read_text(encoding='utf-8').replace('__STEP__', str(STEP)).replace('__DEEP__', str(L.DEEP))
     build.files = lambda: testmap.files(files(), 'flights', script, L.NAME)
     sys.argv = ['build.py']+(['--steps', steps] if steps else [])

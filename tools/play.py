@@ -263,7 +263,7 @@ def run_test(a):
         print(line)
     if a.test == 'views' and taken:
         for stamp, name in re.findall(r'(?m)^\[ *(\d+)\].*TEST view (\S+)', log):
-            when = int(stamp)/1000+clock+6
+            when = int(stamp)/1000+clock+4  # each spot is held for 8 s; clock is up to 3 s late
             best = min(range(len(taken)), key=lambda i: abs(taken[i]-when))
             shutil.copy2(WORK/f'shot-{best}.png', WORK/f'{name}.png')
         for old in WORK.glob('shot-*.png'):
