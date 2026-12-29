@@ -50,13 +50,14 @@ function run()
 }
 
 // radius: width of the crack. height: milliseconds on a wall before jumping off, 0 to never jump off.
-// script_string: the setting to change first, script_noteworthy: its value, "" for none.
+// script_string: settings for this trial, "name value name value". angles: how steeply the player heads for the wall.
 function one( id, trial )
 {
 	hold = Int( trial.height );
-	if ( IsDefined( trial.script_string ) )
+	settings = StrTok( trial.script_string, " " );
+	for ( i = 0; i < settings.size; i += 2 )
 	{
-		SetDvar( trial.script_string, trial.script_noteworthy );
+		SetDvar( settings[ i ], settings[ i + 1 ] );
 	}
 	self SetVelocity( ( 0, 0, 0 ) );
 	self SetOrigin( trial.origin );
@@ -72,12 +73,16 @@ function one( id, trial )
 	{
 		self SetMoveSpeedScale( 1.5 ); // the sprint key did not get through: at least the speed is right
 	}
-	while ( self.origin[0] < -60 )
+	while ( self.origin[0] < -260 )
 	{
 		WAIT_SERVER_FRAME;
 	}
 	side = 1; // 1 is the left wall, -1 the right one
-	self SetPlayerAngles( ( 0, 25, 0 ) );
+	self SetPlayerAngles( ( 0, trial.angles[1], 0 ) );
+	while ( self.origin[0] < -110 )
+	{
+		WAIT_SERVER_FRAME;
+	}
 	self AllowJump( true );
 	lines = [];
 	samples = "";
@@ -90,7 +95,14 @@ function one( id, trial )
 	while ( GetTime() - began < 9000 )
 	{
 		now = GetTime();
+		self AllowWallRun( true );
 		running = self IsWallRunning();
+		if ( !jumped && self IsOnGround() && self.origin[0] > -30 ) // no key press came in time
+		{
+			v = self GetVelocity();
+			self SetVelocity( ( v[0], v[1], 250 ) );
+			lines[ lines.size ] = "jump by script";
+		}
 		if ( !jumped && !self IsOnGround() )
 		{
 			jumped = true;
@@ -117,7 +129,7 @@ function one( id, trial )
 		on_wall = running;
 		if ( count % 2 == 0 )
 		{
-			samples += self state( now - began ) + ( running ? " w;" : " a;" );
+			samples += self state( now - began ) + ( running ? " w" : " a" ) + ( self JumpButtonPressed() ? "j;" : ";" );
 		}
 		count++;
 		if ( count % 8 == 0 )
@@ -125,14 +137,14 @@ function one( id, trial )
 			lines[ lines.size ] = "s" + samples;
 			samples = "";
 		}
-		if ( jumped && now - began > 300 && ( self IsOnGround() || self.origin[0] > 5900 ) )
+		if ( jumped && now - began > 900 && ( self IsOnGround() || self.origin[0] > 5900 ) )
 		{
 			break;
 		}
 		WAIT_SERVER_FRAME;
 	}
 	lines[ lines.size ] = "end hops " + hops + self state( GetTime() - began );
-	say( "trial " + id + " width " + trial.radius + " hold " + hold + " sprint " + sprinting );
+	say( "trial " + id + " width " + trial.radius + " hold " + hold + " sprint " + sprinting + " towards " + trial.angles[1] + " " + trial.script_string );
 	foreach ( line in lines )
 	{
 		say( id + " " + line );

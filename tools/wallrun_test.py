@@ -19,9 +19,14 @@ WIDTHS = (240, 300, 360, 440)
 DVARS = '''wallrun_enabled wallRun_maxTimeMs wallRun_maxHeight wallRun_minTriggerSpeed wallRun_minMaintainSpeed wallRun_minForwardMove
 wallRun_minHeightOffGround wallRun_minZVel wallRun_peakTest wallRun_speedScale wallRun_jumpHeight wallRun_jumpVelocity wallRun_moveMode
 wallRun_frictionScale wallRun_fallStageTimeMs wallRun_sameSurfaceWallrun wallRun_sameSurfaceDelayPeriodMs wallRun_traceDistance
-wallRun_combatEnable wallRun_maxTimeMs_zm wallRun_jumpHeight_zm wallRun_speedScale_zm playerEnergy_maxReserve_zm playerEnergy_enabled playerEnergy_wallRunEnergyEnabled bg_gravity g_speed jump_height'''.split()
-# width, milliseconds on a wall before jumping off (0: never), setting to change first, its value
-TRIALS = [(360, 0), (360, 0), *((w, 500) for w in WIDTHS), *((w, 900) for w in WIDTHS)]
+wallRun_combatEnable wallRun_maxTimeMs_zm playerEnergy_maxReserve_zm playerEnergy_enabled playerEnergy_wallRunEnergyEnabled bg_gravity g_speed jump_height'''.split()
+STOCK = 'traverse_mode 2 playerEnergy_enabled 0 doublejump_enabled 0 juke_enabled 0 sprintLeap_enabled 0'
+MODE = STOCK.replace('mode 2', 'mode 1')
+ENERGY = STOCK.replace('Energy_enabled 0', 'Energy_enabled 1')
+ALL = MODE.replace('enabled 0', 'enabled 1')
+# width, milliseconds on a wall before jumping off (0: never), degrees towards the wall, settings
+TRIALS = [*((360, 0, turn, s) for s in (STOCK, MODE, ENERGY, ALL) for turn in (10, 25, 45)),
+          *((w, 500, 25, ALL) for w in WIDTHS)]
 
 
 def test_layout():
@@ -44,35 +49,24 @@ def test_layout():
 L = sys.modules['layout'] = test_layout()
 import build  # noqa: E402
 import build_map  # noqa: E402
+import testmap  # noqa: E402
 
 
 def add_trials(text):
     out, blocks = build_map.Writer(), []
     out.lines, out.count = [], text.count('// entity ')
-    for i, (width, hold, *change) in enumerate(TRIALS):
+    for i, (width, hold, turn, settings) in enumerate(TRIALS):
         keys = {'classname': 'script_struct', 'targetname': 'wallrun_trial', 'script_int': i, 'radius': width, 'height': hold,
+                'script_string': settings, 'angles': f'0 {turn} 0',
                 'origin': build_map.place((-600, L.LANES[width]+width/2-START_GAP, TOP), 4)}
-        if change:
-            keys |= {'script_string': change[0], 'script_noteworthy': change[1]}
         out.entity(keys)
     return text+out.text()
 
 
-def swap(text, old, new):
-    assert text.count(old) == 1, old
-    return text.replace(old, new)
-
-
 def files(original):
-    data, base = original(), f'usermaps/{L.NAME}/'
     script = (ROOT/'tools/wallrun_test.gsc').read_text(encoding='utf-8')
-    data[base+'scripts/zm/ravine/wallrun_test.gsc'] = swap(script, '__DVARS__', ', '.join(f'"{d}"' for d in DVARS)).encode()
-    for name, old, new in (
-            ('scripts/zm/zm_ravine.gsc', '#using scripts\\zm\\ravine\\dev;', '#using scripts\\zm\\ravine\\wallrun_test;'),
-            ('scripts/zm/zm_ravine.gsc', 'level thread ravine_dev::main();', 'level thread wallrun_test::main();'),
-            ('zone_source/zm_ravine.zone', 'scripts/zm/ravine/dev.gsc', 'scripts/zm/ravine/wallrun_test.gsc')):
-        data[base+name] = swap(data[base+name].decode(), old, new).encode()
-    return data
+    script = testmap.swap(script, '__DVARS__', ', '.join(f'"{d}"' for d in DVARS))
+    return testmap.files(original(), 'wallrun_test', script, L.NAME)
 
 
 def run(seconds, film):
@@ -85,16 +79,17 @@ def run(seconds, film):
     play.launch(1)
     try:
         while time.time()-began < seconds:
-            if held:  # tap jump about ten times a second; the slow checks below run once a second
+            if held:  # tap jump about nine times a second; the slow checks below run once a second
                 play.key(0x20, True)
-                time.sleep(.04)
+                time.sleep(.06)
                 play.key(0x20, False)
-                time.sleep(.04)
+                time.sleep(.05)
                 if time.time()-held > .4:
                     play.key(play.KEY_W, True, True)
                     held = time.time()
                 if time.time()-shift > 1.5:  # pressed again and again, since each trial starts a new run
                     play.key(0x10, False)
+                    time.sleep(.05)
                     play.key(0x10, True)
                     shift = time.time()
                 if time.time()-looked < 1:
@@ -124,6 +119,8 @@ def run(seconds, film):
                     play.VOLUME.write_text(str(old[0]))
                     rec = record.Film(play.window()[0], play.pids()[0], film)
             if not held:
+                found = play.window()
+                play.window = lambda: found  # looking it up takes longer than a key press may
                 play.key(play.KEY_W, True)
                 held = time.time()
             if 'TEST wallrun done' in log:
