@@ -6,7 +6,7 @@
 
 For a solo environment review, add `--review walk` to the build command to pause zombie spawns. Use `--review tour` for one camera pass before free movement. Omit the option for normal rounds. Once installed, launch through Steam with `+set fs_game usermaps +devmap zm_cut`.
 
-Yellow-green world fog surrounds the player, builds from the camera and thins overhead. Directional scattering adds a glow down the ravine. The path stays in deep shadow with no fixed lamps.
+Yellow-green fog surrounds the player and reaches half density at 17 m. Keep nearby rock in deep shadow. The distant glow sits along the ravine, with no fixed lamps. Check the rear haze separately from the backlight so a brighter opening doesn't wash out the foreground.
 
 Double-tap **Use** within 400 ms to toggle the flashlight. It starts off at spawn and follows the local player's aim. A single press or hold still works for interactions. The tour stops at the 32 m mark and makes two full turns, first with the light off and then with it on. Each turn pauses facing the entrance.
 

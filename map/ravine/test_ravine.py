@@ -102,9 +102,12 @@ class RavineTests(unittest.TestCase):
         fog = dict(re.findall(r'"(\w+)"\s+"([^"]+)"', haze))
         self.assertEqual(fog['worldfog'], '1')
         self.assertEqual(float(fog['basedist']), 0)
+        self.assertGreaterEqual(float(fog['halfdist']) / UNITS, 14)
+        self.assertGreaterEqual(float(fog['fogintensity']), 0.05)
+        self.assertLessEqual(float(fog['fogintensity']), 0.07)
         self.assertEqual(fog['sunfog'], '1')
-        self.assertGreater(float(fog['sunfogintensity']), 0)
-        self.assertGreaterEqual(float(fog['fogintensity']), 0.5 * float(fog['sunfogintensity']))
+        self.assertGreater(float(fog['sunfogintensity']), float(fog['fogintensity']))
+        self.assertLessEqual(float(fog['sunfogouter']), 30)
 
     def test_player_flashlight(self):
         base = STAGE / USERMAP
