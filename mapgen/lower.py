@@ -286,7 +286,7 @@ BLOCKS = [
     Block('Ammo refill', 'barrier', (*AMMO, DEEP), (60, 24, 30)),
 ]
 CARVING = None
-VIOLET, TEAL = (.56, .50, .95), (.40, .95, .92)
+VIOLET, TEAL = (.66, .63, .95), (.70, .95, 1)     # the film's are nearly white
 LIGHTS = [
     *(Light((bay_middle(i), side*(TABLE_Y-34), DEEP+92), 420, 12, TEAL) for side in (1, -1) for i in range(BAYS)
       if i not in MACHINE_BAYS),

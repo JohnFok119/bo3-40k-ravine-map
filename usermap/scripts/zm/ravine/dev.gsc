@@ -5,6 +5,7 @@
 //   hold Use, Reload and Jump       steer the player along the walk while play.py holds the forward key
 //   hold Use, Reload and Tactical   show each picture spot in turn
 #using scripts\codescripts\struct;
+#using scripts\shared\ai\zombie_utility;
 #using scripts\shared\callbacks_shared;
 #using scripts\shared\flag_shared;
 
@@ -123,12 +124,30 @@ function in_order( name )
 	return sorted;
 }
 
+// No zombies and no harm while a test walks or takes pictures.
+function leave_alone()
+{
+	self endon( "disconnect" );
+	self EnableInvulnerability();
+	self.ignoreme = true;
+	while ( true )
+	{
+		level flag::clear( "spawn_zombies" );
+		foreach ( zombie in zombie_utility::get_round_enemy_array() )
+		{
+			zombie Delete();
+		}
+		wait 0.5;
+	}
+}
+
 // The player moves by the game's own walking, so a gap or a ledge that stops a real player stops this one too.
 function walk()
 {
 	self endon( "disconnect" );
 	path = in_order( "ravine_walk" );
 	stuck = 0;
+	self thread leave_alone();
 	ravine_rounds::open_up_to( "boss" ); // the walk goes everywhere
 	IPrintLnBold( "TEST walk" );
 	moving = ( 0, 0, 0 );
@@ -198,6 +217,7 @@ function math_limit( value, most )
 function views()
 {
 	self endon( "disconnect" );
+	self thread leave_alone();
 	IPrintLnBold( "TEST views" );
 	self FreezeControls( true );
 	self DisableWeapons();
@@ -214,7 +234,7 @@ function views()
 		self CameraSetLookAt();
 		self CameraActivate( true );
 		IPrintLnBold( "TEST view " + view.script_noteworthy );
-		wait 10; // the text needs time to fade, and the log reaches play.py seconds late
+		wait 8; // the text needs time to fade
 	}
 	IPrintLnBold( "TEST views done" );
 }

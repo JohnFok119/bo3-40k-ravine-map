@@ -181,7 +181,7 @@ def stop():
 
 
 def run_test(a):
-    began, film, seen, held, taken, shown, asked = time.time(), None, False, 0, set(), {}, 0
+    began, film, seen, held, taken, shot, clock, asked = time.time(), None, False, 0, [], 0, float('inf'), 0
     text = lambda: LOG.read_text(encoding='latin-1') if LOG.exists() and LOG.stat().st_mtime >= began else ''
     small_window(a.size, a.place, 30)  # filming needs the cap, or the game starves the recorder
     launch(1)
@@ -206,6 +206,9 @@ def run_test(a):
                 if 'Common Initialization Complete' in log:
                     click()
                 continue
+            if "Loading fastfile 'core_frontend'" in log.split('TEST ready')[-1]:
+                result = 'MATCH ENDED, BACK IN THE MENU'
+                break
             if a.test == 'jumps':
                 if all(title in log.split('TEST ready')[1] for title in list(layout.TITLES.values())[1:]):
                     result = 'DONE'
@@ -225,11 +228,14 @@ def run_test(a):
                     VOLUME.write_text(str(old[0]))
                     a.film.parent.mkdir(parents=True, exist_ok=True)
                     film = record.Film(window()[0], pids()[0], a.film)
-            for name in re.findall(r'TEST view (\S+)', log):
-                shown.setdefault(name, time.time())
-                if name not in taken and time.time()-shown[name] > 5 and picture(WORK/f'{name}.png'):
-                    taken.add(name)
-                    print('picture', WORK/f'{name}.png', flush=True)
+            if a.test == 'views' and time.time()-shot > 1:
+                shot = time.time()
+                if picture(WORK/f'shot-{len(taken)}.png'):
+                    taken.append(shot)
+                # The log comes seconds late, each line with the game's own time. The quickest line tells how the clocks differ.
+                stamps = re.findall(r'(?m)^\[ *(\d+)\]', log[-2000:])
+                if stamps:
+                    clock = min(clock, time.time()-int(stamps[-1])/1000)
             if walking(log) and time.time()-held > .4:
                 key(KEY_W, True, bool(held))
                 held = time.time()
@@ -255,6 +261,14 @@ def run_test(a):
             print('film', a.film, film.save())
     for line in dict.fromkeys(re.findall(r'TEST [^\r\n]*', log)):
         print(line)
+    if a.test == 'views' and taken:
+        for stamp, name in re.findall(r'(?m)^\[ *(\d+)\].*TEST view (\S+)', log):
+            when = int(stamp)/1000+clock+6
+            best = min(range(len(taken)), key=lambda i: abs(taken[i]-when))
+            shutil.copy2(WORK/f'shot-{best}.png', WORK/f'{name}.png')
+        for old in WORK.glob('shot-*.png'):
+            old.unlink()
+        print('pictures in', WORK)
     errors = script_errors(log)
     print(f'{result} after {time.time()-began:.0f} s, script errors: {len(errors)}')
     for error in errors[:3] or re.findall(r'(?s)Com_ERROR.{0,400}', log)[:1]:

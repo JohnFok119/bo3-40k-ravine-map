@@ -53,7 +53,8 @@ STONES = {
 }
 # The light of the closed rooms: no sun, and an eye that does not get used to the dark, or black would turn grey.
 # ev is the brightness the picture is set for: higher is darker. Johnny tunes the darkness here.
-DEEP_LIGHT = {'enablesun': 0, 'stops': -12, 'ev': 4, 'evmin': 4, 'evmax': 4, 'evcmp': 0}
+DEEP_LIGHT = {'enablesun': 0, 'stops': -12, 'ev': 7, 'evmin': 7, 'evmax': 7, 'evcmp': 0}
+HALL_EV = 7     # the same number for the library hall and the boss room
 # What each area's own floor, walls and roof are made of; an area that is not named keeps its flat colour.
 FLOOR_OF = {'pit': 'earth', 'arena': 'slab', 'hall': 'polished', 'boss': 'polished'}
 WALL_OF = {'pit': 'earth', 'arena': 'ruin', 'hall': 'ruin', 'boss': 'ruin'}

@@ -370,11 +370,12 @@ def build():
         out.entity({'classname': 'volume_sun', 'ssi': light, 'grid_density': 32, 'shadowBiasScale': 1, 'shadowSplitDistance': 2000,
                     'ssi1': light, 'streamLighting': 1}, [box(a, b)], 'sun_volume')
     # The eye must not get used to the dark rooms, or black turns grey. The light areas above cannot promise that (seen in the
-    # game: it depended on where the player came from), this one can. Hall and boss room look best with the normal eye.
-    ev = L.DEEP_LIGHT
-    out.entity({'classname': 'volume_exposure', 'ev': ev['ev'], 'evmin': ev['evmin'], 'evmax': ev['evmax'], 'evcmp': ev['evcmp'],
-                'secondsLerpToDarker': 1, 'secondsLerpToLighter': 1, 'AUTO_PRIORITY': 1, 'BANK_1': 1, 'priority': 1,
-                'spawnflags': 2049}, [box((L.HALL_X[1], *low[1:]), (door, high[1], ground))], 'exposure_volume')
+    # game: it depended on where the player came from), these can.
+    split = L.HALL_X[1]
+    for ev, a, b in ((L.DEEP_LIGHT['ev'], (split, *low[1:]), (door, high[1], ground)), (L.HALL_EV, low, (split, high[1], ground))):
+        out.entity({'classname': 'volume_exposure', 'ev': ev, 'evmin': ev, 'evmax': ev, 'evcmp': 0, 'secondsLerpToDarker': 1,
+                    'secondsLerpToLighter': 1, 'AUTO_PRIORITY': 1, 'BANK_1': 1, 'priority': 1, 'spawnflags': 2049},
+                   [box(a, b)], 'exposure_volume')
     for i, probe in enumerate(L.PROBES):    # the keys of the Mod Tools' template
         out.entity({'classname': 'reflection_probe', 'origin': place(probe.at), 'radius': probe.radius, 'ao_power': 2, 'ao_range': 16,
                     'ao_strength': 1, 'blend_maxs': '3 3 3', 'blend_mins': '3 3 3', 'box': 1, 'client_server': 'ClientSide',
