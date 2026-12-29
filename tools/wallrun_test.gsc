@@ -10,6 +10,7 @@
 
 function main()
 {
+	SetDvar( "wallrun_enabled", 1 ); // before anybody spawns; _zm.gsc has switched it off by now
 	callback::on_spawned( &run );
 }
 
@@ -22,9 +23,7 @@ function run()
 {
 	self endon( "disconnect" );
 	level flag::wait_till( "initial_blackscreen_passed" );
-	self EnableInvulnerability();
-	SetDvar( "wallrun_enabled", 1 );
-	self AllowWallRun( true );
+	self AllowWallRun( false );
 	self AllowJump( false );
 	foreach ( name in Array( __DVARS__ ) )
 	{
@@ -63,6 +62,7 @@ function one( id, trial )
 	self SetOrigin( trial.origin );
 	self SetPlayerAngles( ( 0, 0, 0 ) );
 	self AllowJump( false );
+	self AllowWallRun( false );
 	self SetMoveSpeedScale( 1 );
 	while ( self.origin[0] < -300 )
 	{
@@ -73,13 +73,13 @@ function one( id, trial )
 	{
 		self SetMoveSpeedScale( 1.5 ); // the sprint key did not get through: at least the speed is right
 	}
-	while ( self.origin[0] < -260 )
+	while ( self.origin[0] < -120 )
 	{
 		WAIT_SERVER_FRAME;
 	}
 	side = 1; // 1 is the left wall, -1 the right one
 	self SetPlayerAngles( ( 0, trial.angles[1], 0 ) );
-	while ( self.origin[0] < -110 )
+	while ( self.origin[0] < -70 )
 	{
 		WAIT_SERVER_FRAME;
 	}
@@ -106,7 +106,6 @@ function one( id, trial )
 		if ( !jumped && !self IsOnGround() )
 		{
 			jumped = true;
-			self AllowJump( false );
 		}
 		if ( running && !on_wall )
 		{
@@ -114,7 +113,7 @@ function one( id, trial )
 			since = now;
 			side = ( self GetWallRunWallNormal()[1] < 0 ? 1 : -1 );
 			self SetPlayerAngles( ( 0, 0, 0 ) );
-			self AllowJump( false );
+			self AllowJump( false ); // stay on until it is time; a wall-runner counts as standing on the ground
 			lines[ lines.size ] = "on " + side + self state( now - began );
 		}
 		if ( !running && on_wall )
@@ -137,13 +136,15 @@ function one( id, trial )
 			lines[ lines.size ] = "s" + samples;
 			samples = "";
 		}
-		if ( jumped && now - began > 900 && ( self IsOnGround() || self.origin[0] > 5900 ) )
+		if ( jumped && now - began > 900 && ( self IsOnGround() && !running || self.origin[0] > 5900 || self.origin[2] < 400 ) )
 		{
 			break;
 		}
 		WAIT_SERVER_FRAME;
 	}
 	lines[ lines.size ] = "end hops " + hops + self state( GetTime() - began );
+	self SetVelocity( ( 0, 0, 0 ) ); // back up before the landing hurts
+	self SetOrigin( trial.origin );
 	say( "trial " + id + " width " + trial.radius + " hold " + hold + " sprint " + sprinting + " towards " + trial.angles[1] + " " + trial.script_string );
 	foreach ( line in lines )
 	{

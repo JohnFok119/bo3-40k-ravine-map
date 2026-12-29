@@ -15,18 +15,19 @@ sys.path[:0] = [str(ROOT/'mapgen'), str(ROOT/'tools')]
 import layout as real  # noqa: E402
 
 TOP, LONG, START_GAP = 1500, 6000, 60
-WIDTHS = (240, 300, 360, 440)
+# The lanes: width, and what the walls are made of (surface type in the material; clip: an unseen player wall in front).
+# Found on 2026-12-28: '<none>' cannot be wall-run, 'rock' and 'concrete' can; an unseen clip_player wall stops it too.
+LANES = {'240': (240, 'rock'), '300': (300, 'rock'), '360': (360, 'rock'), '440': (440, 'rock')}
 DVARS = '''wallrun_enabled wallRun_maxTimeMs wallRun_maxHeight wallRun_minTriggerSpeed wallRun_minMaintainSpeed wallRun_minForwardMove
 wallRun_minHeightOffGround wallRun_minZVel wallRun_peakTest wallRun_speedScale wallRun_jumpHeight wallRun_jumpVelocity wallRun_moveMode
 wallRun_frictionScale wallRun_fallStageTimeMs wallRun_sameSurfaceWallrun wallRun_sameSurfaceDelayPeriodMs wallRun_traceDistance
 wallRun_combatEnable wallRun_maxTimeMs_zm playerEnergy_maxReserve_zm playerEnergy_enabled playerEnergy_wallRunEnergyEnabled bg_gravity g_speed jump_height'''.split()
-STOCK = 'traverse_mode 2 playerEnergy_enabled 0 doublejump_enabled 0 juke_enabled 0 sprintLeap_enabled 0'
-MODE = STOCK.replace('mode 2', 'mode 1')
-ENERGY = STOCK.replace('Energy_enabled 0', 'Energy_enabled 1')
-ALL = MODE.replace('enabled 0', 'enabled 1')
-# width, milliseconds on a wall before jumping off (0: never), degrees towards the wall, settings
-TRIALS = [*((360, 0, turn, s) for s in (STOCK, MODE, ENERGY, ALL) for turn in (10, 25, 45)),
-          *((w, 500, 25, ALL) for w in WIDTHS)]
+STOCK = 'traverse_mode 2 playerEnergy_enabled 0 doublejump_enabled 0 wallRun_peakTest_zm 1 wallRun_maxTimeMs_zm 2500'
+THREE = STOCK.replace('enabled 0', 'enabled 1')
+TREYARCH = THREE.replace('peakTest_zm 1', 'peakTest_zm 0').replace('2500', '10000')
+# lane, milliseconds on a wall before jumping off (0: never), degrees towards the wall, settings
+TRIALS = [('360', 0, 25, STOCK), ('360', 0, 25, STOCK), ('360', 0, 25, STOCK.replace('2500', '10000')),
+          *((lane, hold, 25, STOCK) for hold in (300, 900) for lane in LANES)]
 
 
 def test_layout():
@@ -34,9 +35,11 @@ def test_layout():
     L.__dict__.update({k: v for k, v in vars(real).items() if not k.startswith('__')})
     others = [a for a in real.TITLES if a not in ('landing', 'pit')]
     rooms = {a: L.rect(-3000+400*i, -3000, -2800+400*i, -2800) for i, a in enumerate(others)}
-    L.LANES = {w: 800*i for i, w in enumerate(WIDTHS)}
+    L.LANES = {lane: 800*i for i, lane in enumerate(LANES)}
+    L.COLOURS = L.COLOURS | {f'wall_{lane}': (.3, .4, .3) for lane in LANES}
     L.CELLS = [L.Cell('landing', L.rect(-3000, -2000, -2400, -1400), 0, 400), *(L.Cell(a, r, 0, 200) for a, r in rooms.items())]
-    for w, y in L.LANES.items():
+    for lane, y in L.LANES.items():
+        w = LANES[lane][0]
         L.CELLS += [L.Cell('pit', L.rect(-700, y-w/2, 0, y+w/2), TOP, TOP+900), L.Cell('pit', L.rect(0, y-w/2, LONG, y+w/2), 0, TOP+900)]
     L.SLOPES, L.BLOCKS, L.CARVING, L.VIEWS, L.TOP_VIEW = [], [], None, [], None
     L.START = [(-2900+90*j, -1900+100*i, 0) for j in range(2) for i in range(4)]
@@ -48,28 +51,55 @@ def test_layout():
 
 L = sys.modules['layout'] = test_layout()
 import build  # noqa: E402
-import build_map  # noqa: E402
+import build_map as B  # noqa: E402
 import testmap  # noqa: E402
 
 
 def add_trials(text):
-    out, blocks = build_map.Writer(), []
+    out, blocks = B.Writer(), []
     out.lines, out.count = [], text.count('// entity ')
-    for i, (width, hold, turn, settings) in enumerate(TRIALS):
+    for i, (lane, hold, turn, settings) in enumerate(TRIALS):
+        width = LANES[lane][0]
         keys = {'classname': 'script_struct', 'targetname': 'wallrun_trial', 'script_int': i, 'radius': width, 'height': hold,
                 'script_string': settings, 'angles': f'0 {turn} 0',
-                'origin': build_map.place((-600, L.LANES[width]+width/2-START_GAP, TOP), 4)}
+                'origin': B.place((-600, L.LANES[lane]+width/2-START_GAP, TOP), 4)}
         out.entity(keys)
     return text+out.text()
+
+
+def solids(original):
+    out = original()
+    for lane, y in L.LANES.items():
+        w = LANES[lane][0]
+        for b in out:
+            if b.note == 'pit wall' and abs(sum(p[1] for p in b.outline)/len(b.outline)-y) < 400:
+                b.paint = f'wall_{lane}'
+        if lane == 'clip':
+            for y0 in (y-w/2, y+w/2-8):
+                out.append(B.Brush(L.rect(0, y0, LONG, y0+8), 0, TOP+900, 'clip_player', 'clip'))
+    return out
+
+
+def paints(original, source):
+    text = original(source)
+    for lane, (_, surface) in LANES.items():
+        head = text.index(f'"{L.NAME}_wall_{lane}" (')
+        end = text.index('}', head)
+        text = text[:head]+testmap.swap(text[head:end], '"surfaceType" "<none>"', f'"surfaceType" "{surface}"')+text[end:]
+    return text
 
 
 def files(original):
     script = (ROOT/'tools/wallrun_test.gsc').read_text(encoding='utf-8')
     script = testmap.swap(script, '__DVARS__', ', '.join(f'"{d}"' for d in DVARS))
-    return testmap.files(original(), 'wallrun_test', script, L.NAME)
+    data = testmap.files(original(), 'wallrun_test', script, L.NAME)
+    client = f'usermaps/{L.NAME}/scripts/zm/{L.NAME}.csc'  # Treyarch's maps switch it on for the player's side as well
+    data[client] = testmap.swap(data[client].decode(), 'zm_usermap::main();', '''zm_usermap::main();
+	SetDvar( "wallrun_enabled", 1 );''').encode()
+    return data
 
 
-def run(seconds, film):
+def run(seconds, film, taps):
     import play
     play.u.SetProcessDpiAwarenessContext(play.C.c_void_p(-4))
     if play.pids():
@@ -80,9 +110,10 @@ def run(seconds, film):
     try:
         while time.time()-began < seconds:
             if held:  # tap jump about nine times a second; the slow checks below run once a second
-                play.key(0x20, True)
-                time.sleep(.06)
-                play.key(0x20, False)
+                if taps:
+                    play.key(0x20, True)
+                    time.sleep(.06)
+                    play.key(0x20, False)
                 time.sleep(.05)
                 if time.time()-held > .4:
                     play.key(play.KEY_W, True, True)
@@ -151,11 +182,14 @@ def main():
     p.add_argument('--steps', default='')
     p.add_argument('--seconds', type=int, default=240)
     p.add_argument('--film', type=Path)
+    p.add_argument('--taps', action='store_true', help='tap jump all the time, to jump off the walls')
     a = p.parse_args()
     if a.do == 'run':
-        return run(a.seconds, a.film)
-    map_text, all_files = build_map.build, build.files
-    build_map.build = lambda: add_trials(map_text())
+        return run(a.seconds, a.film, a.taps)
+    map_text, all_files, all_solids, all_paints = B.build, build.files, B.solids, build.paints
+    B.build = lambda: add_trials(map_text())
+    B.solids = lambda: solids(all_solids)
+    build.paints = lambda source: paints(all_paints, source)
     build.files = lambda: files(all_files)
     sys.argv = ['build.py']+(['--steps', a.steps] if a.steps else [])
     build.main()

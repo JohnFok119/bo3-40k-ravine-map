@@ -174,7 +174,7 @@ class Writer:
         self.lines += [f'// entity {self.count}', '{', f'guid "{self.guid(self.count)}"']
         self.lines += [f'"{k}" "{v}"' for k, v in keys.items()]
         for i, brush in enumerate(brushes):
-            name = material or ('sky' if brush.paint == 'sky' else f'{L.NAME}_{brush.paint}')
+            name = material or (brush.paint if brush.paint in ('sky', 'clip_player') else f'{L.NAME}_{brush.paint}')
             self.lines += [f'// brush {i}', '{', f' guid "{self.guid((self.count, i))}"']
             for face in brush.planes():
                 points = ' '.join('( '+' '.join(map(number, p))+' )' for p in face)
