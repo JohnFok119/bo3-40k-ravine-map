@@ -1,17 +1,17 @@
 # Ravine map: build plan
 
-Design: [ARCHITECTURE.md](ARCHITECTURE.md). **Status 2026-12-28: C1 and C2 approved by Johnny, start here.** The order below is agreed; zombie spawns and the boss get a talk with Johnny before they are built.
+Design: [ARCHITECTURE.md](ARCHITECTURE.md). **Status 2026-12-28: C1 and C2 built, next is Gate 1.** The order below is agreed; zombie spawns and the boss get a talk with Johnny before they are built.
 One chunk is one session. Tick it only when its **Done when** passes in the real game, commit on a branch, clear, next.
 
 ## Phase 1: the skeleton
-- [ ] **ravine-C1 One-command build.** Project folders, generator, `tools/build.py`, `tools/play.py`, one grey box room.
+- [x] **ravine-C1 One-command build.** Project folders, generator, `tools/build.py`, `tools/play.py`, one grey box room.
   - Done when: one command goes from the layout file to a running game, the player can walk around, no script errors in the log, tests pass.
-- [ ] **ravine-C2 Skeleton of the whole map.** All seven areas at the sizes in ARCHITECTURE.md, joined up, in plain grey. Needs C1.
+- [x] **ravine-C2 Skeleton of the whole map.** All seven areas at the sizes in ARCHITECTURE.md, joined up, in plain grey. Needs C1.
   - In: floors, walls, bends, the cliff and pit hole, the arena, hall and boss room. Plain blocks mark barriers, perks, Pack-a-Punch, teleporter, crystals, the giant statue and the floor carving. One flat colour per area.
   - Out: zombies, rounds, prices, wall-running, darkness, fog, sound, boss.
   - For now the pit has a simple ramp down, the flip is an open doorway and all barriers stand open. A developer jump goes to each area.
   - Done when: a filmed walk from the landing zone to the boss room with no gaps or stuck spots, plus one picture per area and a top-down picture for Johnny.
-- [ ] **Gate 1: Johnny walks the skeleton.** Sizes, distances and order get fixed here, in the layout file.
+- [ ] **Gate 1: Johnny walks the skeleton.** Sizes, distances and order get fixed here, in the layout file. Ravine width already changed from 600 to 1200 at his word.
 
 ## Phase 2: make it work, still grey
 - [ ] **ravine-C3 The pit.** Marked walls, wall-run, low gravity, fall rules, crawl over the edge, flip. Needs Gate 1.
