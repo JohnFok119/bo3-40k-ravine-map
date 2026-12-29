@@ -35,12 +35,31 @@ def walk_distances(targets):
     return to_go
 
 
-def next_step(start, open_boxes):
-    """next_step() in arena.gsc, from the clearing nearest to the zombie."""
-    to_go = walk_distances(open_boxes or ['gate'])
-    if to_go[start] == 0:
-        return start
-    return min(WAYS[start], key=lambda way: apart(start, way)+to_go[way])
+def corners(value, n):
+    return value if isinstance(value, tuple) else (value,)*n
+
+
+EYE = L.DEEP+120
+WALLS = [list(r.outline) for r in L.ROCKS
+         if min(corners(r.low, len(r.outline))) <= EYE <= max(corners(r.high, len(r.outline)))]
+
+
+def open_line(a, b):
+    """BulletTracePassed: no rock between two spots at eye height."""
+    for outline in WALLS:
+        start, end = 0.0, 1.0
+        for p, q in zip(outline, outline[1:]+outline[:1]):
+            at_a, at_b = ((q[0]-p[0])*(v[1]-p[1])-(q[1]-p[1])*(v[0]-p[0]) for v in (a, b))
+            if at_a < 0 and at_b < 0:
+                break
+            if at_a < 0:
+                start = max(start, at_a/(at_a-at_b))
+            elif at_b < 0:
+                end = min(end, at_a/(at_a-at_b))
+        else:
+            if start < end:
+                return False
+    return True
 
 
 def shortest(start, end):
@@ -57,33 +76,36 @@ def shortest(start, end):
     raise AssertionError(f'no way from {start} to {end}')
 
 
+CHOICES = [c for n in range(1, 5) for c in itertools.combinations(MAY_HOLD_A_BOX, n)]  # boxes that are still open
+
+
 class ArenaRoute(unittest.TestCase):
-    def follow(self, start, open_boxes):
-        targets = open_boxes or ['gate']
-        nearest = min(shortest(start, t) for t in targets)
-        here, walked, seen = start, 0, {start}
-        while here not in targets:
-            step = next_step(here, open_boxes)
-            self.assertIn(step, WAYS[here], (start, open_boxes))
-            self.assertNotIn(step, seen, (start, open_boxes))
-            seen.add(step)
-            walked += apart(here, step)
-            here = step
-        self.assertEqual(next_step(here, open_boxes), here)
-        self.assertAlmostEqual(walked, nearest, msg=(start, open_boxes))
+    def test_walking_distances_are_the_shortest(self):
+        self.assertEqual(sum(len(c) == 4 for c in CHOICES), 70)
+        for open_boxes in [('gate',), *CHOICES]:
+            to_go = walk_distances(open_boxes)
+            for start in L.CLEARINGS:
+                self.assertAlmostEqual(to_go[start], min(shortest(start, t) for t in open_boxes), msg=(start, open_boxes))
 
-    def test_every_choice_of_boxes_leads_to_the_nearest_open_one(self):
-        choices = list(itertools.combinations(MAY_HOLD_A_BOX, 4))
-        self.assertEqual(len(choices), 70)
-        for choice in choices:
-            for count in range(1, 5):  # boxes fill one after another, so fewer stay open
-                for still_open in itertools.combinations(choice, count):
-                    for start in L.CLEARINGS:
-                        self.follow(start, list(still_open))
 
-    def test_all_full_leads_to_the_gate(self):
-        for start in L.CLEARINGS:
-            self.follow(start, [])
+class ArenaBlood(unittest.TestCase):
+    def test_following_the_blood_reaches_an_open_box(self):
+        """From spots all over the paths and clearings: every step is an open line and leads closer, so nobody walks in circles."""
+        spots = [tuple(p+(q-p)*i/6+side for p, q, side in zip(L.CLEARINGS[a], L.CLEARINGS[b], (dx, dy)))
+                 for a, b in L.PATHS for i in range(7) for dx, dy in ((0, 0), (85, 0), (0, -85))]
+        lines = {(s, n): open_line(s, m) for s in {*spots, *L.CLEARINGS.values()} for n, m in L.CLEARINGS.items()}
+        for open_boxes in [('gate',), *CHOICES]:
+            to_go = walk_distances(open_boxes)
+
+            def step(spot):
+                return min((math.dist(spot, m)+to_go[n], n) for n, m in L.CLEARINGS.items()
+                           if (to_go[n] == 0 or math.dist(spot, m) >= 200) and lines[spot, n])[1]
+            for spot in spots:
+                here, left = step(spot), math.inf
+                while to_go[here] > 0:
+                    self.assertLess(to_go[here], left, (spot, open_boxes))
+                    left = to_go[here]
+                    here = step(L.CLEARINGS[here])
 
 
 class ArenaWiring(unittest.TestCase):

@@ -32,6 +32,7 @@
 #define MARK_REACH			200
 #define MARK_LIFT			4
 #define TRACE_UP			40
+#define SIGHT_HEIGHT		120 // above the loose rocks, below the roof
 #define TRACE_DOWN			200
 
 // Placeholders: the real look and sound are decided later with the owner.
@@ -234,28 +235,36 @@ function box_show_full( box )
 
 // ------------------------------------------------------------------------------------------------- the way
 
-// The point the blood aims at: the next clearing on the shortest walk to a box that still wants kills, or to the gate.
+// The point the blood aims at: of all clearings in a straight, open line from here, the one on the shortest walk to a box
+// that still wants kills, or to the gate. Looking for an open line keeps the blood from pointing into rock.
 function next_step( origin )
 {
-	from = nearest_clearing( origin );
 	to_go = walk_distances();
-	best = from;
-	if ( !IsDefined( to_go[ from ] ) || to_go[ from ] > 0 )
+	eye = ( origin[ 0 ], origin[ 1 ], ARENA_FLOOR + SIGHT_HEIGHT );
+	best = undefined;
+	least = undefined;
+	foreach ( name, spot in level.ravine_arena_clearings )
 	{
-		spot = level.ravine_arena_clearings[ from ];
-		least = undefined;
-		foreach ( way in StrTok( spot.script_string, " " ) )
+		if ( !IsDefined( to_go[ name ] ) )
 		{
-			if ( IsDefined( to_go[ way ] ) )
-			{
-				through = Distance( spot.origin, level.ravine_arena_clearings[ way ].origin ) + to_go[ way ];
-				if ( !IsDefined( least ) || through < least )
-				{
-					least = through;
-					best = way;
-				}
-			}
+			continue;
 		}
+		apart = Distance2D( origin, spot.origin );
+		// Already there, so its middle is no direction to go.
+		if ( apart < MARK_REACH && to_go[ name ] > 0 )
+		{
+			continue;
+		}
+		if ( ( !IsDefined( least ) || apart + to_go[ name ] < least )
+			&& BulletTracePassed( eye, ( spot.origin[ 0 ], spot.origin[ 1 ], ARENA_FLOOR + SIGHT_HEIGHT ), false, undefined ) )
+		{
+			least = apart + to_go[ name ];
+			best = name;
+		}
+	}
+	if ( !IsDefined( best ) ) // in a corner that sees no middle
+	{
+		best = nearest_clearing( origin );
 	}
 	return level.ravine_arena_clearings[ best ].origin;
 }
