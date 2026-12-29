@@ -1,4 +1,4 @@
-"""Checks the dark arena script without the game. Its route rule is copied here and tried on the real layout."""
+"""Checks the dark arena scripts without the game. The walking rule is copied here and tried on the real layout."""
 import heapq
 import math
 import re
@@ -10,7 +10,12 @@ ROOT = Path(__file__).parents[1]
 sys.path.insert(0, str(ROOT/'mapgen'))
 import layout as L
 
-SCRIPT = (ROOT/'usermap'/'scripts'/'zm'/'ravine'/'arena.gsc').read_text(encoding='utf-8')
+SCRIPTS = ROOT/'usermap'/'scripts'/'zm'
+FILES = ['arena.gsc', 'arena.csc', 'flashlight.gsc', 'flashlight.csc']
+TEXT = {name: (SCRIPTS/'ravine'/name).read_text(encoding='utf-8') for name in FILES}
+SCRIPT = TEXT['arena.gsc']
+ZONE = (ROOT/'usermap'/'zone_source'/'zm_ravine.zone').read_text(encoding='utf-8').split()
+FX = ROOT/'usermap'/'fx'
 MAY_HOLD_A_BOX = [f'c{i}' for i in range(1, 9)]
 # The same list the generator writes into each clearing's script_string.
 WAYS = {name: [b if a == name else a for a, b in L.PATHS if name in (a, b)] for name in L.CLEARINGS}
@@ -32,33 +37,6 @@ def walk_distances(targets):
                     to_go[name] = apart(name, way)+to_go[way]
                     shorter = True
     return to_go
-
-
-def corners(value, n):
-    return value if isinstance(value, tuple) else (value,)*n
-
-
-EYE = L.DEEP+120
-WALLS = [list(r.outline) for r in L.ROCKS
-         if min(corners(r.low, len(r.outline))) <= EYE <= max(corners(r.high, len(r.outline)))]
-
-
-def open_line(a, b):
-    """BulletTracePassed: no rock between two spots at eye height."""
-    for outline in WALLS:
-        start, end = 0.0, 1.0
-        for p, q in zip(outline, outline[1:]+outline[:1]):
-            at_a, at_b = ((q[0]-p[0])*(v[1]-p[1])-(q[1]-p[1])*(v[0]-p[0]) for v in (a, b))
-            if at_a < 0 and at_b < 0:
-                break
-            if at_a < 0:
-                start = max(start, at_a/(at_a-at_b))
-            elif at_b < 0:
-                end = min(end, at_a/(at_a-at_b))
-        else:
-            if start < end:
-                return False
-    return True
 
 
 def shortest(start, end):
@@ -86,26 +64,6 @@ class ArenaRoute(unittest.TestCase):
                 self.assertAlmostEqual(to_go[start], min(shortest(start, t) for t in open_boxes), msg=(start, open_boxes))
 
 
-class ArenaBlood(unittest.TestCase):
-    def test_following_the_blood_reaches_an_open_box(self):
-        """From spots all over the paths and clearings: every step is an open line and leads closer, so nobody walks in circles."""
-        spots = [tuple(p+(q-p)*i/6+side for p, q, side in zip(L.CLEARINGS[a], L.CLEARINGS[b], (dx, dy)))
-                 for a, b in L.PATHS for i in range(7) for dx, dy in ((0, 0), (85, 0), (0, -85))]
-        lines = {(s, n): open_line(s, m) for s in {*spots, *L.CLEARINGS.values()} for n, m in L.CLEARINGS.items()}
-        for open_boxes in [('gate',), *CHOICES]:
-            to_go = walk_distances(open_boxes)
-
-            def step(spot):
-                return min((math.dist(spot, m)+to_go[n], n) for n, m in L.CLEARINGS.items()
-                           if (to_go[n] == 0 or math.dist(spot, m) >= 200) and lines[spot, n])[1]
-            for spot in spots:
-                here, left = step(spot), math.inf
-                while to_go[here] > 0:
-                    self.assertLess(to_go[here], left, (spot, open_boxes))
-                    left = to_go[here]
-                    here = step(L.CLEARINGS[here])
-
-
 class ArenaWiring(unittest.TestCase):
     def define(self, name):
         return float(re.search(rf'^#define {name}\s+(-?\d+)', SCRIPT, re.M)[1])
@@ -120,14 +78,55 @@ class ArenaWiring(unittest.TestCase):
         self.assertEqual(re.findall(r'"(\w+)"', listed), MAY_HOLD_A_BOX)
         self.assertEqual(set(L.CLEARINGS), {'entrance', 'gate', *MAY_HOLD_A_BOX})
 
-    def test_zone_lists_the_script_and_everything_it_precaches(self):
-        zone = (ROOT/'usermap'/'zone_source'/'zm_ravine.zone').read_text(encoding='utf-8').split()
-        self.assertIn('scriptparsetree,scripts/zm/ravine/arena.gsc', zone)
-        defines = dict(re.findall(r'^#define (\w+)\s+"([^"]*)"', SCRIPT, re.M))
-        for kind, name in re.findall(r'^#precache\( "(\w+)", (\w+) \);', SCRIPT, re.M):
-            self.assertIn(f'{"xmodel" if kind == "model" else kind},{defines[name]}', zone)
+    def test_the_client_knows_it_too(self):
+        for name in ('WEST', 'EAST', 'SOUTH', 'NORTH', 'FLOOR', 'ROOF', 'MARGIN'):
+            line = re.search(rf'^#define ARENA_{name}\s+(-?\d+)', TEXT['arena.csc'], re.M)
+            self.assertEqual(float(line[1]), self.define(f'ARENA_{name}'), name)
 
-    def test_the_map_script_starts_it(self):
-        start = (ROOT/'usermap'/'scripts'/'zm'/'zm_ravine.gsc').read_text(encoding='utf-8')
-        self.assertIn('#using scripts\\zm\\ravine\\arena;', start)
-        self.assertIn('level thread ravine_arena::main();', start)
+    def test_zone_lists_the_scripts_and_everything_they_precache(self):
+        for file, text in TEXT.items():
+            self.assertIn(f'scriptparsetree,scripts/zm/ravine/{file}', ZONE)
+            defines = dict(re.findall(r'^#define (\w+)\s+"([^"]*)"', text, re.M))
+            for kind, name in re.findall(r'^#precache\( "(\w+)", (\w+) \);', text, re.M):
+                kind = {'model': 'xmodel', 'client_fx': 'fx'}.get(kind, kind)
+                self.assertIn(f'{kind},{defines[name]}', ZONE)
+
+    def test_the_zone_has_exactly_our_effects_and_they_exist(self):
+        listed = {line.split(',')[1] for line in ZONE if line.startswith('fx,ravine/')}
+        self.assertEqual(listed, {f'ravine/{f.stem}' for f in (FX/'ravine').glob('*.efx')})
+
+    def test_the_map_scripts_start_it(self):
+        server = (SCRIPTS/'zm_ravine.gsc').read_text(encoding='utf-8')
+        self.assertIn('#using scripts\\zm\\ravine\\arena;', server)
+        self.assertIn('level thread ravine_arena::main();', server)
+        client = (SCRIPTS/'zm_ravine.csc').read_text(encoding='utf-8')
+        self.assertIn('#using scripts\\zm\\ravine\\arena;', client)
+        self.assertLess(client.index('ravine_arena::main();'), client.index('util::waitforclient'))
+
+    def test_server_and_client_register_the_same_flashlight_field(self):
+        fields = [re.search(r'clientfield::register\( (.*?), VERSION_SHIP, (\d+), "int"', TEXT[f]).groups()
+                  for f in ('flashlight.gsc', 'flashlight.csc')]
+        self.assertEqual(fields[0], fields[1])
+
+
+class ArenaEffects(unittest.TestCase):
+    def effect(self, name):
+        return (FX/'ravine'/f'{name}.efx').read_text(encoding='latin-1')
+
+    def test_a_pool_lasts_as_long_as_the_script_keeps_it(self):
+        life = float(re.search(r'^#define POOL_LIFE\s+(\d+)', SCRIPT, re.M)[1])
+        self.assertEqual(set(re.findall(r'lifeSpanMsec (\d+)', self.effect('blood_pool'))), {str(int(life*1000))})
+
+    def test_lights_cast_no_shadows(self):
+        for name in ('blood_pool', 'box_full', 'box_awake'):
+            self.assertIn('PRIMARY_NOSHADOWMAP 1', self.effect(name))
+            self.assertNotIn('PRIMARY_NOSHADOWMAP 0', self.effect(name))
+
+    def test_brackets_close(self):
+        for path in (FX/'ravine').glob('*.efx'):
+            text = path.read_text(encoding='latin-1')
+            self.assertEqual(text.count('{'), text.count('}'), path.name)
+
+
+if __name__ == '__main__':
+    unittest.main()

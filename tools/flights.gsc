@@ -65,15 +65,14 @@ function run()
 			camera RotateTo( points[ i ].angles, __STEP__ );
 			if ( first.script_noteworthy == "blood" && i % 6 == 0 && i + 6 < points.size )
 			{
-				spot = points[ i + 6 ].origin; // where the camera will be in a moment, so the marks lie ahead
+				spot = points[ i + 6 ].origin; // where the camera will be in a moment, so the pools lie ahead
 				ravine_arena::fake_kill( ( spot[ 0 ], spot[ 1 ], __DEEP__ ) );
-				aim = ravine_arena::next_step( spot );
 				full = 0;
 				foreach ( box in level.ravine_arena_boxes )
 				{
 					full += box.kills;
 				}
-				kills[ kills.size ] = "KILL at " + spot + " points to " + aim + " kills in boxes " + full;
+				kills[ kills.size ] = "KILL at " + spot + " kills in boxes " + full;
 			}
 			wait __STEP__;
 		}

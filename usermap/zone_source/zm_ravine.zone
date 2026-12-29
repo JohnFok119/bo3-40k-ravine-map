@@ -17,12 +17,17 @@ scriptparsetree,scripts/zm/zm_giant_cleanup_mgr.gsc
 scriptparsetree,scripts/zm/ravine/dev.gsc
 scriptparsetree,scripts/zm/ravine/drop.gsc
 scriptparsetree,scripts/zm/ravine/arena.gsc
+scriptparsetree,scripts/zm/ravine/arena.csc
+scriptparsetree,scripts/zm/ravine/flashlight.gsc
+scriptparsetree,scripts/zm/ravine/flashlight.csc
 scriptparsetree,scripts/zm/ravine/spawns.gsc
 scriptparsetree,scripts/zm/ravine/hall.gsc
 
-// Dark arena placeholders, see scripts/zm/ravine/arena.gsc
+// Dark arena, see scripts/zm/ravine/arena.gsc and arena.csc. The crates stand in for the soul boxes.
 xmodel,p7_crate_wood_01_short
 xmodel,p7_crate_wood_01_short_open
-fx,zombie/fx_powerup_on_green_zmb
-fx,light/fx_glow_blink_red_5
-fx,light/fx_light_candle_zod
+fx,ravine/blood_pool
+fx,ravine/zombie_eye
+fx,ravine/box_awake
+fx,ravine/box_full
+fx,ravine/flashlight
