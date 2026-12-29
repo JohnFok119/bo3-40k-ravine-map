@@ -41,6 +41,49 @@ The arena started as a cave (Johnny, 2026-12-28). The lower areas now get the fi
 - The arena needs a solid roof: Ricky's ravine floor and sky are right above it. Its ceiling hangs about 600 high over the paths and up to 1250 over the clearings (Johnny asked for higher).
 - The numbers here are first guesses by Claude, tuned in ravine-C4.
 
+## What the film shows
+
+Studied on 2026-12-29 (ravine-F1). Clips: **P** = `FoCW8lxTPBU` (pit and dark area), **D** = `1VbPEaqQ3Yo` (library and demon room). Times are minutes:seconds in the clip. Sizes are estimates, measured against a Space Marine taken as 2.4 m; "ours" is the same size scaled down by a quarter, because our players are normal people. **Ours** marks everything the film does not show.
+
+### The drop (P 3:54 to 4:32)
+- D1 **Edge** (P 3:56, 4:06): a rough lip of flat, stacked rock plates, uneven, about knee to chest high on one side. No building, no railing.
+- D2 **From above** (P 4:01): the edge is one nearly straight line across the full width. Dark outcrops stick into the ravine just before it. Beyond it only darkness.
+- D3 **Wall** (P 4:17, 4:24, 4:28): bare earth and stone, grainy, small pebbles, shallow grooves running down. Flat on the whole, no ledges, no masonry.
+- D4 **Colour and light** (P 3:59 to 4:32): dull yellow at the edge, turning brown on the way down, then black at 4:32. Light only from above.
+- **Ours:** the second wall, the folds, all ledges and the marked wall-run strips. The film has one wall and people walk straight down it.
+- **We build:** D1 as stacked plates at the sides of the mouth, never in the way of the jump or the crawl. D3 as shallow upright ribs and grooves on wall parts that are not run on. D4 as brown walls that get darker with every run.
+
+### The dark arena (P 4:32 to 5:20)
+- A1 **Floor** (P 4:36, 4:47): the only thing the film shows. Large flat slabs of dark stone, uneven shapes, several paces across, wide cracks between them, damp shine. Dead level to the horizon.
+- A2 **Walls, ceiling, ruins:** none are visible in any frame. The place looks endless.
+- A3 **Light** (P 4:35 to 5:12): fully black until the first shot. Orange for a moment from fire, teal from blood. The blood lies in wide, ragged splashes round each body and lights people from below up to the waist; it does not light the distance.
+- A4 **Way out** (P 5:22 to 5:29): a tall black space, one thin shaft of pale violet light far ahead, two crystals at its foot, a slope of fallen books on the right, a wet floor.
+- **Ours:** clearings, paths, broken walls, roof, soul boxes.
+- **We build:** A1 as dark slabs with cracks. The ruins borrow the shapes of the rooms next door, so the lower level is one place: H2 pillars broken off at different heights, B4 square pillars, B5 figures on pillars. A4 at the library gate, on the hall side so the arena stays black.
+
+### The library hall (D 0:00 to 0:05, P 5:32 to 5:40)
+- H1 **Size** (D 0:00, 0:10): about 14 to 15 m of free floor between the tables; ours 420 units. The ceiling is never seen; at least eight times a man's height. The hall runs on for at least ten bays.
+- H2 **Bays** (D 0:03, 0:04): both long walls repeat the same bay: a slim carved stone pillar the full height, then a bookcase the full height. The pillar has a plain rough block as its foot, a narrow shaft with a long hanging carving, and an oval boss like an eye high up.
+- H3 **Bookcases** (D 0:04): dark, narrow upright divisions, many shelves, full of books out of sight upwards.
+- H4 **Tables** (D 0:00, 0:10): a low stone table in front of every bay, long side along the hall, gaps of about half a table between them, covered in piles of books and papers. Seen from above they are two dotted lines.
+- H5 **Crystals** (D 0:03): one per table, upright, long and pointed at both ends, about as tall as a man, white-teal. The strongest light in the hall. Smaller broken bits lie round them.
+- H6 **Door** (D 0:03 to 0:05): fills about two thirds of the end wall and goes up out of sight, at least four times as high as wide. Two leaves, a toothed seam down the middle, wide curved bands across it every few metres, each ending in a sharp point past the door's edge. Hammered grey stone or metal. The leaves slide apart.
+- H7 **Colour and light:** black-violet, pale violet shafts slanting down from high up on one side, wet dark floor that mirrors the crystals.
+- **Ours:** perk machines, Pack-a-Punch, ammo and the ready circle. The length (1800), because the boss room has to fit behind it.
+- **We build:** H1 to H7. The hall grows from 320 to 640 wide between the bookcases, and from 1200 to 1400 high.
+
+### The boss room (D 0:05 to 0:16, 0:56 to 1:02, 4:14)
+- B1 **Doorway** (D 0:08, 0:10): the door stands in a thick, very high slab of wall. Behind it the room opens to both sides at once.
+- B2 **Floor carving** (D 0:06, 0:10): a round plate of rings, flat, starting right at the doorway and wider than it, about 22 m across; ours 650 units. A second plate with a swirl and a toothed rim lies at the foot of a pillar (D 0:12).
+- B3 **Statue** (D 0:06, 0:58, 1:00): a crouching winged figure with a bird's skull for a head, on a heap with a giant skull in front, on a low round step. Bird-like wings spread to both sides, each wider than the body, tops level with the head or higher. One arm holds a long sword slanting over the head from upper left to lower right; an eye sits in its cross-guard. The other hand reaches down.
+- B4 **Pillars** (D 0:06, 0:14, 4:14): free-standing square pillars with flat tops that carry nothing, round the statue and the middle, about half the statue's height. Rough stone, sharp edges.
+- B5 **Figures on pillars** (D 0:12, 0:14, 4:14): horned stone demons cling to the inner side of the pillars, leaning out, one arm reaching.
+- B6 **Crystals** (D 0:06): two on each side of the statue, on the floor, further apart than the wings are deep.
+- B7 **Edge of the room:** never seen. Violet-grey haze, black behind it. At 4:14 the middle stands on a round platform with a low edge.
+- B8 **Light** (D 0:06, 0:12): pale violet from high above and behind the statue, so it is a dark shape; a bright path of light falls in through the door.
+- **Ours:** the round outer wall (radius 1200), needed to keep players in; kept dark. The stairs down from the hall.
+- **We build:** B1 to B8 from plain solids. The statue is a rough stand-in of blocks and slopes with the film's outline. No symbols from the film or the game.
+
 ## Rules
 
 **Level flags, in order:** `barrier_a`, `barrier_b`, `pit_open`, `descent_done`, `dark_cleared`, `boss_started`, `boss_dead`. One script owns each flag. Nothing goes back to an earlier state.

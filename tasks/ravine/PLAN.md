@@ -12,6 +12,7 @@ One chunk is one session. Tick it only when its **Done when** passes in the real
 - caps: three failed tries at the same problem, then write it in `tasks/ravine/BLOCKED.md` and go to the next chunk. Commit after every step that works in the game, so stopping early leaves a working map
 - one game: take the `gpu` and `cpu` leases (`fleet\lease.mjs`, with `--local "the game needs this screen"`) before a build or game test and give them back after. Check that the foam mod is not using the game
 - screen: Windows turns it off after 15 minutes. Keep it awake with a small background script that asks Windows for it (`SetThreadExecutionState`) and stop that at the end. Do not change the power settings
+- films (Johnny, 2026-12-29): every feature gets a gameplay film and a walkthrough film once it is done, in `out/films/<chunk>-*.mp4`. A chunk is not ticked without them
 - ping me for: being blocked with nothing else left to do, and done
 - milestones: none
 - cloud: not for this run
@@ -31,7 +32,7 @@ One chunk is one session. Tick it only when its **Done when** passes in the real
   - Out: fall rules, soul boxes, darkness, zombies.
   - Done when: a filmed wall-run from the cliff edge to the bottom, a filmed walk from there to the boss room with no stuck spots, and a picture from above and from the side.
 - [ ] **Gate 1: Johnny walks the new skeleton.** Sizes, distances and order get fixed here, in the layout file. Moved to the morning after the night run (Johnny: go ahead anyway), so every size and number must stay easy to change there.
-- [ ] **ravine-F1 Study the film first.** Watch the drop, the dark arena, the library and the demon room in the reference clips (ids in the private `decisions.md`, stills in `refs/`), frame by frame where a building shows.
+- [x] **ravine-F1 Study the film first.** Watch the drop, the dark arena, the library and the demon room in the reference clips (ids in the private `decisions.md`, stills in `refs/`), frame by frame where a building shows.
   - Out: a section "What the film shows" in ARCHITECTURE.md: for each of our areas the shapes, proportions, materials, colours and light, what the film does not show, and what we build from it. In words only, no pictures.
   - Done when: every shape C9a builds points to a line there with its clip and time, and anything invented is marked as ours.
 - [ ] **ravine-R1 Ricky's ravine joins our map.** By his pull request. Can run beside our chunks.
