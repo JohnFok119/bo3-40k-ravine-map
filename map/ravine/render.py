@@ -24,12 +24,12 @@ scene.render.resolution_y = 810
 scene.view_settings.view_transform = 'AgX'
 scene.view_settings.look = 'AgX - High Contrast'
 scene.view_settings.exposure = -1.05
-world = bpy.data.worlds.new('Overcast')
+world = bpy.data.worlds.new('Moonlight')
 scene.world = world
 world.use_nodes = True
 nodes = world.node_tree.nodes
-nodes['Background'].inputs[0].default_value = (0.76, 0.68, 0.38, 1)
-nodes['Background'].inputs[1].default_value = 0.28
+nodes['Background'].inputs[0].default_value = (0.19, 0.34, 0.65, 1)
+nodes['Background'].inputs[1].default_value = 0.12
 
 
 def material(key):
@@ -89,7 +89,7 @@ mist.use_nodes = True
 tree = mist.node_tree
 tree.nodes.remove(tree.nodes['Principled BSDF'])
 scatter = tree.nodes.new('ShaderNodeVolumeScatter')
-scatter.inputs['Color'].default_value = (1, 1, 1, 1)
+scatter.inputs['Color'].default_value = (0.91, 0.98, 0.43, 1)
 scatter.inputs['Density'].default_value = 0.125
 scatter.inputs['Anisotropy'].default_value = 0.28
 tree.links.new(scatter.outputs[0], tree.nodes['Material Output'].inputs['Volume'])
@@ -100,13 +100,13 @@ for x in [12, 29, 46, 63, 84, 110, 135, 154]:
     lamp = bpy.context.object.data
     lamp.shape = 'DISK'
     lamp.size = 3
-    lamp.color = (1, 0.93, 0.36)
-    lamp.energy = 3200 if x in (46, 84) else 950
+    lamp.color = (0.76, 0.81, 0.64)
+    lamp.energy = 420 if x in (46, 84) else 105
 
 bpy.ops.object.camera_add()
 cam = scene.camera = bpy.context.object
 cam.data.lens = 21
-cam.data.clip_end = 350
+cam.data.clip_end = 400
 for name, x, y, pitch in [('shelf', 34, 0.15, 0.14), ('pinch', 68, 0.6, 0.09), ('approach', 21, -0.5, 0.03)]:
     cam.location = (x, y, 1.62)
     cam.rotation_euler = Vector((1, 0, pitch)).to_track_quat('-Z', 'Y').to_euler()

@@ -13,6 +13,7 @@ from PyCoD import xmodel as xm
 STAGE = WORK / 'stage'
 MODELS = STAGE / 'model_export/cut'
 IMAGES = STAGE / 'texture_assets/cut'
+SKYBOX = 'skybox_default_night'
 
 
 def export(name, material, origin=None):
@@ -68,8 +69,9 @@ def surfaces():
                 im = Image.merge('RGB', (r, ImageOps.invert(g), b))
             elif suffix == 'g':
                 im = ImageOps.invert(im.convert('L')).convert('RGB')
-            elif key != 'dust':
-                im = im.point(lambda value: 0.58 * value)
+            else:
+                scale = 0.45 if key == 'dust' else 0.58
+                im = im.point(lambda value: scale * value)
             name = key + '_' + suffix
             im.save(IMAGES / f'cut_{name}.tif')
             yield asset(
@@ -110,15 +112,15 @@ def convert():
     scene = json.loads((WORK / 'scene.json').read_text())
     gdt = list(surfaces())
     gdt.append(asset(
-        'haze', 'fog', type='fog', worldfog=1, basedist=115, halfdist=240,
-        baseheight=64, halfheight=480, skyhalfheightoffset=0, worldfogskysize=65000,
-        fogcolor='0.84 0.77 0.41 1', fogintensity=360, fogopacity=0.995,
+        'haze', 'fog', type='fog', worldfog=1, basedist=154, halfdist=265,
+        baseheight=64, halfheight=150, skyhalfheightoffset=280, worldfogskysize=65000,
+        fogcolor='0.79 0.73 0.34 1', fogintensity=0.23, fogopacity=0.995,
         sunfog=0, litfog=0, atmospherefog=0, probebakeworldfogdensityscaler=0.1,
     ))
     gdt.append(asset(
-        'sun', 'ssi', type='ssi', skyboxmodel='skybox_default_day', bounceCount=4,
-        colorSRGB='1 0.87 0.53 1', dynamicShadow=1, enablesun=1, ev=13, evcmp=0,
-        evmax=14, evmin=9, penumbra_inches=5, pitch=117, yaw=155, stops=10,
+        'moon', 'ssi', type='ssi', skyboxmodel=SKYBOX, bounceCount=4,
+        colorSRGB='0.74 0.83 1 1', dynamicShadow=1, enablesun=1, ev=6, evcmp=0.5,
+        evmax=6.5, evmin=5.5, penumbra_inches=5, pitch=117, yaw=155, stops=-0.85,
     ))
     origins = {}
     for name, material in scene['models'].items():
@@ -137,7 +139,7 @@ def convert():
                 'xmodel',
                 type='rigid',
                 filename=f'cut\\\\cut_{name}.xmodel_bin',
-                highLodDist=9000,
+                highLodDist=16000,
                 **fields,
             )
         )

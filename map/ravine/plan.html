@@ -46,7 +46,7 @@
         </defs>
         <path fill="#292a20" d="M0 0H800V284H0Z"/>
         <text x="24" y="27" class="small">01  /  THE CUT     ·     FLOOR PLAN</text>
-        <text x="776" y="27" text-anchor="end" class="small">160 m   /   CLIFFS ~80 m</text>
+        <text x="776" y="27" text-anchor="end" class="small">160 m   /   CLIFFS ~240 m</text>
         <g id="terrain"></g>
         <g id="marks"></g>
         <g id="ruler"></g>
@@ -60,11 +60,11 @@
     </figcaption>
   </figure>
   <figure>
-    <svg id="fog" viewBox="0 0 800 238" role="img" aria-label="Fog contrast study with zombies at 6, 14, 22 and 30 metres. Eye lights can be switched off.">
+    <svg id="fog" viewBox="0 0 800 238" role="img" aria-label="Night fog contrast study with zombies at 6, 14, 22 and 30 metres. Eye lights can be switched off.">
       <defs>
         <linearGradient id="mist" x2="0" y2="1">
-          <stop stop-color="#37361d"/><stop offset=".25" stop-color="#a49c49"/>
-          <stop offset=".58" stop-color="#787332"/><stop offset="1" stop-color="#2d2b19"/>
+          <stop stop-color="#142033"/><stop offset=".25" stop-color="#455754"/>
+          <stop offset=".58" stop-color="#565a30"/><stop offset="1" stop-color="#141922"/>
         </linearGradient>
         <radialGradient id="glow">
           <stop stop-color="#fff3ac"/><stop offset=".26" stop-color="#ffa43d"/>
@@ -72,14 +72,14 @@
         </radialGradient>
         <filter id="dust"><feTurbulence type="fractalNoise" baseFrequency=".012 .045" numOctaves="4" seed="11"/>
           <feColorMatrix type="saturate" values="0"/></filter>
-        <g id="walker" fill="#19170e">
+        <g id="walker" fill="#0d1015">
           <path d="M-4 14L-6 9 -5 4 -1 1 4 2 6 5 5 12 2 15 3 17 9 18 14 22 17 33 17 41 21 53 19 60 17 62 18 55 16 57 16 53 11 42 9 30 8 43 12 54 10 53 12 69 9 76 11 96 16 99 15 100 6 100 2 74 -2 59 -6 73 -10 78 -12 92 -11 96 -20 96 -17 92 -15 72 -11 63 -10 54 -14 55 -10 44 -12 32 -16 41 -21 46 -22 53 -24 50 -26 45 -19 36 -17 24 -14 19 -7 16Z"/>
           <path d="M-14 22L-20 33 -17 32 -19 41 -9 25 8 27 18 38 14 21 6 17 -6 15Z"/>
         </g>
       </defs>
       <path fill="url(#mist)" d="M0 0H800V238H0Z"/>
       <path filter="url(#dust)" opacity=".26" d="M0 0H800V238H0Z"/>
-      <path fill="#211f13" opacity=".4" d="M0 0H54L43 41 60 39 68 68 54 99 75 127 103 135 115 157 176 169 0 185ZM800 0H726L743 49 726 66 735 96 708 107 701 133 635 159 549 172 800 180Z"/>
+      <path fill="#0c111b" opacity=".4" d="M0 0H54L43 41 60 39 68 68 54 99 75 127 103 135 115 157 176 169 0 185ZM800 0H726L743 49 726 66 735 96 708 107 701 133 635 159 549 172 800 180Z"/>
       <g id="figures"></g>
       <path d="M0 199H800V238H0Z" fill="#242419"/>
       <text x="24" y="27" class="small">02  /  FOG     ·     CONTRAST STUDY</text>
@@ -97,10 +97,10 @@
   <details open>
     <summary>Shelves cross-section at 44 m</summary>
     <div class="sheet" tabindex="0" aria-label="Scroll across the cliff section">
-      <svg id="section" viewBox="0 0 800 322" role="img" aria-label="At full height the floor is one eighth as wide as the cliffs are tall. Detail shows the 4 metre side shelf with a landing 1.2 metres in from the wall.">
+      <svg id="section" viewBox="0 0 800 322" role="img" aria-label="At full height the cliffs are roughly 24 times the width of the floor. Detail shows the 4 metre side shelf with a landing 1.2 metres in from the wall.">
         <defs>
           <linearGradient id="light" x2="0" y2="1">
-            <stop stop-color="#fff1b3"/><stop offset=".52" stop-color="#b4ab57"/><stop offset="1" stop-color="#797332"/>
+            <stop stop-color="#90adce"/><stop offset=".52" stop-color="#535f55"/><stop offset="1" stop-color="#4f542c"/>
           </linearGradient>
           <path id="profile" d="M-5 0H-2L-1 -10 1 -17 2 -11 3 0H7L5 -3 4 -16 3 -23 6 -17 7 -18 5 -27 2 -28 3 -32 1 -34 -2 -33 -2 -28 -5 -26 -7 -17 -6 -16 -3 -23 -3 -15Z"/>
         </defs>
@@ -108,14 +108,14 @@
         <text x="24" y="27" class="small">03  /  FULL HEIGHT</text>
         <text x="318" y="27" class="small">04  /  LANDING DETAIL</text>
         <path d="M20 42H277V284H20Z" fill="url(#light)"/>
-        <path d="M20 42H140L138 66 142 89 139 98 141 130 137 141 140 166 139 199 143 217 138 249 133 272H133.5V284H20Z
-          M277 42H157L159 61 156 91 160 119 158 151 161 178 158 201 156 231 160 252 164 284H277Z" fill="#3f3b2b"/>
+        <path d="M20 42H146L145 66 147 89 145 98 146 130 144 141 146 166 145 199 147 217 145 249 146 264 143 276H144V284H20Z
+          M277 42H152L153 61 151 91 153 119 152 151 154 178 152 201 151 231 153 252 152 271 154 284H277Z" fill="#3f3b2b"/>
         <path d="M20 42H89L71 88 87 93 74 131 91 154 83 166 100 177 89 193 108 230 91 261 113 284H20ZM277 42H239L218 84 236 115 216 124 228 145 203 168 220 195 195 217 214 234 187 284H277Z" fill="url(#hatch)"/>
         <path d="M52 44V282M46 44H58M46 282H58" stroke="#efe2b3"/>
-        <text transform="translate(45 163) rotate(-90)" text-anchor="middle">80 m</text>
-        <path d="M119 263H176V286H119Z" stroke="#ffb079" stroke-width="2" fill="none"/>
-        <path d="M176 263L310 100M176 286L310 286" fill="none" stroke="#ffb079" stroke-dasharray="4 5" opacity=".75"/>
-        <use href="#profile" transform="translate(149 284) scale(.155)" fill="#15160f"/>
+        <text transform="translate(45 163) rotate(-90)" text-anchor="middle">240 m</text>
+        <path d="M139 276H159V285H139Z" stroke="#ffb079" stroke-width="2" fill="none"/>
+        <path d="M159 276L310 100M159 285L310 286" fill="none" stroke="#ffb079" stroke-dasharray="4 5" opacity=".75"/>
+        <use href="#profile" transform="translate(149 284) scale(.052)" fill="#15160f"/>
         <text x="149" y="307" text-anchor="middle" class="small">10 m</text>
         <path fill="url(#light)" d="M318 42H780V284H318Z"/>
         <path fill="#45402b" d="M318 42H363L357 53 384 67 368 81 371 111 356 135H429V168L422 177 428 207 415 217 430 229 423 248 429 284H318Z

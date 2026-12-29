@@ -9,7 +9,7 @@ import time
 import zipfile
 from pathlib import Path
 
-from assets import STAGE, convert
+from assets import SKYBOX, STAGE, convert
 from level import MAP, NAME, USERMAP, assemble
 from terrain import HERE, WORK, generate
 
@@ -80,6 +80,9 @@ def package(tools):
     scene = json.loads((WORK / 'scene.json').read_text())
     linked = set((reports / 'assetlist/zm_cut.csv').read_text().splitlines())
     required = {
+        f'xmodel,{SKYBOX}',
+        f'material,mc/mtl_{SKYBOX}',
+        f'image,{SKYBOX}_ft',
         'col_map,maps/zm/zm_cut.d3dbsp',
         'gfx_map,maps/zm/zm_cut.d3dbsp',
         'navmesh,maps/zm/zm_cut_navmesh',

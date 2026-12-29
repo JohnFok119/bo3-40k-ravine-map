@@ -5,9 +5,10 @@ import re
 import uuid
 from pathlib import Path
 
-from assets import STAGE
-from terrain import DROPS, ENTRIES, UNITS, WORK, bank
+from assets import SKYBOX, STAGE
+from terrain import DROPS, ENTRIES, RIM_HEIGHT, RIM_VARIATION, UNITS, WORK, bank
 
+SKY_HEIGHT = round(RIM_HEIGHT * (1 + RIM_VARIATION) * UNITS) + 256
 NAME = 'zm_cut'
 USERMAP = Path('usermaps') / NAME
 MAP = Path('map_source/zm') / (NAME + '.map')
@@ -37,11 +38,11 @@ def box(lo, hi, mat):
 def geometry():
     yield box((-320, -1024, -128), (6720, 1024, -64), 'sky')
     yield box((-256, -960, -64), (6656, 960, 0), 'cut_dust')
-    yield box((-256, -960, 3968), (6656, 960, 4032), 'sky')
+    yield box((-256, -960, SKY_HEIGHT), (6656, 960, SKY_HEIGHT + 64), 'sky')
     for a, b in [(-320, -256), (6656, 6720)]:
-        yield box((a, -960, -64), (b, 960, 4032), 'sky')
+        yield box((a, -960, -64), (b, 960, SKY_HEIGHT + 64), 'sky')
     for a, b in [(-1024, -960), (960, 1024)]:
-        yield box((-320, a, -64), (6720, b, 4032), 'sky')
+        yield box((-320, a, -64), (6720, b, SKY_HEIGHT + 64), 'sky')
     for a, b in [(-256, 128), (6272, 6656)]:
         yield box((a, -920, 0), (b, 920, 512), 'clip')
     for s in (1, -1):
@@ -80,20 +81,23 @@ def make_map(template):
     def stock(kind, **props):
         return next(d for d in defaults if d.get('classname') == kind and d.items() >= props.items())
 
-    add('worldspawn', base=stock('worldspawn'), brushes=geometry(), fsi='cut_haze', ssi='cut_sun',
-        sky_intensity_factor0=0.12, sky_intensity_factor1=0.12)
+    add(
+        'worldspawn', base=stock('worldspawn'), brushes=geometry(),
+        skyboxmodel=SKYBOX, ssi='cut_moon', wsi='default_night', fsi='cut_haze',
+        sky_intensity_factor0=1, sky_intensity_factor1=1,
+    )
     for kind, mat, lo, hi in [
-        ('volume_sun', 'sun_volume', (-192, -896, -32), (6592, 896, 3904)),
+        ('volume_sun', 'sun_volume', (-192, -896, -32), (6592, 896, SKY_HEIGHT - 64)),
         ('umbra_volume', 'umbra_volume', (76, -400, -8), (6300, 400, 320)),
         ('volume_fpstool', 'volume_fpstool', (76, -400, -8), (6300, 400, 320)),
         ('info_volume', 'volume', (64, -544, -16), (6336, 544, 400)),
     ]:
-        fields = dict(ssi='cut_sun', ssi1='cut_sun') if kind == 'volume_sun' else {}
+        fields = dict(ssi='cut_moon', ssi1='cut_moon') if kind == 'volume_sun' else {}
         add(kind, base=stock(kind), brushes=[box(lo, hi, mat)], **fields)
 
     add(
         'volume_worldfog',
-        brushes=[box((-192, -896, -32), (6592, 896, 3904), 'fog')],
+        brushes=[box((-192, -896, -32), (6592, 896, SKY_HEIGHT - 64), 'fog')],
         fsi='cut_haze',
         fsi_1='cut_haze',
         fsi_2='cut_haze',
@@ -153,9 +157,9 @@ def make_map(template):
             (m * UNITS, -32, 480),
             PRIMARY_TYPE='PRIMARY_SPOT',
             angles='90 0 0',
-            _color='1 0.87 0.43',
+            _color='0.76 0.81 0.64',
             radius=880,
-            stops=15 if m in (46, 84) else 12,
+            stops=5 if m in (46, 84) else 1.5,
             fov_outer=72,
             bulbRadius=5,
             lightingstate1=1,
@@ -185,6 +189,8 @@ def assemble(tools, review=None):
         'sound/zoneconfig/template.szc',
     ):
         text = (template / 'usermaps/template' / rel).read_text().replace('template', NAME)
+        if rel.endswith('.zone'):
+            text = text.replace('xmodel,skybox_default_day', f'xmodel,{SKYBOX}')
         if review and rel.endswith('.gsc'):
             anchor = 'zm_usermap::main();'
             if text.count(anchor) != 1:

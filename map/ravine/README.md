@@ -6,7 +6,7 @@
 
 For a solo environment review, add `--review walk` to the build command to pause zombie spawns. Use `--review tour` for one camera pass before free movement. Omit the option for normal rounds. Once installed, launch through Steam with `+set fs_game usermaps +devmap zm_cut`.
 
-The map uses Radiant lights, a custom sun and the `cut_haze` world fog asset. Check exposure in game with the weapon visible.
+The Cut takes place on a very dark night. The `cut_moon` lighting profile and local pools of cool light pick out the floor and the edges of the cliffs. The `cut_haze` world fog stays yellow-green at eye height and thins overhead.
 
 ## Build and check
 
@@ -37,7 +37,7 @@ One straight desert ravine. You can tell which way it runs, but you can’t see 
 
 ## First pass
 
-Use 40 editor units per metre for this sketch. The floor runs 6,400 units along +X. Left is +Y. Hold the sand at Z 0 for the first test. Aim for an apparent rim around Z 3,200. The lower 160 units carry the wall attacks. Everything above them sells height through overlapping rock faces, pale backlight and a narrow strip of sky.
+Use 40 editor units per metre for this sketch. The floor runs 6,400 units along +X. Left is +Y. Hold the sand at Z 0 for the first test. The rim averages 240 m (Z 9,600), with up to 10% variation. At the 10 m shelves the walls are roughly 24 times as high as the lane is wide. The lower 160 units carry the wall attacks. Everything above them sells height through overlapping rock faces, pale backlight and a narrow strip of sky.
 
 | Station | Floor width | Encounter |
 | --- | --- | --- |
@@ -71,7 +71,7 @@ The lower centre of the 1:36 thumbnail reads about `#191306`, compared with `#1B
 
 Start with **32–72 m** (X 1280–2880). Stand at 36 m looking forward. The left shelf is 8 m ahead, the right shelf is 20 m ahead and the low entrance is 26 m ahead. This puts all three visibility tests in one view. Test one route at a time before combining them.
 
-1. **Fog.** Place stationary targets 6, 14, 22 and 30 m ahead. Tune for a readable pose, a silhouette, a pair of eyes and finally nothing. Use dusty olive at eye level, pale sulfur light above and deep brown rock in front. Keep sand underfoot visible. The slider illustrates contrast and exaggerates eye size for legibility. It does not simulate the renderer.
+1. **Fog.** Place stationary targets 6, 14, 22 and 30 m ahead. Tune for a readable pose, a silhouette, a pair of eyes and finally nothing. Look for dusty olive at eye level, cool moonlight above and dark rock in front. Keep sand underfoot visible. The slider illustrates contrast and exaggerates eye size for legibility. It does not simulate the renderer.
 2. **Eyes.** Check stock Zombies eyes in motion at the intended FOV. Walk a target behind a rock fin. Its eyes must disappear too. If the fog swallows the glow, try a depth-tested eye effect or a slightly clearer head-height band. Keep distant eyes faint enough that overlapping groups are hard to count.
 3. **Drops.** Hide each spawner behind a return in the wall. Have it approach a lip at Z 160. Cue loose shale and a scrape on that side about a second before landing. Keep landings near the edge. Hold the next drop if anyone occupies its landing or the opposite drop is in progress. Never spawn a visible zombie in midair.
 4. **Return run.** Cross the pinch in both directions, including a reload and a two-player pass. Watch for blocked retreats, stuck zombies, silent landings and glowing eyes visible through stone. Widen the landing area before adding another route.

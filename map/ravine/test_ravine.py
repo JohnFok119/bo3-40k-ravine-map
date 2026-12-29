@@ -6,7 +6,7 @@ import zipfile
 import numpy as np
 
 from assets import MODELS, STAGE, xm
-from level import MAP, geometry
+from level import MAP, SKY_HEIGHT, USERMAP, geometry
 from terrain import DROPS, ENTRIES, UNITS, WORK
 
 
@@ -61,7 +61,12 @@ class RavineTests(unittest.TestCase):
         self.assertIn('"fsi" "cut_haze"', source)
         self.assertIn('"classname" "volume_worldfog"', source)
         self.assertIn('"fsi_1" "cut_haze"', source)
-        self.assertIn('"ssi" "cut_sun"', source)
+        self.assertIn('"ssi" "cut_moon"', source)
+        self.assertIn('"ssi1" "cut_moon"', source)
+        self.assertIn('"skyboxmodel" "skybox_default_night"', source)
+        zone = (STAGE / USERMAP / 'zone_source/zm_cut.zone').read_text()
+        self.assertIn('xmodel,skybox_default_night', zone)
+        self.assertNotIn('default_day', source + zone)
         ids = re.findall(r'guid "([^"]+)"', source)
         self.assertEqual(len(set(ids)), len(ids))
         self.assertEqual(source.count('"script_noteworthy" "initial_spawn"'), 8)
@@ -76,6 +81,9 @@ class RavineTests(unittest.TestCase):
                 with np.load(WORK / f'wall_{label}_{m}.npz') as wall:
                     p = wall['pos']
                     self.assertTrue((p[p[:, 2] < 2.5, 1] * s > 3).all())
+                    rim = p[-65:, 2]
+                    self.assertGreaterEqual(rim.min(), 216)
+                    self.assertLess(rim.max() * UNITS, SKY_HEIGHT - 64)
                     crown = p[p[:, 2] > 20, 1] * s
                     self.assertGreaterEqual(crown.min(), 1.35 - 1e-6)
                     self.assertLess(np.median(crown), 6)

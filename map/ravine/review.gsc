@@ -27,13 +27,13 @@ function cut_tour()
 	self PlayerLinkToAbsolute( rig );
 	rig MoveTo( ( 5960, 0, 4 ), 44, 1, 1 );
 	wait 2;
-	rig RotateTo( ( -61, 12, 0 ), 4, 1, 1 );
+	rig RotateTo( ( -78, 9, 0 ), 4, 1, 1 );
 	wait 5;
 	rig RotateTo( ( -6, 18, 0 ), 4, 1, 1 );
 	wait 5;
 	rig RotateTo( ( -8, -21, 0 ), 4, 1, 1 );
 	wait 4.5;
-	rig RotateTo( ( -43, 4, 0 ), 3, 1, 1 );
+	rig RotateTo( ( -55, 4, 0 ), 3, 1, 1 );
 	wait 4;
 	rig RotateTo( ( 1, 0, 0 ), 4, 1, 1 );
 	wait 6;

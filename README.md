@@ -1,12 +1,12 @@
 # The Cut
 
-A 160-metre desert ravine for Black Ops III Zombies. Two banks of fractured shale close overhead. Four elevated shelves and five ground entrances feed a single lane through dense yellow-green fog.
+A 160-metre desert ravine at night for Black Ops III Zombies. Fractured shale walls rise roughly 240 metres above the floor, leaving a narrow opening for moonlight. Four elevated shelves and five ground entrances feed a single lane through dense yellow-green fog.
 
-[BO3 walkthrough](review/The-Cut.mp4) · [Same route in clear light](review/Cliff-study.mp4) · [Map notes and references](map/ravine/README.md) · [Interactive plan](map/ravine/plan.html)
+[Night walkthrough](review/The-Cut-Night.mp4) · [Earlier daylight pass](review/The-Cut.mp4) · [Clear cliff study](review/Cliff-study.mp4) · [Map notes and references](map/ravine/README.md) · [Interactive plan](map/ravine/plan.html)
 
-![The Cut during a solo BO3 session](review/Entrance.jpg)
+![Moonlit ravine and low yellow-green fog in BO3](review/Night.jpg)
 
-Both recordings follow the same camera path at player height. Download the MP4s to compare the opening overhead, the first two drop ledges and the narrow passage into the basin. The recordings are silent. Zombie spawns were paused for the survey. Enemy landing positions and eye visibility still need a combat pass.
+All three recordings follow the same route at player height. The night pass looks higher up the new walls. Download the MP4s to compare the opening overhead, the first two drop ledges and the narrow passage into the basin. The recordings are silent. Zombie spawns were paused for the survey. Enemy landing positions and eye visibility still need a combat pass.
 
 ## Run locally
 

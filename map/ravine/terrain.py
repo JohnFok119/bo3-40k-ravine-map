@@ -11,6 +11,8 @@ HERE = Path(__file__).resolve().parent
 SCANS = HERE / 'scans'
 WORK = HERE.parents[1] / '.build' / 'cut'
 UNITS = 40
+RIM_HEIGHT = 240
+RIM_VARIATION = 0.10
 WIDTHS = [
     (0, 10),
     (6, 14),
@@ -70,10 +72,11 @@ def grid(x, y, z, u, v, reverse=False):
 
 
 def wall(start, side, image):
-    heights = np.r_[np.linspace(-1, 8, 49), np.linspace(8.5, 22, 28), np.linspace(23, 84, 35)]
+    heights = np.r_[np.linspace(-1, 8, 49), np.linspace(8.5, 22, 28), np.linspace(23, RIM_HEIGHT, 125)]
     x, h = np.meshgrid(np.linspace(start, start + 16, 65), heights)
-    z = h * (1 + 0.12 * noise(x / 5, 0, side) * np.clip((h - 40) / 44, 0, 1))
-    strike = x + side * 0.065 * z + 0.24 * noise(x / 3, z / 5, side)
+    rim = np.clip((h - 60) / (RIM_HEIGHT - 60), 0, 1)
+    z = h * (1 + RIM_VARIATION * noise(x / 5, 0, side) * rim)
+    strike = x + side * 0.024 * z + 0.24 * noise(x / 3, z / 5, side)
     u, v = strike / 5, -z / 5 + 0.08 * noise(x / 4, z / 5, side + 8)
     blocks = noise(strike / 4.8, z / 18, side + 5)
     joints = noise(strike / 1.6, z / 11, side + 7)
@@ -81,7 +84,10 @@ def wall(start, side, image):
     face = 0.88 * blocks + 0.42 * joints + 0.68 * split
     face += 0.34 * sample(image, u, v) + 0.11 * noise(x / 0.56, z / 0.8, side)
     toe = np.maximum(0.08, 0.56 + face)
-    crown = 3.1 + 1.85 * face + 0.85 * noise(x / 9, z / 23, side + 3)
+    # Deep vertical clefts separate the buttresses above the playable shelves.
+    seam = noise(strike / 6.5, z / 68, side + 9)
+    buttress = np.clip((abs(seam) - 0.06) * 5, 0, 1)
+    crown = 5.1 - 2.4 * buttress + 1.45 * face + 1.1 * noise(x / 12, z / 50, side + 3)
     rise = np.clip((z - 5) / 11, 0, 1)
     depth = toe * (1 - rise) + (crown - bank(x, side)) * rise
     if side == 1:
