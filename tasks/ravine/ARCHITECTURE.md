@@ -41,6 +41,55 @@ The arena started as a cave (Johnny, 2026-12-28). The lower areas now get the fi
 - The arena needs a solid roof: Ricky's ravine floor and sky are right above it. Its ceiling hangs about 600 high over the paths and up to 1250 over the clearings (Johnny asked for higher).
 - The numbers here are first guesses by Claude, tuned in ravine-C4.
 
+## Next version of the ravine and the arena (plan of 2026-12-29, not built yet)
+
+Johnny after playing: 3 doors are too few, the way through the ravine is too short and not overwhelming, perks and difficulty do not build up. Wanted: more doors, something new behind each, only Quick Revive at the start, down the hole at about round 5 to 10, the arena close to pitch black with zombies as the only light, maybe the meatballs of Shadows of Evil. Everything else here is Claude's proposal; the open questions are in PLAN.md, Phase 2b.
+
+### What the official maps do
+Research of 2026-12-29 with its sources: `private\projects\bo3-40k-ravine-map\logs\12-29-2026-map-pacing-research.md`. Mostly wikis and player forums, no word from Treyarch itself.
+- 3 to 4 doors from the start to the power switch, each dearer than the last: 750, 1000, 1250 (The Giant, Ascension), then 1500 (Der Eisendrache).
+- Start area: Quick Revive and 500-point guns. Never the box, never Juggernog. Both come after some doors, Juggernog needs power.
+- First special round at 5 or 6, second kind of enemy at 8 to 10.
+- Too few or cheap doors let players open everything by round 4 to 6, and then it gets boring. Linear maps are blamed for being a hallway: give at least two ways round things, and something to do between doors.
+- They leave zombie numbers and health alone. Pressure comes from less waiting between zombies, earlier runners, narrow places, and short fights the players start themselves.
+- Zombies per round, solo: 6, 8, 13, 18, 24, 27, 28, 28, 29, 33. Same as counted in our game (`tools/rounds_test.py`). A careful player has earned about 2300 points by the end of round 2, 4000 by round 3, 6500 by round 4, about 15000 by round 7 with a dog round at 5 (estimate).
+
+### Six areas, five bought doors, one gate
+Metres along Ricky's canyon, 40 units each. His rock keeps its shape; only where the doors stand changes. Prices are first guesses.
+
+| # | Area | Metres | Opens with | About round | New here | How zombies come |
+|---|---|---|---|---|---|---|
+| 1 | Landing zone | 0 to 29 | start | 1 | Quick Revive (500 solo), Sheiva and RK5 (500 each) | from the front, walking |
+| 2 | Wreck field | 29 to 52 | door 1: 750 | 2 | KRM-262 and L-CAR 9 (750 each) | also climbing down both walls |
+| 3 | The narrows, 8 to 10 m wide | 52 to 87 | door 2: 1000 | 3 | first mystery box (950), Kuda (1250) | from both ends at once, first runners |
+| 4 | The basin, 16 m wide | 87 to 117 | door 3: 1250 | 4 to 5 | power switch, Juggernog (2500), KN-44 (1400) | from the ground all round; a short fight when power goes on |
+| 5 | Tank graveyard | 117 to 140 | door 4: 1500 | 6 | Speed Cola (3000), M8A7 (1500), Bowie Knife (3000) | a few dogs among the zombies, more runners |
+| 6 | Cliff edge | 140 to 159 | door 5: 2000 | 7 to 8 | HVK-30 (1600), trip mines (1000), second box place | all of it together |
+| | The hole | 159 | the gate lever, see below | 8 to 10 | | |
+
+- Doors cost 6500 in all. With Quick Revive, two guns, Juggernog and two spins that is about 14000, what a careful solo player has by round 7. So the price sets the pace, not a round number.
+- The gate (proposal): a lever at the cliff edge. Pulled, the gate takes 75 seconds to rise while zombies come from everywhere without a break. It replaces "opens when round 10 ends".
+- Power (proposal): one switch, in area 4. Quick Revive works from the start in every game, also with several players, where the stock game would want power.
+- Pack-a-Punch and the other perks stay in the library hall, so the hall is still the big reward.
+- Side caves (proposal, later): one in the narrows that is a second way into the basin, one in the tank graveyard with a reward. They break the hallway feeling and add length. Ricky's rock already gets hollows for our zombie shelves the same way (`tools/rock.py`).
+
+### More pressure, the same zombies
+- Stock numbers and health stay. Each opened door sets a pressure level: less waiting between zombies (`level.func_get_zombie_spawn_delay`, checked in `_zm.gsc`), some of them faster (`zombie_utility::set_zombie_run_cycle_override_value`, checked), and that area's way of coming.
+- Never more than 24 alive (stock limit).
+- The level follows the furthest area reached, so waiting at the start does not keep it easy for good. To be judged by playing.
+
+### The arena close to pitch black
+- Only zombies give light: their eyes, their glowing blood, and the meatballs. Muzzle flashes stay, as in the film.
+- Gone: the light of waking and full boxes, and what still shows of ruins and roof. `DEEP_LIGHT` in `mapgen/parts.py` goes up from 8 until a place without zombies is black.
+- A box shows itself by a low sound, and lights up for a moment for each soul it takes. A full box goes dark again. This replaces "a full box stays lit".
+- Risk: lost players. The way is still led by where zombies rise. If it is no fun, the first thing to come back is a very faint box light.
+
+### Meatballs
+- Their real name in the game files is "raps". The Mod Tools have the script (`_zm_ai_raps.gsc`: 10 in a solo round, 18, 28 and 34 with more players, at most 4 per player at once, health 50 times the round, 70 points), but neither the model nor the vehicle it needs (checked). Other mappers take them from a 50 GB pack of files copied out of the game (`T7 Asset Pack`, devraw.net).
+- Proposal: our own. The stock dog does the running, unseen; on it sits a ball of our own that spins and glows and blows up when it reaches a player or is shot. No download, and no copied files in a public repo.
+- In the dark arena only, among the zombies, 1 or 2 at a time solo and never more than 4 per player. The ball lights the ruins while it rolls: the warning and the light are the same thing.
+- **test:** whether a dog can be made unseen and carry the ball (the stock script hides it for a moment while it appears), and whether it may explode without the dog's bite.
+
 ## What the film shows
 
 Studied on 2026-12-29 (ravine-F1). Clips: **P** = `FoCW8lxTPBU` (pit and dark area), **D** = `1VbPEaqQ3Yo` (library and demon room). Times are minutes:seconds in the clip. Sizes are estimates, measured against a Space Marine taken as 2.4 m; "ours" is the same size scaled down by a quarter, because our players are normal people. **Ours** marks everything the film does not show.

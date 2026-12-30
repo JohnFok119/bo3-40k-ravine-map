@@ -1,9 +1,9 @@
 # Ravine map: build plan
 
-Design: [ARCHITECTURE.md](ARCHITECTURE.md). **Status 2026-12-29: the map can be played from the landing zone to the boss room (night run done: F1, C3 to C7, C9a), with Ricky's canyon in it (R1). Next: Gate 1, Johnny plays it.** The boss gets a talk with Johnny before it is built.
+Design: [ARCHITECTURE.md](ARCHITECTURE.md). **Status 2026-12-29: the map can be played from the landing zone to the boss room (night run done: F1, C3 to C7, C9a), with Ricky's canyon in it (R1). Johnny played it (Gate 1). Next: Phase 2b, once he has answered its questions.** The boss gets a talk with Johnny before it is built.
 One chunk is one session. Tick it only when its **Done when** passes in the real game, commit on a branch, clear, next.
 
-## Autonomy
+## Autonomy (the night run of 2026-12-29, finished; a new run needs a new contract)
 - scope: this repo, branch `feat/drop-and-arena`; never `main`. Leave Ricky's work alone: nothing in `map/ravine/`, and no change to the shape or look of the ravine in `mapgen/ravine.py`
 - standing go: commit and push this branch, install the map in the game, open a pull request to `main` at the end. No merge, no Workshop upload, no new spending
 - order: F1, C4 and C9a side by side, C3, C5, C6, C7, then Finish. Script work goes to helpers in their own worktrees while the game tests something else
@@ -31,7 +31,7 @@ One chunk is one session. Tick it only when its **Done when** passes in the real
   - Then: ravine at Ricky's sizes, folded crack with ledges, ruins arena under the ravine with 8 clearings and a roof, hall and boss room after it.
   - Out: fall rules, soul boxes, darkness, zombies.
   - Done when: a filmed wall-run from the cliff edge to the bottom, a filmed walk from there to the boss room with no stuck spots, and a picture from above and from the side.
-- [ ] **Gate 1: Johnny walks the new skeleton.** Sizes, distances and order get fixed here, in the layout file. Moved to the morning after the night run (Johnny: go ahead anyway), so every size and number must stay easy to change there.
+- [x] **Gate 1: Johnny walks the new skeleton.** Played on 2026-12-29: "looks pretty good so far"; his changes are Phase 2b. Sizes, distances and order get fixed here, in the layout file. Moved to the morning after the night run (Johnny: go ahead anyway), so every size and number must stay easy to change there.
 - [x] **ravine-F1 Study the film first.** Watch the drop, the dark arena, the library and the demon room in the reference clips (ids in the private `decisions.md`, stills in `refs/`), frame by frame where a building shows.
   - Out: a section "What the film shows" in ARCHITECTURE.md: for each of our areas the shapes, proportions, materials, colours and light, what the film does not show, and what we build from it. In words only, no pictures.
   - Done when: every shape C9a builds points to a line there with its clip and time, and anything invented is marked as ours.
@@ -59,6 +59,36 @@ One chunk is one session. Tick it only when its **Done when** passes in the real
 - [x] **ravine-C7 Library shop.** Perks, Pack-a-Punch, ammo, boss door with the ready circle. Needs C6.
   - Done when: everything can be bought; no zombie enters; the door opens only with all living players in the circle, then locks.
   - Done 2026-12-29, played by scripts and one bot. Films in `out/films/`: `c7-gameplay`, `c7-walkthrough`. `tools/journey_test.py`.
+## Phase 2b: a longer ravine, a blacker arena (planned 2026-12-29, waits for Johnny's yes)
+Design: "Next version of the ravine and the arena" in ARCHITECTURE.md. New branch from `main`. Build in this order.
+
+**Johnny answers first** (Claude's suggestion in brackets):
+1. The gate to the hole: a lever and a 75 second fight, or still "when round 10 ends"? (lever)
+2. Side caves: now, or after he has played the new doors? (after)
+3. The arena: do the soul boxes lose their light too, so only zombies glow? (yes, with a sound and a flash per soul)
+4. Meatballs: our own ball, or the 50 GB pack of copied game files? (our own)
+
+The same questions, with a drawing, are on the page `.lavish/next-version.html` (only on Johnny's laptop, made on 2026-12-29).
+
+- [ ] **ravine-C12 The arena close to pitch black.** Needs answer 3. Quick, so it comes first.
+  - In: darker fixed brightness, no box light, box sound and flash per soul, nothing else that shines.
+  - Done when: a picture without a zombie near is black (brightest spot under 5 of 255, leaving out the gun and the text on the screen; today's value measured first); eyes, blood and gunfire still show; the arena test fills all four boxes; a filmed round with 24 zombies.
+- [ ] **ravine-C13 Six areas, five doors.** Zones, doors, prices, gate place, spawn points, respawn places, developer jumps. Same guns and perks as now, only moved where needed.
+  - Done when: each door opens its area and only that; rounds 1 to 10 with 0 stuck zombies; the scripted player gets from the start to the boss room; a dead player comes back in the right area; frame rate not below today's (landing 115, cliff 113).
+- [ ] **ravine-C14 Something new behind every door.** Guns, box, power switch, Juggernog and Speed Cola as in the table. Only Quick Revive at the start. Needs C13.
+  - Done when: every item can be bought in its area; perks that need power refuse before the switch; Quick Revive works before it, solo and with two players; the box starts in area 3.
+- [ ] **ravine-C15 Pressure per area.** Each area's own way of coming, shorter waits, runners, dogs among zombies in area 5, the short fight at the power switch. Needs C13.
+  - Done when: measured per area with the time between zombies, how many are alive at once and how many run, and each is higher than in the area before; never more than 24; 0 stuck; no zombie appears within 350 of a player; dog rounds still end.
+- [ ] **ravine-C16 The gate fight.** Needs answer 1 and C15.
+  - Done when: the lever works once, only from area 6; zombies keep coming for the whole time; the gate then stays open; it also ends well when a player goes down, and with two players.
+- [ ] **ravine-C17 Meatballs in the arena.** Needs answer 4 and C12. First a small trial: can the stock dog be hidden and carry a ball?
+  - Done when: it rolls to a player it can reach, glows, blows up on contact or when shot, counts for the box, never ends or blocks a round, and stays under its limit; filmed.
+  - If the trial fails three times: stop and ask Johnny about the pack.
+- [ ] **Gate 1b: Johnny plays from the start to the library**, and says at which round he got to the hole and which door felt cheap or dear.
+- [ ] **ravine-C18 Side caves.** Needs answer 2 and Gate 1b.
+  - Done when: a second way from the narrows to the basin, a reward cave in the tank graveyard, no gaps in Ricky's rock, 0 stuck zombies.
+- After each chunk: its film in `out/films/`, `tests/run.py`, and the game tests it touches. After C16 and C17 one Gemini review.
+
 - [ ] **Gate 2: Johnny plays it to the boss door**, once solo and once with a friend. Fix numbers here, not later.
 
 ## Phase 3: make it look like the film
