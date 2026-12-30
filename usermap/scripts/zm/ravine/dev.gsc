@@ -5,12 +5,16 @@
 //   hold Use, Reload and Jump       steer the player along the walk while play.py holds the forward key
 //   hold Use, Reload and Tactical   show each picture spot in turn
 #using scripts\codescripts\struct;
+#using scripts\shared\ai\zombie_utility;
 #using scripts\shared\callbacks_shared;
 #using scripts\shared\flag_shared;
 
 #insert scripts\shared\shared.gsh;
 
 #using scripts\zm\_zm_zonemgr;
+
+#using scripts\zm\ravine\arena;
+#using scripts\zm\ravine\rounds;
 
 #namespace ravine_dev;
 
@@ -62,6 +66,7 @@ function next_area( zone )
 
 function jump_to( spot )
 {
+	ravine_rounds::open_up_to( spot.script_noteworthy ); // or the game kills a player in a closed area
 	self SetVelocity( ( 0, 0, 0 ) );
 	self SetOrigin( spot.origin );
 	self SetPlayerAngles( spot.angles );
@@ -120,12 +125,36 @@ function in_order( name )
 	return sorted;
 }
 
+// No zombies and no harm while a test walks or takes pictures.
+function leave_alone()
+{
+	self endon( "disconnect" );
+	self EnableInvulnerability();
+	self.ignoreme = true;
+	while ( true )
+	{
+		level flag::clear( "spawn_zombies" );
+		foreach ( zombie in zombie_utility::get_round_enemy_array() )
+		{
+			zombie Delete();
+		}
+		wait 0.5;
+	}
+}
+
 // The player moves by the game's own walking, so a gap or a ledge that stops a real player stops this one too.
 function walk()
 {
 	self endon( "disconnect" );
 	path = in_order( "ravine_walk" );
 	stuck = 0;
+	circle = struct::get( "ready_circle", "targetname" );
+	self thread leave_alone();
+	ravine_rounds::open_up_to( "boss" ); // the walk goes everywhere
+	foreach ( gate in GetEntArray( "library_gate", "targetname" ) )
+	{
+		gate thread ravine_arena::open_gate();
+	}
 	IPrintLnBold( "TEST walk" );
 	moving = ( 0, 0, 0 );
 	while ( Length( ( moving[0], moving[1], 0 ) ) < 50 ) // sideways only: the start keys make the player hop
@@ -135,13 +164,28 @@ function walk()
 	}
 	for ( i = 0; i < path.size; i++ )
 	{
+		if ( IsDefined( path[ i ].script_noteworthy ) ) // the way here cannot be walked, such as the drop
+		{
+			self.ravine_ledge = level.ravine_ledges.size - 1; // or the drop would count this as a fall
+			self SetVelocity( ( 0, 0, 0 ) );
+			self SetOrigin( path[ i ].origin + ( 0, 0, 8 ) );
+			WAIT_SERVER_FRAME;
+		}
 		best = 100000;
 		progress = GetTime();
 		while ( true )
 		{
+			if ( IsDefined( circle ) && Distance( self.origin, circle.origin ) < 40 )
+			{
+				circle = undefined;
+				self SetMoveSpeedScale( 0 );
+				wait 10; // the boss door: 5 s in the circle, 4 s to slide open
+				self SetMoveSpeedScale( 1 );
+				progress = GetTime();
+			}
 			to = path[ i ].origin - self.origin;
 			left = Length( ( to[0], to[1], 0 ) );
-			if ( left < 30 )
+			if ( left < 60 ) // a soul box may stand on the spot itself
 			{
 				if ( Abs( to[2] ) > 40 )
 				{
@@ -187,6 +231,7 @@ function math_limit( value, most )
 function views()
 {
 	self endon( "disconnect" );
+	self thread leave_alone();
 	IPrintLnBold( "TEST views" );
 	self FreezeControls( true );
 	self DisableWeapons();
@@ -203,7 +248,7 @@ function views()
 		self CameraSetLookAt();
 		self CameraActivate( true );
 		IPrintLnBold( "TEST view " + view.script_noteworthy );
-		wait 10; // the text needs time to fade, and the log reaches play.py seconds late
+		wait 8; // the text needs time to fade
 	}
 	IPrintLnBold( "TEST views done" );
 }

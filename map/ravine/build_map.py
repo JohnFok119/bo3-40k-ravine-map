@@ -25,7 +25,10 @@ def install_sources(tools):
     scene = json.loads((WORK / 'scene.json').read_text())
     stems = list(scene['models']) + [name + '_hit' for name in scene['collision']]
     paths = [MAP, Path('source_data/zm_cut.gdt')]
-    paths.extend(p.relative_to(STAGE) for p in (STAGE / USERMAP).rglob('*') if p.is_file())
+    paths.extend(USERMAP / rel for rel in (
+        'fx/cut/flashlight.efx', 'zone_source/zm_cut.zone', 'sound/zoneconfig/zm_cut.szc',
+        'scripts/zm/zm_cut.csc', 'scripts/zm/zm_cut.gsc',
+    ))
     paths.extend(Path(f'model_export/cut/cut_{stem}.xmodel_bin') for stem in stems)
     for material in set(scene['models'].values()):
         paths.extend(Path(f'texture_assets/cut/cut_{material}_{channel}.tif') for channel in 'cng')
@@ -141,8 +144,10 @@ def main():
     parser.add_argument('--reuse-meshes', action='store_true')
     args = parser.parse_args()
     tools = args.tools.resolve()
-    if not args.reuse_meshes:
-        generate()
+    tour = args.review == 'tour'
+    scene = WORK / 'scene.json'
+    if not args.reuse_meshes or not scene.exists() or tour != ('figure' in json.loads(scene.read_text())['models']):
+        generate(tour)
         convert()
     assemble(tools, args.review)
     print('Radiant sources:', STAGE / MAP, flush=True)

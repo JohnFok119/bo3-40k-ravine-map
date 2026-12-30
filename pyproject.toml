@@ -4,7 +4,15 @@ version = "0.1.0"
 description = "Builds and tests the zm_ravine map for Black Ops 3"
 requires-python = ">=3.11,<3.12"
 # Only play.py needs these: screenshots, the game's own volume, and filming with sound.
-dependencies = ["pillow", "pycaw", "psutil", "numpy", "comtypes"]
+dependencies = [
+    "pillow",
+    "pycaw",
+    "psutil",
+    "numpy",
+    "comtypes",
+    "scipy>=1.17.1",
+    "lz4>=4.4.5",
+]
 
 [tool.uv]
 package = false

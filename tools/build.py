@@ -13,9 +13,10 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT/'mapgen'))
+sys.path[:0] = [str(ROOT/'mapgen'), str(ROOT/'tools')]
 import build_map  # noqa: E402
 import layout  # noqa: E402
+import rock  # noqa: E402
 
 NAME = layout.NAME
 GAME = Path(os.getenv('BO3_GAME', 'D:/SteamLibrary/steamapps/common/Call of Duty Black Ops III'))
@@ -31,14 +32,63 @@ def paints(source):
     entry = re.search(r'"testmap_white_240" \( "material\.gdf" \)\s*\{([^{}]*)\}', source)
     if not entry or entry[1].count('"colorTint" ') != 1:
         raise ValueError('The stock material testmap_white_240 is not what it was')
-    body = lambda rgb: re.sub(r'"colorTint" "[^"]*"', f'"colorTint" "{" ".join(map(str, rgb))} 1"', entry[1])
-    return '{\n'+''.join(f'\t"{NAME}_{paint}" ( "material.gdf" )\n\t{{{body(rgb)}}}\n' for paint, rgb in layout.COLOURS.items())+'}\n'
+    if entry[1].count('"surfaceType" "<none>"') != 1:
+        raise ValueError('The stock material testmap_white_240 has a surface type now')
+
+    def body(paint, rgb):
+        text = re.sub(r'"colorTint" "[^"]*"', f'"colorTint" "{" ".join(map(str, rgb))} 1"', entry[1])
+        return text.replace('"surfaceType" "<none>"', f'"surfaceType" "{layout.SURFACES.get(paint, "<none>")}"')
+    return '{\n'+''.join(f'\t"{NAME}_{paint}" ( "material.gdf" )\n\t{{{body(paint, rgb)}}}\n' for paint, rgb in layout.COLOURS.items())+'}\n'
+
+
+def stones():
+    """Our copies of stock materials: only the tint and the surface type differ."""
+    out = ''
+    for name, (file, material, tint, _) in layout.STONES.items():
+        source = (TOOLS/'texture_assets'/file).read_text(encoding='latin-1')
+        entry = re.search(rf'"{material}" \( "material\.gdf" \)\s*\{{([^{{}}]*)\}}', source)
+        if not entry:
+            raise ValueError(f'No material {material} in {file}')
+        body = entry[1]
+        for key, value in (('colorTint', ' '.join(map(str, tint))+' 1'), ('surfaceType', layout.SURFACES.get(name, '<none>'))):
+            body, n = re.subn(rf'"{key}" "[^"]*"', f'"{key}" "{value}"', body)
+            if n != 1:
+                raise ValueError(f'{material} has {n} times {key}')
+        out += f'\t"{NAME}_{name}" ( "material.gdf" )\n\t{{{body}}}\n'
+    return out
+
+
+def deep_light():
+    """The stock night light with DEEP_LIGHT's changes, for the closed rooms."""
+    source = (TOOLS/'source_data/ssi.gdt').read_text(encoding='latin-1')
+    body = re.search(r'"default_night" \( "ssi\.gdf" \)\s*\{([^{}]*)\}', source)[1]
+    for key, value in layout.DEEP_LIGHT.items():
+        body, n = re.subn(rf'"{key}" "[^"]*"', f'"{key}" "{value}"', body)
+        if n != 1:
+            raise ValueError(f'default_night has {n} times {key}')
+    return f'\t"{NAME}_deep" ( "ssi.gdf" )\n\t{{{body}}}\n'
+
+
+def thin_haze(source):
+    """Ricky's haze with less glow and less thick, for each run of the drop."""
+    body = re.search(r'"cut_haze" \( "fog\.gdf" \)\s*\{([^{}]*)\}', source)[1]
+    out = ''
+    for i, share in enumerate(layout.DROP_HAZE):
+        text = body
+        for key in ('fogintensity', 'fogopacity'):
+            text, n = re.subn(rf'("{key}") "([\d.]+)"', lambda m: f'{m[1]} "{float(m[2])*share:.4f}"', text)
+            if n != 1:
+                raise ValueError(f'cut_haze has {n} times {key}')
+        out += f'\t"{NAME}_haze_{i}" ( "fog.gdf" )\n\t{{{text}}}\n'
+    return out
 
 
 def files():
     """Everything that goes into the Mod Tools folder, by its path there."""
-    data = {f'map_source/zm/{NAME}.map': build_map.build().replace('\n', '\r\n').encode('ascii'),
-            f'source_data/{NAME}.gdt': paints((TOOLS/'texture_assets/code.gdt').read_text(encoding='latin-1')).encode('latin-1')}
+    data = rock.files()
+    haze = thin_haze(data['source_data/zm_cut.gdt'].decode())
+    data |= {f'map_source/zm/{NAME}.map': build_map.build(list(rock.models())).replace('\n', '\r\n').encode('ascii'),
+            f'source_data/{NAME}.gdt': (paints((TOOLS/'texture_assets/code.gdt').read_text(encoding='latin-1'))[:-2]+stones()+deep_light()+haze+'}\n').encode('latin-1')}
     for path in (ROOT/'usermap').rglob('*'):
         if path.is_file():
             data[f'usermaps/{NAME}/{path.relative_to(ROOT/"usermap").as_posix()}'] = path.read_bytes()

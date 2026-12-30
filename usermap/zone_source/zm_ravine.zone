@@ -1,7 +1,7 @@
 >class,zm_mod_level
 >group,modtools
 
-xmodel,skybox_default_day
+xmodel,skybox_default_night
 material,luts_t7_default
 
 // BSP
@@ -13,4 +13,25 @@ sound,zm_ravine
 
 scriptparsetree,scripts/zm/zm_ravine.gsc
 scriptparsetree,scripts/zm/zm_ravine.csc
+scriptparsetree,scripts/zm/zm_giant_cleanup_mgr.gsc
 scriptparsetree,scripts/zm/ravine/dev.gsc
+scriptparsetree,scripts/zm/ravine/apart.gsc
+scriptparsetree,scripts/zm/ravine/drop.gsc
+scriptparsetree,scripts/zm/ravine/arena.gsc
+scriptparsetree,scripts/zm/ravine/arena.csc
+scriptparsetree,scripts/zm/ravine/flashlight.gsc
+scriptparsetree,scripts/zm/ravine/flashlight.csc
+scriptparsetree,scripts/zm/ravine/spawns.gsc
+scriptparsetree,scripts/zm/ravine/dogs.gsc
+scriptparsetree,scripts/zm/ravine/hall.gsc
+scriptparsetree,scripts/zm/ravine/journey.gsc
+scriptparsetree,scripts/zm/ravine/rounds.gsc
+
+// Dark arena, see scripts/zm/ravine/arena.gsc and arena.csc. The crates stand in for the soul boxes.
+xmodel,p7_crate_wood_01_short
+xmodel,p7_crate_wood_01_short_open
+fx,ravine/blood_pool
+fx,ravine/zombie_eye
+fx,ravine/box_awake
+fx,ravine/box_full
+fx,ravine/flashlight

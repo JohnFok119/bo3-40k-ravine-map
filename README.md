@@ -2,18 +2,36 @@
 
 A 160-metre desert ravine at night for Black Ops III Zombies. Fractured shale walls rise roughly 240 metres above the floor, leaving a narrow opening for moonlight. Four elevated shelves and five ground entrances feed a single lane that disappears into yellow-green haze.
 
-[Open ravine walkthrough](review/The-Cut-Backlight.mp4) · [First night pass](review/The-Cut-Night.mp4) · [Earlier daylight pass](review/The-Cut.mp4) · [Clear cliff study](review/Cliff-study.mp4) · [Map notes and references](map/ravine/README.md) · [Interactive plan](map/ravine/plan.html)
+[Watch the in-game silhouette test](review/The-Cut-Depth.mp4) · [Fog settings and troubleshooting](map/ravine/README.md#fog-settings) · [Visual references](map/ravine/README.md#prime-video-clip-study) · [Interactive plan](map/ravine/plan.html)
 
-[Thinner night haze](review/The-Cut-Haze.mp4) · [Previous 360° fog check](review/The-Cut-360.mp4) · [First flashlight pass](review/The-Cut-Flashlight.mp4) · [Previous backlight study](review/Backlight.jpg)
+![Looking toward the test figures from 32 metres into the ravine with the flashlight off](review/Depth.jpg)
 
-![Looking down the ravine with the flashlight off](review/Haze.jpg)
+The tour places three identical matte figures 6, 14 and 26 metres ahead of the first stop. Compare their outlines with the flashlight off and on. The figures disappear during the upward pan. The tour returns control at the entrance with zombie spawns paused. Double-tap **Use** to toggle the flashlight. Enemy landing positions and eye visibility still need a combat pass.
 
-Double-tap **Use** to toggle the flashlight. The two fog recordings use the same camera path for comparison. Each shows two turns from the same position, first with the beam off and then with it on. Both turns pause facing back toward the entrance. The recordings are silent. Zombie spawns were paused for the survey. Enemy landing positions and eye visibility still need a combat pass.
+## Fog comparisons
+
+Start at **0:07** in each of these BO3 recordings. Check the shadow under the left ledge, then the light behind the approach. At **0:16** the camera faces the entrance. At **0:26** it faces forward again with the flashlight on.
+
+| Recording | What to look for |
+| --- | --- |
+| [Current build](review/The-Cut-Depth.mp4) | The nearest silhouette reads clearly. The distant figure against the opening stands out more than the middle figure against the wall. |
+| [Diffuse lighting study](review/The-Cut-Diffuse.mp4) | With directional scattering reduced to −14 stops, the far figure blends into the left wall. Figure placement and world fog also changed between takes. |
+| [Earlier directional lighting](review/The-Cut-Volumetric.mp4) | Two brighter shafts flank a dark centre. This pass predates the test figures. |
+
+The [comparison notes](map/ravine/README.md#fog-and-silhouette-study) link to the reference shots and compare foreground and sky brightness with the [earlier directional pass](review/Volumetric.jpg).
+
+## Earlier passes
+
+[Open ravine walkthrough](review/The-Cut-Backlight.mp4) · [First night pass](review/The-Cut-Night.mp4) · [Earlier daylight pass](review/The-Cut.mp4) · [Clear cliff study](review/Cliff-study.mp4)
+
+[World fog only](review/The-Cut-World-Fog.mp4) · [Earlier directional haze](review/The-Cut-Haze.mp4) · [Previous 360° fog check](review/The-Cut-360.mp4) · [First flashlight pass](review/The-Cut-Flashlight.mp4) · [Previous backlight study](review/Backlight.jpg)
+
+Compare the [world fog still](review/World-Fog.jpg) with the [directional haze still](review/Haze.jpg) to see the effect of disabling sun fog.
 
 ## Two maps in this repository
 
 - **The Cut** (`zm_cut`, in `map/ravine/`): the ravine with its rock, fog, night light and flashlight. This page describes it.
-- **The full map** (`zm_ravine`, in `mapgen/`, `usermap/` and `tools/`): ravine, pit, dark arena, library hall and boss room, still in flat colours. See the [design](tasks/ravine/ARCHITECTURE.md) and [build plan](tasks/ravine/PLAN.md). The plan is to bring the look of The Cut into it.
+- **The full map** (`zm_ravine`, in `mapgen/`, `usermap/` and `tools/`): the ravine of The Cut (taken in by `tools/rock.py`), pit, dark arena, library hall and boss room. See the [design](tasks/ravine/ARCHITECTURE.md) and [build plan](tasks/ravine/PLAN.md).
 
 ## Run locally
 
